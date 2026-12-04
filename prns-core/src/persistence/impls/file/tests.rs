@@ -26,6 +26,19 @@ impl Drop for TempDir {
     }
 }
 
+#[cfg(unix)]
+struct RestorePermissions {
+    path: PathBuf,
+    permissions: fs::Permissions,
+}
+
+#[cfg(unix)]
+impl Drop for RestorePermissions {
+    fn drop(&mut self) {
+        let _ = fs::set_permissions(&self.path, self.permissions.clone());
+    }
+}
+
 const HIGH_WATER: InstantMillis = InstantMillis(1_770_000_000_000);
 
 fn sealed_timebase() -> Vec<u8> {
@@ -51,6 +64,40 @@ fn a_stored_snapshot_round_trips_through_the_trait() {
         .unwrap()
         .unwrap();
     assert_eq!(read_timebase_snapshot(loaded).unwrap(), HIGH_WATER);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_existing_store_beneath_a_search_only_ancestor_can_save() {
+    use std::os::unix::fs::MetadataExt as _;
+
+    let temp = TempDir::new();
+    let directory = temp.path.join("store");
+    fs::create_dir_all(&directory).unwrap();
+    let ancestor = fs::metadata(&temp.path).unwrap();
+    if ancestor.uid() == 0 {
+        // Root ignores read-permission bits, so the denial cannot be reproduced.
+        return;
+    }
+    let _restore = RestorePermissions {
+        path: temp.path.clone(),
+        permissions: ancestor.permissions(),
+    };
+    // Search-only, as a mobile sandbox presents directories above the app container.
+    fs::set_permissions(&temp.path, fs::Permissions::from_mode(0o111)).unwrap();
+    assert_eq!(
+        fs::File::open(&temp.path).unwrap_err().kind(),
+        ErrorKind::PermissionDenied,
+    );
+
+    let mut store = FileStore::new(&directory);
+    let sealed = sealed_timebase();
+    store.store(SnapshotRegion::Timebase, &sealed).unwrap();
+    let mut loaded = [0; TIMEBASE_SNAPSHOT_LEN];
+    assert_eq!(
+        store.load(SnapshotRegion::Timebase, &mut loaded).unwrap(),
+        Some(sealed.as_slice()),
+    );
 }
 
 #[test]
