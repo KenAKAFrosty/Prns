@@ -112,6 +112,10 @@ The production resource matrix is heavier because it builds every current firmwa
 ./tools/prns build embedded resources report --all
 ```
 
+Xtensa firmware is built with `-C force-frame-pointers=no`. With forced frame pointers, ESP Rust 1.95.0.0 can emit outgoing call-frame adjustments that are not multiples of 16 bytes: a call passing nine words on the stack lowered `a1` by 36 bytes (`addi a8, a1, -36` then `movsp a1, a8`). esp-backtrace needs frame pointers only on RISC-V, so Xtensa backtraces are unaffected.
+
+Every Xtensa resource report therefore classifies each `movsp` into `a1` inside a function symbol. An `addi`, `addi.n`, or `addmi` from `a1` immediately before it must be a multiple of 16 bytes, or the report fails; `esp32-firmware-check` runs these reports for every ESP target. Register-computed adjustments, such as variable-length allocations in Espressif's prebuilt Wi-Fi library, are recorded as the `unresolved-stack-pointer-adjustment` stack gap. The check covers only `movsp` adjustments with an adjacent immediate and does not prove stack alignment on every path.
+
 After resource and proof artifacts exist, combine them without rebuilding firmware:
 
 ```console
