@@ -25,6 +25,9 @@ dependencies, and checks advisories, licenses, sources, and bans with cargo-deny
 
 ## Resolved release blockers
 
+- RUSTSEC-2026-0386 is resolved by `tokio 1.53.3`. Tokio deprecates the unsound `AsyncFd` constructors, so Unix supplied pipes and Linux HaLow sockets register through a sealed owned-descriptor wrapper in `prns-ffi` (feature `owned-async-fd`). Consuming crates keep their unsafe-code forbids.
+- RUSTSEC-2026-0385 is resolved by `ctutils 0.4.4`.
+- RUSTSEC-2026-0381 and RUSTSEC-2026-0382 are resolved by `webpki-roots 1.0.10` and `rustls-webpki 0.103.16`.
 - RUSTSEC-2026-0346 through RUSTSEC-2026-0349 are resolved by `rustls 0.23.46` across every affected locked workspace.
 - RUSTSEC-2026-0344 is resolved by the exact upstream `espflash` revision `9fa642b22af64e8a80bb5982524a95eb7e861732` ([esp-rs/espflash#1090](https://github.com/esp-rs/espflash/pull/1090)). It removes unused object compression support and the vulnerable `ruzstd` dependency. The shared pin lives in the root Cargo manifest; published `espflash 4.6.0` predates the fix. Replace the Git pin when an upstream registry release includes this change.
 - GHSA-pqg4-j6r4-53mv is resolved by `shell-quote 1.12.0` in the JavaScript development graph.
