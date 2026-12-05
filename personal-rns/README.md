@@ -65,6 +65,12 @@ Feature names keep platform costs explicit. Common choices include:
 | USB or Bluetooth discovery | `usb`, `bluetooth-auto` |
 | LoRa or ESP-NOW on embedded targets | `lora`, `esp-now` |
 
+`std` enables precomputed curve tables. Allocation-free consumers otherwise use
+compact arithmetic and can opt into `crypto-precomputed` when flash permits. The
+choice preserves wire bytes, algorithms, and existing zeroize features; it changes
+the flash/CPU tradeoff. ESP firmware opts in explicitly; Nordic firmware uses
+compact arithmetic.
+
 See the [complete SDK guide](../docs/sdks.md) for release readiness and the [embedded guide](../docs/embedded.md) for allocation-free and hardware-backed targets.
 
 Personal RNS is dual licensed under MIT or Apache-2.0.

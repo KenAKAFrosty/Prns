@@ -6,7 +6,7 @@ All public packages use the same engine, release version, and dual MIT/Apache-2.
 
 ## Curve arithmetic footprint
 
-`crypto-precomputed` enables Dalek's fixed-base tables. They make Ed25519 signing and X25519 key generation about three times faster and cost about 37 KB of flash. `std` enables the feature. `no_std` builds choose for themselves; the ESP32 and nRF52840 firmware, `prns-wasm` and the assurance kernel opt in. Without it, both curves use constant-time variable-base arithmetic. Key formats, wire bytes and verification are the same either way.
+`crypto-precomputed` enables Dalek's fixed-base tables. They make Ed25519 signing and X25519 key generation about three times faster and cost about 37 KB of flash. `std` enables the feature. `no_std` builds choose for themselves; the ESP32 firmware, `prns-wasm` and the assurance kernel opt in, and the nRF52840 firmware does not because the T-Echo images have no flash to spare. Without it, both curves use constant-time variable-base arithmetic. Key formats, wire bytes and verification are the same either way.
 
 ## BLE receive boundary
 
