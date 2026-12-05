@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "store", "store/redb", "service", "profiles/text"]
+members = ["core", "store", "store/redb", "service", "profiles/text", "transport/reticulum", "test-support"]
 exclude = ["security/mls-rs"]
 resolver = "3"
 

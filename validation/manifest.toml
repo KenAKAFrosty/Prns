@@ -161,6 +161,8 @@ cargo_manifests = [
     "prns-groups/service/Cargo.toml",
     "prns-groups/profiles/text/Cargo.toml",
     "prns-groups/security/mls-rs/Cargo.toml",
+    "prns-groups/transport/reticulum/Cargo.toml",
+    "prns-groups/test-support/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
