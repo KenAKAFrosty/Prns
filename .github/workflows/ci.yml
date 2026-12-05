@@ -540,6 +540,9 @@ jobs:
               --suite identity-bindings-clippy
               --suite identity-bindings-clippy-all-profiles
               --suite native-storage-tests
+              --suite lxmf-tests
+              --suite lxmf-clippy
+              --suite lxmf-portable
           - platform: macos
             runner: macos-latest
             suites: >-
@@ -567,6 +570,7 @@ jobs:
             .
             prns-identities
             prns-identities/bindings/uniffi
+            prns-lxmf
       - name: Run registered validation suites
         run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
       - name: Retain validation evidence
