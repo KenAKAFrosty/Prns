@@ -58,6 +58,27 @@ where
         Some(removed)
     }
 
+    /// Administrative retirement bypasses network expiry and tunnel/departure warmth.
+    pub fn drop_routes_for_interface(
+        &mut self,
+        interface: InterfaceId,
+        on_removed: &mut impl FnMut(RemovedRoute),
+    ) -> usize {
+        let mut dropped = 0;
+        let mut row = 0;
+        while row < self.routes.len() {
+            if !interface.administrative_scope_contains(self.routes.receiving_interfaces()[row]) {
+                row += 1;
+                continue;
+            }
+            let removed = self.route_removal_at(row, RouteRemovalCause::InterfaceGone);
+            self.remove_route_at(row);
+            on_removed(removed);
+            dropped += 1;
+        }
+        dropped
+    }
+
     pub fn drop_routes_via(
         &mut self,
         transport: TransportId,

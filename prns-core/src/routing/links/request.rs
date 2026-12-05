@@ -858,6 +858,7 @@ mod tests {
         engine
             .links
             .track_initiated(InitiatedLink {
+                attached_interface: crate::interfaces::InterfaceId::new([0xEE; 8]),
                 link_id,
                 destination: DestinationHash::new([0x11; 16]),
                 route_evidence: crate::routing::routes::RouteEvidenceHandle::new(
@@ -946,6 +947,7 @@ mod tests {
         engine
             .links
             .track_responding(RespondingLink {
+                attached_interface: crate::interfaces::InterfaceId::new([0xEE; 8]),
                 link_id: link_id(),
                 key: link_key(),
                 requested_at: InstantMillis(500),
@@ -1279,6 +1281,7 @@ mod tests {
         engine
             .links
             .track_responding(RespondingLink {
+                attached_interface: crate::interfaces::InterfaceId::new([0xEE; 8]),
                 link_id: handshake,
                 key: link_key(),
                 requested_at: InstantMillis(500),

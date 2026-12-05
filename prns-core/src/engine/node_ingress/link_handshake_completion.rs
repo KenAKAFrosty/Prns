@@ -164,7 +164,9 @@ impl<S: StorageLayout> EngineState<S> {
         sink: &mut impl FnMut(EngineReaction<'_>),
     ) -> WakeSchedules {
         let mut wake = WakeSchedules::UNCHANGED;
-        if !interfaces.is_egress_eligible(owed.source_interface, Egress::Transmit) {
+        if !interfaces.is_egress_eligible(owed.source_interface, Egress::Transmit)
+            || interfaces.generation_for(owed.source_interface) != owed.source_generation
+        {
             return wake;
         }
         let mut buf = [0u8; BROADCAST_MTU];
@@ -173,6 +175,7 @@ impl<S: StorageLayout> EngineState<S> {
             &responder_encryption,
             &shared,
             &signature,
+            interfaces,
             &mut buf,
         ) {
             sink(EngineReaction::Directive(Directive::Send {

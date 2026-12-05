@@ -6,7 +6,7 @@ use crate::crypto::{
 use crate::engine::CommandId;
 use crate::engine::InstantMillis;
 use crate::identity::{IdentityHash, IdentitySigner, IdentitySigningPublicKey};
-use crate::interfaces::InterfaceId;
+use crate::interfaces::{InterfaceGeneration, InterfaceId};
 use crate::routing::upstream_app_destinations::ProofStrategy;
 use crate::units::RttMillis;
 use crate::wire::{
@@ -344,6 +344,8 @@ pub fn link_proof_signature_valid(owed: &LinkProofVerifyOwed) -> bool {
 }
 
 pub struct LinkProofSignOwed {
+    pub destination_generation: u64,
+    pub source_generation: InterfaceGeneration,
     pub request: LinkRequest,
     pub identity: IdentityHash,
     pub proof_strategy: ProofStrategy,

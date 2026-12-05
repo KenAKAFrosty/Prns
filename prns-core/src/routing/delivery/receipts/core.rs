@@ -107,6 +107,7 @@ pub struct ProvenRequestReceipt {
 
 /// When the row's timeout fires — or why it will not.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ReceiptDeadline {
     Due(InstantMillis),
     /// RNS 1.4.2 `RequestReceipt.RECEIVING`: an accepted response resource owns failure for its request, so the row stops expiring.

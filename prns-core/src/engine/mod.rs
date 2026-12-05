@@ -93,8 +93,8 @@ pub use reaction::{
 };
 pub use registration::{
     PersistedRoutePreflightError, PersistedRouteSignaturePending, PersistedRouteVerificationError,
-    RouteSeedOutcome, SetTransportIdentityError, UnregisterDestinationOutcome,
-    VerifiedPersistedRoute,
+    ReleaseServiceIdentityError, RouteSeedOutcome, SetTransportIdentityError,
+    UnregisterDestinationOutcome, VerifiedPersistedRoute,
 };
 pub(crate) use remote_control::RemoteControlControllerIdentityConfiguration;
 pub use remote_control::{

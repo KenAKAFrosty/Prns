@@ -809,14 +809,24 @@ impl<S: StorageLayout> EngineState<S> {
                 )));
             }
             IngestPacketOutcome::OwesLinkProof(accepted) => {
+                // Sample before eligibility: a concurrent disable after the check must leave
+                // old-generation work that completion rejects, never adopt its new epoch.
+                let source_generation = interfaces.generation_for(source);
                 if interfaces.is_egress_eligible(source, Egress::Transmit) {
                     let mut secret_bytes = [0u8; X25519SecretKey::LEN];
                     fill_random(&mut secret_bytes);
-                    if let Some(held) = self.held_identities.get(&accepted.identity) {
+                    let registered = self
+                        .upstream_app_destinations
+                        .lookup_single(&accepted.request.destination);
+                    if let (Some(held), Some(registered)) =
+                        (self.held_identities.get(&accepted.identity), registered)
+                    {
                         let signing_secret = held.signing_secret_clone();
                         let responder_signing = held.signing_public_key();
                         sink(EngineReaction::Directive(Directive::Fulfill(
                             OwedWork::Crypto(CryptoOwed::LinkProofSign(LinkProofSignOwed {
+                                destination_generation: registered.registration_generation,
+                                source_generation,
                                 request: accepted.request,
                                 identity: accepted.identity,
                                 proof_strategy: accepted.proof_strategy,

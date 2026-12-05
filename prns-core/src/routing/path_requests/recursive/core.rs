@@ -100,6 +100,18 @@ impl<C: RecursivePathRequestTable> RecursivePathRequests<C> {
         self.index_of(destination).is_some()
     }
 
+    pub(crate) fn retire_administrative_scope(&mut self, interface: InterfaceId) {
+        let mut index = 0;
+        while index < self.table.len() {
+            if interface.administrative_scope_contains(self.table.requesting_interfaces()[index]) {
+                self.table.swap_remove(index);
+            } else {
+                index += 1;
+            }
+        }
+        self.refresh_earliest_expiry();
+    }
+
     pub fn cull_expired(&mut self, now: InstantMillis) {
         if self.table.prefers_linear_expiry_cull(now) {
             self.table.invalidate_expiry_index();

@@ -31,7 +31,7 @@ use crate::routing::links::transported::{
 use crate::routing::links::LinkId;
 use crate::routing::proof::{LinkProofOwed, ProofObligation};
 use crate::routing::routes::RouteEvidenceHandle;
-use crate::routing::upstream_app_destinations::{LinkRequestPolicy, ProofStrategy};
+use crate::routing::upstream_app_destinations::{LinkRequestPolicy, ProofStrategy, SingleIngress};
 use crate::routing::NextHop;
 use crate::storage::StorageLayout;
 use crate::units::RttMillis;
@@ -374,6 +374,9 @@ impl<S: StorageLayout> EngineState<S> {
             return IngestPacketOutcome::Ignored(IgnoreReason::NoRoute);
         };
         let fire_on = route.receiving_interface;
+        if !arrival.interfaces.availability_allows(fire_on) {
+            return IngestPacketOutcome::Ignored(IgnoreReason::NoRoute);
+        }
         let remaining_hops = route.hops.0;
         let forwarded_hops = self.hops_across_local_boundary(
             arrival.received_hops,
@@ -636,6 +639,10 @@ impl<S: StorageLayout> EngineState<S> {
         let Some(LinkPhase::Active { key, role, .. }) = self.links.phase_for(&link_id) else {
             return IngestPacketOutcome::Ignored(IgnoreReason::LinkPhaseMismatch);
         };
+        let local_destination = match role {
+            LinkRole::Initiator { .. } => None,
+            LinkRole::Responder { destination, .. } => Some(*destination),
+        };
         let owed = match role {
             LinkRole::Initiator { .. } => None,
             LinkRole::Responder {
@@ -659,6 +666,7 @@ impl<S: StorageLayout> EngineState<S> {
         IngestPacketOutcome::Delivery {
             delivery: Delivery::Link(LinkDelivery {
                 link_id,
+                local_destination,
                 plaintext,
                 arrived_at,
                 source_interface,
@@ -911,6 +919,9 @@ impl<S: StorageLayout> EngineState<S> {
         else {
             return self.ingest_transported_link_request(header, &request, arrival);
         };
+        if registered.ingress == SingleIngress::Staged {
+            return IngestPacketOutcome::Ignored(IgnoreReason::LinkRequestsRefused);
+        }
         match registered.link_request_policy {
             LinkRequestPolicy::AcceptNone => {
                 return IngestPacketOutcome::Ignored(IgnoreReason::LinkRequestsRefused)

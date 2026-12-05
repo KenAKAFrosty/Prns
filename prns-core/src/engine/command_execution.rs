@@ -284,6 +284,7 @@ impl<S: StorageLayout> EngineState<S> {
                     now,
                     timing.first_hop_timeout_floor_ms,
                     EstablishLinkEntropy::new(entropy_bytes),
+                    interfaces,
                 ) {
                     Ok(owed) => {
                         sink(EngineReaction::Directive(Directive::Fulfill(
@@ -1246,6 +1247,19 @@ impl<S: StorageLayout> EngineState<S> {
         sink: &mut impl FnMut(EngineReaction<'_>),
     ) -> WakeSchedules {
         let id = completed.owed.command_id;
+        if !interfaces.availability_allows(completed.owed.fire_on)
+            || interfaces.generation_for(completed.owed.fire_on)
+                != completed.owed.interface_generation
+        {
+            settle(
+                sink,
+                id,
+                Settlement::SendSinglePacket(Err(SendSinglePacketFailure::WriteFailed(
+                    SendSinglePacketWriteError::RouteVanished,
+                ))),
+            );
+            return WakeSchedules::UNCHANGED;
+        }
         let mut culled_request = false;
         match self.finish_encrypt(
             completed.owed,
