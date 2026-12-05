@@ -3886,7 +3886,7 @@
         "impls": 0,
         "tokens": 33
       },
-      "version": "5.0.0"
+      "version": "5.1.0"
     },
     {
       "graphs": {
@@ -9388,7 +9388,7 @@
         "impls": 0,
         "tokens": 2
       },
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "graphs": {
@@ -11331,13 +11331,13 @@
       "name": "heapless",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "unsafe": {
-        "blocks": 211,
+        "blocks": 258,
         "externs": 0,
-        "functions": 55,
+        "functions": 59,
         "impls": 20,
-        "tokens": 286
+        "tokens": 337
       },
-      "version": "0.9.3"
+      "version": "0.9.4"
     },
     {
       "graphs": {
@@ -18119,6 +18119,7 @@
         ],
         "wasm": [
           "alloc",
+          "crypto-precomputed",
           "flash",
           "resource-work-offload"
         ]
@@ -18202,10 +18203,10 @@
         "blocks": 44,
         "externs": 0,
         "functions": 2,
-        "impls": 0,
-        "tokens": 46
+        "impls": 2,
+        "tokens": 49
       },
-      "version": "0.2.17"
+      "version": "0.2.19"
     },
     {
       "graphs": {
@@ -18722,6 +18723,7 @@
       "graphs": {
         "android": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18736,6 +18738,7 @@
         ],
         "daemon-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18755,6 +18758,7 @@
         ],
         "daemon-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18774,6 +18778,7 @@
         ],
         "daemon-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18793,6 +18798,7 @@
         ],
         "desktop-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18807,6 +18813,7 @@
         ],
         "desktop-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18821,6 +18828,7 @@
         ],
         "desktop-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18835,6 +18843,7 @@
         ],
         "engine": [
           "alloc",
+          "crypto-precomputed",
           "default",
           "ed25519-batch",
           "embassy-host",
@@ -18850,6 +18859,7 @@
         ],
         "esp32-c6": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18862,6 +18872,7 @@
         ],
         "esp32-s3-heltec": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18874,6 +18885,7 @@
         ],
         "esp32-s3-heltec-e290": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18886,6 +18898,7 @@
         ],
         "esp32-s3-heltec-r8": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18898,6 +18911,7 @@
         ],
         "esp32-s3-heltec-v3": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18910,6 +18924,7 @@
         ],
         "esp32-s3-heltec-wireless-stick-lite-v3": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18922,6 +18937,7 @@
         ],
         "esp32-s3-tbeam": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18934,6 +18950,7 @@
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18946,6 +18963,7 @@
         ],
         "halow-appliance-manager": [
           "alloc",
+          "crypto-precomputed",
           "default",
           "ed25519-batch",
           "embassy-host",
@@ -18961,6 +18979,7 @@
         ],
         "halow-headless": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18972,6 +18991,7 @@
         ],
         "host-c-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18987,6 +19007,7 @@
         ],
         "host-c-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19002,6 +19023,7 @@
         ],
         "host-c-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19017,6 +19039,7 @@
         ],
         "ios": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19030,6 +19053,7 @@
         ],
         "nrf52840": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19041,6 +19065,7 @@
         ],
         "wasm": [
           "alloc",
+          "crypto-precomputed",
           "flash",
           "resource-work-offload",
           "rns-management-wire",
@@ -21688,6 +21713,12 @@
           "std",
           "time"
         ],
+        "halow-headless": [
+          "alloc",
+          "default",
+          "fs",
+          "std"
+        ],
         "host-c-linux": [
           "alloc",
           "default",
@@ -21718,33 +21749,13 @@
       "name": "rustix",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "unsafe": {
-        "blocks": 1050,
+        "blocks": 1068,
         "externs": 8,
         "functions": 510,
         "impls": 22,
-        "tokens": 1592
+        "tokens": 1610
       },
-      "version": "1.1.4"
-    },
-    {
-      "graphs": {
-        "halow-headless": [
-          "alloc",
-          "default",
-          "fs",
-          "std"
-        ]
-      },
-      "name": "rustix",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "unsafe": {
-        "blocks": 1050,
-        "externs": 8,
-        "functions": 510,
-        "impls": 22,
-        "tokens": 1592
-      },
-      "version": "1.1.5"
+      "version": "1.1.6"
     },
     {
       "graphs": {
@@ -27772,7 +27783,7 @@
         "impls": 0,
         "tokens": 1
       },
-      "version": "2.5.8"
+      "version": "2.5.9"
     },
     {
       "graphs": {
@@ -28749,10 +28760,17 @@
           "Win32_Graphics_Dwm",
           "Win32_Graphics_Gdi",
           "Win32_Media",
+          "Win32_Networking",
+          "Win32_Networking_WinSock",
           "Win32_Security",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
           "Win32_System",
           "Win32_System_Com",
           "Win32_System_Com_StructuredStorage",
+          "Win32_System_Console",
+          "Win32_System_Diagnostics",
+          "Win32_System_Diagnostics_Debug",
           "Win32_System_LibraryLoader",
           "Win32_System_Ole",
           "Win32_System_SystemInformation",
@@ -28772,6 +28790,21 @@
           "Win32_UI_TextServices",
           "Win32_UI_WindowsAndMessaging",
           "default"
+        ],
+        "host-c-windows": [
+          "Win32",
+          "Win32_Foundation",
+          "Win32_Networking",
+          "Win32_Networking_WinSock",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
+          "Win32_System",
+          "Win32_System_Console",
+          "Win32_System_Diagnostics",
+          "Win32_System_Diagnostics_Debug",
+          "Win32_System_SystemInformation",
+          "Win32_System_Threading",
+          "default"
         ]
       },
       "name": "windows-sys",
@@ -28790,29 +28823,48 @@
         "daemon-windows": [
           "Win32",
           "Win32_Foundation",
+          "Win32_Globalization",
           "Win32_NetworkManagement",
           "Win32_NetworkManagement_IpHelper",
           "Win32_NetworkManagement_Ndis",
           "Win32_Networking",
           "Win32_Networking_WinSock",
+          "Win32_Security",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
           "Win32_System",
+          "Win32_System_Com",
+          "Win32_System_Console",
           "Win32_System_IO",
           "Win32_System_Memory",
           "Win32_System_Threading",
+          "Win32_UI",
+          "Win32_UI_Shell",
           "default"
         ],
         "desktop-windows": [
           "Win32",
           "Win32_Foundation",
+          "Win32_Globalization",
           "Win32_NetworkManagement",
           "Win32_NetworkManagement_IpHelper",
           "Win32_NetworkManagement_Ndis",
           "Win32_Networking",
           "Win32_Networking_WinSock",
+          "Win32_Security",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
           "Win32_System",
+          "Win32_System_Com",
+          "Win32_System_Console",
+          "Win32_System_Diagnostics",
+          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_Memory",
+          "Win32_System_SystemInformation",
           "Win32_System_Threading",
+          "Win32_UI",
+          "Win32_UI_Shell",
           "default"
         ],
         "host-c-windows": [
@@ -28876,8 +28928,6 @@
           "Win32_System",
           "Win32_System_Com",
           "Win32_System_Console",
-          "Win32_System_Diagnostics",
-          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_LibraryLoader",
           "Win32_System_Memory",
@@ -28925,15 +28975,11 @@
           "Win32_Storage_FileSystem",
           "Win32_System",
           "Win32_System_Com",
-          "Win32_System_Console",
-          "Win32_System_Diagnostics",
-          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_LibraryLoader",
           "Win32_System_Memory",
           "Win32_System_Pipes",
           "Win32_System_Registry",
-          "Win32_System_SystemInformation",
           "Win32_System_SystemServices",
           "Win32_System_Threading",
           "Win32_System_WindowsProgramming",
@@ -28975,9 +29021,6 @@
           "Win32_Storage_FileSystem",
           "Win32_System",
           "Win32_System_Com",
-          "Win32_System_Console",
-          "Win32_System_Diagnostics",
-          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_LibraryLoader",
           "Win32_System_Memory",
