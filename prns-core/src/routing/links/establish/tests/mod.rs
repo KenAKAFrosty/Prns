@@ -24,6 +24,7 @@ use crate::wire::{
     wire_hop_count_is_valid, DestinationHash, PropagationType, TransportId, WirePacketHeader,
 };
 
+mod deadline_reference;
 mod interface_retirement;
 
 impl EstablishLinkWriteOutcome {
