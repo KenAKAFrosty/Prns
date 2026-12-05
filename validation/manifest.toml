@@ -949,6 +949,7 @@ inputs = [
     "personal-hopspot/mobile/android/rust",
     "prns-ffi/src/wifi_direct/android.rs",
     "prns-interfaces/impls/tokio/src/wifi_direct/runtime.rs",
+    "prns-host/platform/android/bluetooth",
 ]
 artifacts = "validation-artifacts/results/android-service"
 

@@ -21,7 +21,7 @@ use prns_core::interfaces::bluetooth_auto::{
 };
 use prns_core::interfaces::bluetooth_auto::{
     AdvertisingMode, BleBackend, BleControl, BleEvent, BleLink, BleLinkParts, BleSink, BleSource,
-    NoBleControl, Origin, RadioMode, ScanningMode, SessionLiveness,
+    BluetoothRadioState, NoBleControl, Origin, RadioMode, ScanningMode, SessionLiveness,
 };
 use prns_core::interfaces::bluetooth_auto::{Endpoint, L2capPlan};
 
@@ -481,6 +481,7 @@ struct BluetoothAutoShared {
     up: AtomicBool,
     failed: AtomicBool,
     failure_reason: Mutex<Option<&'static str>>,
+    radio_state_source: Mutex<Option<Arc<dyn Fn() -> BluetoothRadioState + Send + Sync>>>,
     members: Mutex<std::vec::Vec<TokioInterfaceStatus>>,
     last_member_at: Mutex<Option<Instant>>,
 }
@@ -508,6 +509,7 @@ impl BluetoothAutoStatus {
                 up: AtomicBool::new(false),
                 failed: AtomicBool::new(false),
                 failure_reason: Mutex::new(None),
+                radio_state_source: Mutex::new(None),
                 members: Mutex::new(std::vec::Vec::new()),
                 last_member_at: Mutex::new(None),
             }),
@@ -516,6 +518,35 @@ impl BluetoothAutoStatus {
 
     fn mark_up(&self) {
         self.shared.up.store(true, Ordering::Relaxed);
+    }
+
+    /// Returns the platform's current observation, independently of the requested enabled state.
+    /// A backend without a live radio observation reports `Unknown`; an idle interface alone is
+    /// not evidence that the radio is powered on.
+    #[must_use]
+    pub fn radio_state(&self) -> BluetoothRadioState {
+        self.shared
+            .radio_state_source
+            .lock()
+            .ok()
+            .and_then(|source| source.as_ref().map(|read| read()))
+            .unwrap_or_default()
+    }
+
+    #[cfg(any(
+        test,
+        all(
+            feature = "bluetooth-auto",
+            any(target_os = "macos", target_os = "ios")
+        )
+    ))]
+    pub(crate) fn observe_radio_state(
+        &self,
+        source: impl Fn() -> BluetoothRadioState + Send + Sync + 'static,
+    ) {
+        if let Ok(mut slot) = self.shared.radio_state_source.lock() {
+            *slot = Some(Arc::new(source));
+        }
     }
 
     pub(crate) fn mark_failed(&self, reason: Option<&'static str>) {
@@ -1332,6 +1363,26 @@ mod tests {
         status.mark_up();
         assert_eq!(status.connection(), ConnectionState::Disconnected);
         assert_eq!(status.failure_reason(), None);
+    }
+
+    #[test]
+    fn radio_observation_is_live_and_independent_of_preference_or_peer_count() {
+        let status = BluetoothAutoStatus::new();
+        status.mark_up();
+        assert_eq!(status.connection(), ConnectionState::Disconnected);
+        assert_eq!(status.radio_state(), BluetoothRadioState::Unknown);
+
+        let (observed, current) = watch::channel(BluetoothRadioState::PoweredOn);
+        status.observe_radio_state(move || *current.borrow());
+        let cloned = status.clone();
+        status.disable();
+        assert_eq!(cloned.radio_state(), BluetoothRadioState::PoweredOn);
+        assert_eq!(cloned.connection(), ConnectionState::Disabled);
+
+        observed.send_replace(BluetoothRadioState::PoweredOff);
+        status.enable();
+        assert_eq!(cloned.radio_state(), BluetoothRadioState::PoweredOff);
+        assert_eq!(cloned.connection(), ConnectionState::Disconnected);
     }
 
     #[test]

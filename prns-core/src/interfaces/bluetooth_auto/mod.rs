@@ -23,7 +23,8 @@ pub use advertisement::{
 };
 pub use backend::{
     AdvertisingMode, BleBackend, BleControl, BleEvent, BleLink, BleLinkParts, BleSink, BleSource,
-    DialOutcome, NoBleControl, Origin, RadioMode, ScanningMode, SessionLiveness,
+    BluetoothRadioState, DialOutcome, NoBleControl, Origin, RadioMode, ScanningMode,
+    SessionLiveness,
 };
 pub use duplex::{receive_frames_during, send_frame_duplex, BleDuplexOutcome, BleFrameForwarder};
 pub use framing::{

@@ -217,6 +217,10 @@ impl PreparedAutoBle {
         backend: Option<PreparedMacosBleBackend>,
     ) -> Self {
         let status = BluetoothAutoStatus::new();
+        if let Some(backend) = &backend {
+            let radio = backend.radio_status();
+            status.observe_radio_state(move || radio.state());
+        }
         Self {
             identity,
             policy: prns_runtime::interfaces::bluetooth_auto::defaults_for_bitrate(
@@ -476,6 +480,8 @@ async fn run_prepared_platform_bluetooth(
             },
         };
 
+        let radio = candidate.radio_status();
+        status.observe_radio_state(move || radio.state());
         let Some(readiness) = while_bluetooth_enabled(&status, candidate.ready()).await else {
             continue;
         };
@@ -593,6 +599,8 @@ async fn run_platform_bluetooth(
 
     match MacosBleBackend::new(ble_identity).await {
         Ok(backend) => {
+            let radio = backend.radio_status();
+            status.observe_radio_state(move || radio.state());
             let psm = backend.psm();
             let bluetooth = BluetoothAuto::<_, { MacosBleBackend::MAX_PEERS }>::with_status(
                 backend,
@@ -636,6 +644,8 @@ async fn run_platform_bluetooth(
 
     match MacosBleBackend::new(ble_identity).await {
         Ok(backend) => {
+            let radio = backend.radio_status();
+            status.observe_radio_state(move || radio.state());
             let psm = backend.psm();
             let bluetooth = BluetoothAuto::<_, { MacosBleBackend::MAX_PEERS }>::with_status(
                 backend,
