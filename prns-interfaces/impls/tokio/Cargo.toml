@@ -78,7 +78,7 @@ serial2-tokio = { version = "0.1.24", features = ["unix"] }
 default = []
 log = ["dep:log", "prns-ffi?/log"]
 tracing = ["dep:tracing"]
-tcp = ["dep:tokio", "tokio/net", "dep:socket2"]
+tcp = ["dep:tokio", "tokio/net", "dep:socket2", "dep:futures-util"]
 udp = ["dep:tokio", "tokio/net"]
 serial = ["dep:tokio", "dep:serial2-tokio"]
 kiss = ["dep:tokio"]
