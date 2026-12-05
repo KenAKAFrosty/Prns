@@ -263,6 +263,7 @@ pub fn assemble_host_snapshot(
         .collect::<Vec<_>>();
 
     let EngineInspectionSnapshot {
+        engine_time_millis: _,
         link_count,
         routes: engine_routes,
         destination_identities: engine_destination_identities,
@@ -409,6 +410,7 @@ mod tests {
     ) -> InterfaceInventoryEntry {
         InterfaceInventoryEntry {
             name: Some(name.to_string()),
+            endpoint: None,
             origin: InterfaceOriginKind::Configured,
             attachment_epoch: 1,
             frame_accounting: FrameAccountingCoverage::Complete(FrameAccounting::default()),
@@ -477,6 +479,7 @@ mod tests {
             ),
         ];
         let engine = EngineInspectionSnapshot {
+            engine_time_millis: 42,
             link_count: 9,
             routes: vec![personal_rns::engine::RouteSnapshot {
                 destination,
@@ -618,6 +621,7 @@ mod tests {
                 ),
             ],
             EngineInspectionSnapshot {
+                engine_time_millis: 42,
                 link_count: 0,
                 routes: Vec::new(),
                 destination_identities: Vec::new(),

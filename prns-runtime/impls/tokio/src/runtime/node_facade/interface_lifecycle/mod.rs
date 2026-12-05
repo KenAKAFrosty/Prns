@@ -234,6 +234,7 @@ impl PrnsNodeHandle {
                     };
                     InterfaceInventoryEntry {
                         name: name.clone(),
+                        endpoint: vitals.endpoint,
                         origin: placement.origin,
                         attachment_epoch,
                         frame_accounting: if vitals.id == owner

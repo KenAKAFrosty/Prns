@@ -700,6 +700,7 @@ where
                             )
                             .collect();
                         let _ = reply.send(crate::node_introspection::EngineInspectionSnapshot {
+                            engine_time_millis: now.0,
                             link_count: engine.link_count(),
                             routes,
                             destination_identities,
