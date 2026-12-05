@@ -68,6 +68,8 @@ cargo_lock_workspaces = [
     "validation/oracles",
     "prns-host/bindings/uniffi",
     "prns-host/bindings/uniffi/image",
+    "prns-groups",
+    "prns-groups/security/mls-rs",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -152,6 +154,13 @@ cargo_manifests = [
     "validation/simulation/Cargo.toml",
     "prns-host/bindings/uniffi/Cargo.toml",
     "prns-host/bindings/uniffi/image/Cargo.toml",
+    "prns-groups/Cargo.toml",
+    "prns-groups/core/Cargo.toml",
+    "prns-groups/store/Cargo.toml",
+    "prns-groups/store/redb/Cargo.toml",
+    "prns-groups/service/Cargo.toml",
+    "prns-groups/profiles/text/Cargo.toml",
+    "prns-groups/security/mls-rs/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -185,6 +194,8 @@ format_manifests = [
     "validation/integration/Cargo.toml",
     "validation/oracles/Cargo.toml",
     "validation/simulation/Cargo.toml",
+    "prns-groups/Cargo.toml",
+    "prns-groups/security/mls-rs/Cargo.toml",
 ]
 
 [registry.format_package_overrides]
