@@ -6,6 +6,7 @@ use super::EgressQueue;
 
 struct PendingEgress {
     bytes: std::vec::Vec<u8>,
+    completion: crate::manifold::grant_lane::FrameCompletion,
 }
 
 pub(super) struct PendingEgressQueue {
@@ -31,28 +32,39 @@ impl PendingEgressQueue {
         self.expedited.len().saturating_add(self.bulk.len())
     }
 
-    pub(super) fn push(&mut self, queue: EgressQueue, bytes: std::vec::Vec<u8>) {
-        let pending = PendingEgress { bytes };
+    pub(super) fn push(
+        &mut self,
+        queue: EgressQueue,
+        bytes: std::vec::Vec<u8>,
+        completion: crate::manifold::grant_lane::FrameCompletion,
+    ) {
+        let pending = PendingEgress { bytes, completion };
         match queue {
             EgressQueue::Expedited => self.expedited.push_back(pending),
             EgressQueue::Bulk => self.bulk.push_back(pending),
         }
     }
 
-    pub(super) fn pop(&mut self) -> Option<(EgressQueue, std::vec::Vec<u8>)> {
+    pub(super) fn pop(
+        &mut self,
+    ) -> Option<(
+        EgressQueue,
+        std::vec::Vec<u8>,
+        crate::manifold::grant_lane::FrameCompletion,
+    )> {
         if self.expedited_streak < EXPEDITED_BURST {
             if let Some(pending) = self.expedited.pop_front() {
                 self.expedited_streak += 1;
-                return Some((EgressQueue::Expedited, pending.bytes));
+                return Some((EgressQueue::Expedited, pending.bytes, pending.completion));
             }
         }
         if let Some(pending) = self.bulk.pop_front() {
             self.expedited_streak = 0;
-            return Some((EgressQueue::Bulk, pending.bytes));
+            return Some((EgressQueue::Bulk, pending.bytes, pending.completion));
         }
         let pending = self.expedited.pop_front()?;
         self.expedited_streak = EXPEDITED_BURST;
-        Some((EgressQueue::Expedited, pending.bytes))
+        Some((EgressQueue::Expedited, pending.bytes, pending.completion))
     }
 
     pub(super) fn clear(&mut self) -> usize {
