@@ -3,7 +3,8 @@ use crate::identity::IdentityHash;
 use crate::interfaces::InterfaceId;
 use crate::routing::announce::stored::{AnnounceAppData, AnnounceIdHistory, AnnounceRecordTable};
 use crate::routing::route_expiry::RouteExpiryIndex;
-use crate::routing::routes::{NextHop, RouteTable};
+use crate::routing::routes::{NextHop, RouteEvidenceHandle, RouteTable};
+use crate::units::InstantMillis;
 use crate::wire::{DestinationHash, TransportId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +55,25 @@ where
     pub fn drop_route(&mut self, destination: &DestinationHash) -> Option<RemovedRoute> {
         let row = self.index_of(destination)?;
         let removed = self.route_removal_at(row, RouteRemovalCause::Dropped);
+        self.remove_route_at(row);
+        Some(removed)
+    }
+
+    /// A failed link may retire only its own path incarnation, and only if no newer announce or
+    /// authenticated traffic has contradicted that attempt. Unlike marking responsiveness, this
+    /// also retires the remembered announce history so a cached reply can discover another path.
+    pub(crate) fn expire_failed_route(
+        &mut self,
+        handle: &mut RouteEvidenceHandle,
+        attempt_started_at: InstantMillis,
+    ) -> Option<RemovedRoute> {
+        let row = self.resolve_route_evidence(handle)?;
+        let last_active =
+            self.routes.learned_at()[row].max(self.routes.last_route_activity_at()[row]);
+        if last_active > attempt_started_at {
+            return None;
+        }
+        let removed = self.route_removal_at(row, RouteRemovalCause::Expired);
         self.remove_route_at(row);
         Some(removed)
     }

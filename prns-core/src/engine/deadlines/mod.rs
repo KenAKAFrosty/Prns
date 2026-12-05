@@ -239,7 +239,7 @@ impl<S: StorageLayout> EngineState<S> {
         F: FnMut(&mut [u8]),
     {
         self.reconcile_pending_link_route_evidence();
-        self.expire_unestablished_links(now, sink);
+        let routes_changed = self.expire_unestablished_links(now, interfaces, fill_random, sink);
         self.cull_overdue_transported_links(now, interfaces, fill_random, sink);
         self.close_stale_links(now, interfaces, fill_random, sink);
         self.send_due_keepalives(now, interfaces, sink);
@@ -249,15 +249,26 @@ impl<S: StorageLayout> EngineState<S> {
             receipt_timeouts: self.receipt_timeouts_wake(),
             channel_timeouts: self.channel_timeouts_wake(),
             remote_control_pairing: self.remote_control_pairing_wake(),
-            ..WakeSchedules::UNCHANGED
+            ..if routes_changed {
+                self.route_removal_wake_schedules(interfaces)
+                    .into_wake_schedules()
+            } else {
+                WakeSchedules::UNCHANGED
+            }
         }
     }
 
-    fn expire_unestablished_links(
+    fn expire_unestablished_links<F>(
         &mut self,
         now: InstantMillis,
+        interfaces: AttachedInterfaces<'_>,
+        fill_random: &mut F,
         sink: &mut impl FnMut(EngineReaction<'_>),
-    ) {
+    ) -> bool
+    where
+        F: FnMut(&mut [u8]),
+    {
+        let mut routes_changed = false;
         while let Some(overdue) = self.pop_timed_out_link(now) {
             if let OverdueLink::Initiated {
                 command_id,
@@ -266,8 +277,41 @@ impl<S: StorageLayout> EngineState<S> {
                 ..
             } = overdue
             {
-                self.routing_table
-                    .mark_unresponsive_if_not_active_since(&mut route_evidence, requested_at);
+                if self.network_transport_enabled() {
+                    self.routing_table
+                        .mark_unresponsive_if_not_active_since(&mut route_evidence, requested_at);
+                } else if let Some(removed) = self
+                    .routing_table
+                    .expire_failed_route(&mut route_evidence, requested_at)
+                {
+                    // Python Transport.jobs expires a never-activated endpoint path and tries
+                    // discovery again. Retire it atomically here, while preserving newer evidence
+                    // and transport-node routes. Parallel failures cannot retire a replacement.
+                    routes_changed = true;
+                    let _ = self.scheduled_announces.cancel(&removed.destination);
+                    self.dirty_interfaces.mark(removed.receiving_interface);
+                    sink(EngineReaction::Journaled(
+                        crate::engine::node_ingress::journal_route_removal(removed),
+                    ));
+                    if !self
+                        .recent_path_requests
+                        .is_throttled(&removed.destination, now)
+                    {
+                        let mut id = [0; TRUNCATED_HASH_BYTE_LEN];
+                        fill_random(&mut id);
+                        let mut request = [0; BROADCAST_MTU];
+                        if let Ok(wire_bytes) = write_path_request_wire_packet(
+                            removed.destination,
+                            None,
+                            &id,
+                            &mut request,
+                        ) {
+                            fan_frame(interfaces, FanTarget::All, &request[..wire_bytes], sink);
+                            self.recent_path_requests
+                                .mark_seen_at(removed.destination, now);
+                        }
+                    }
+                }
                 settle(
                     sink,
                     command_id,
@@ -275,6 +319,7 @@ impl<S: StorageLayout> EngineState<S> {
                 );
             }
         }
+        routes_changed
     }
 
     fn cull_overdue_transported_links<F>(

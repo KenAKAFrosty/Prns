@@ -26,6 +26,7 @@ use crate::wire::{
 
 mod deadline_reference;
 mod interface_retirement;
+mod route_recovery;
 
 impl EstablishLinkWriteOutcome {
     #[track_caller]
