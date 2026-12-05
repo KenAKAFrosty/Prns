@@ -44,6 +44,22 @@ pub struct EngineInspectionSnapshot {
 }
 
 pub enum NodeIntrospectionRequest {
+    RemoteControlControllerPairingStatus {
+        reply: oneshot::Sender<
+            Result<
+                crate::runtime::RemoteControlControllerPairingStatus,
+                crate::runtime::RemoteControlPairingInspectionError,
+            >,
+        >,
+    },
+    RemoteControlControllerPairing {
+        reply: oneshot::Sender<
+            Result<
+                crate::runtime::RemoteControlControllerPairingSnapshot,
+                crate::runtime::RemoteControlPairingInspectionError,
+            >,
+        >,
+    },
     LinkCount {
         reply: oneshot::Sender<u32>,
     },

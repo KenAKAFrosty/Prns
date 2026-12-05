@@ -30,6 +30,15 @@ use prns_runtime::runtime::{PersistedStateSnapshot, SelfRatchetSnapshot, SelfRat
 
 #[allow(clippy::large_enum_variant)]
 pub enum HostCommand {
+    CancelRemoteControlControllerPairing {
+        subject: crate::remote_control::RemoteControlControllerPairingSubject,
+        reply: oneshot::Sender<
+            Result<
+                crate::remote_control::RemoteControlControllerPairingAborted,
+                crate::runtime::CancelRemoteControlControllerPairingControlError,
+            >,
+        >,
+    },
     ServiceLifecycle(crate::runtime::node_facade::service_lifecycle::ServiceCommand),
     Engine(IssuedCommand),
     EngineWithTiming {

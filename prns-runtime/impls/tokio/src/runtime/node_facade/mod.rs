@@ -86,8 +86,8 @@ pub use persistence::{
 };
 pub(crate) use persistence::{AuthorizationOwnerError, AuthorizationTransaction};
 pub use remote_control::{
-    RemoteControlHandle, RemoteControlInterfaceWatch, RemoteControlTargetHandle,
-    RemoteControlWatchOpenError, RemoteControlWatchReadError,
+    RemoteControlExchange, RemoteControlHandle, RemoteControlInterfaceWatch,
+    RemoteControlTargetHandle, RemoteControlWatchOpenError, RemoteControlWatchReadError,
 };
 pub use request_response::{RequestOptions, ResponseSendError};
 pub use resource_admission::{ResourceAdmissionPeer, ResourceOfferAdmission, ResourceOfferMonitor};

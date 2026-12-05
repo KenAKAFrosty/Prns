@@ -64,15 +64,17 @@ pub use node_facade::{
     PrepareFlushError, PreparedFlush, PreparedResourceReceiver, PrnsNode, PrnsNodeHandle,
     PrnsNodeLocalHandle, RatchetSeedReport, RegionFlush, RegisterRequestEndpointError,
     RemoteControlAuthorizationPersistence, RemoteControlAuthorizationSeedReport,
-    RemoteControlHandle, RemoteControlInterfaceWatch, RemoteControlTargetHandle,
-    RemoteControlWatchOpenError, RemoteControlWatchReadError, RequestOptions, RequestPathError,
-    ResourceAdmissionPeer, ResourceOfferAdmission, ResourceOfferMonitor, ResourceProgress,
-    ResourceReceipt, ResourceReceiveError, ResourceSendError, ResponseSendError, RouteSeedProgress,
-    RouteSeedReport, RuntimeRequestHandlerError, SaveOnLearn, SaveOnLearnWiring,
-    SegmentCompression, ServiceEndpoint, ServiceLifecycleError, ServicePause, ServiceRegistration,
+    RemoteControlExchange, RemoteControlHandle, RemoteControlInterfaceWatch,
+    RemoteControlTargetHandle, RemoteControlWatchOpenError, RemoteControlWatchReadError,
+    RequestOptions, RequestPathError, ResourceAdmissionPeer, ResourceOfferAdmission,
+    ResourceOfferMonitor, ResourceProgress, ResourceReceipt, ResourceReceiveError,
+    ResourceSendError, ResponseSendError, RouteSeedProgress, RouteSeedReport,
+    RuntimeRequestHandlerError, SaveOnLearn, SaveOnLearnWiring, SegmentCompression,
+    ServiceEndpoint, ServiceLifecycleError, ServicePause, ServiceRegistration,
     SharedInstanceIdentityError, StreamId, StreamReaderRegistrationError, TunnelSeedReport,
     AUTO_COMPRESS_MAX_LEN,
 };
 #[cfg(feature = "rnx")]
 pub use process_commands::ProcessCommands;
 pub use remote_control_pairing_persistence::RemoteControlAuthorizationPersistenceFailure;
+pub use remote_control_target_accesses::SaveRemoteControlTargetAccessError;

@@ -200,6 +200,17 @@ where
         }
 
         match command {
+            HostCommand::CancelRemoteControlControllerPairing { subject, reply } => {
+                let result = match engine.remote_control_pairing_view() {
+                    crate::remote_control::RemoteControlPairingView::Unavailable => Err(crate::runtime::CancelRemoteControlControllerPairingControlError::Unavailable),
+                    _ => engine.cancel_remote_control_controller_pairing_into(subject, now, topology.interfaces.view(),
+                        &mut |entropy| host.fill_random(entropy),
+                        &mut |reaction| route_command_reaction(reaction, &mut topology.egress, &topology.ifacs, &mut topology.pacers, wire_scratch, journal, now))
+                        .map_err(|reason| crate::runtime::CancelRemoteControlControllerPairingControlError::Rejected { reason }),
+                };
+                let _ = reply.send(result);
+                CommandEffect::RecomputeWakeSchedules
+            }
             HostCommand::ServiceLifecycle(command) => Self {
                 engine,
                 host,
@@ -635,6 +646,27 @@ where
             ),
             HostCommand::NodeIntrospection(request) => {
                 match request {
+                    NodeIntrospectionRequest::RemoteControlControllerPairingStatus { reply } => {
+                        let result = match engine.remote_control_pairing_view() {
+                            crate::remote_control::RemoteControlPairingView::Unavailable => Err(
+                                crate::runtime::RemoteControlPairingInspectionError::Unavailable,
+                            ),
+                            _ => Ok(crate::runtime::RemoteControlControllerPairingStatus {
+                                current: engine.remote_control_controller_pairing_view().into(),
+                                terminal: engine.remote_control_controller_pairing_terminal(),
+                            }),
+                        };
+                        let _ = reply.send(result);
+                    }
+                    NodeIntrospectionRequest::RemoteControlControllerPairing { reply } => {
+                        let snapshot = match engine.remote_control_pairing_view() {
+                            crate::remote_control::RemoteControlPairingView::Unavailable => Err(
+                                crate::runtime::RemoteControlPairingInspectionError::Unavailable,
+                            ),
+                            _ => Ok(engine.remote_control_controller_pairing_view().into()),
+                        };
+                        let _ = reply.send(snapshot);
+                    }
                     NodeIntrospectionRequest::LinkCount { reply } => {
                         let _ = reply.send(engine.link_count());
                     }
