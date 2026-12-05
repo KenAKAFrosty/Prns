@@ -64,3 +64,7 @@ APIs, HCI controllers, or RF. No firmware builds, board resource contracts,
 Miri/ISA checks, hardware tests, other host platforms, full PR lane, or scheduled
 mutation/fuzz campaign were run for this slice. No persistent buffer was added;
 that is not a measurement of firmware RAM, stack, throughput, or fleet scale.
+
+The timeout orderings were measured before a `LinkDefault` request Resource's
+response wait was deferred until its upload is proven
+(`ReceiptDeadline::AwaitingRequestUpload`), as in RNS `Link.py`.

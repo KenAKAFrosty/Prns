@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 ABOUT = ROOT / "about.toml"
 BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
+HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -121,6 +122,9 @@ GRAPHS = (
     ("identity catalog macOS", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
     ("identity bindings Linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("identity bindings macOS", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
+    ("UniFFI host Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {

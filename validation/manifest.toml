@@ -660,9 +660,10 @@ domain = "release"
 tiers = ["pr", "release", "scheduled"]
 platform = "linux"
 toolchain = "python"
-timeout_seconds = 600
+# Release custody tests repeatedly archive the full checkout and verify its contents.
+timeout_seconds = 1200
 command = ["bash", "validation/release/contracts.sh"]
-inputs = ["tools/tests", "tools/release", "tools/uniffi", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
+inputs = ["tools/tasks.toml", "tools/tests", "tools/release", "tools/uniffi", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
 artifacts = "validation-artifacts/results/release-contracts"
 
 [[suite]]
@@ -1003,6 +1004,9 @@ inputs = [
   "tools/release/install-release-esp-toolchain.sh",
   "tools/release/release-esp-toolchain-identity.sh",
   "tools/release/verify-release-esp-toolchain.sh",
+  "personal-hopspot/builder",
+  "personal-hopspot/memory",
+  "personal-hopspot/resources",
 ]
 artifacts = "validation-artifacts/results/esp32-firmware-check"
 
@@ -2521,3 +2525,63 @@ timeout_seconds = 120
 command = ["__RUNNER_PYTHON__", "-m", "unittest", "tools.tests.test_generate_host_contract"]
 inputs = ["tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/tests/test_generate_host_contract.py", "prns-host", "prns-core", "prns-runtime/core"]
 artifacts = "validation-artifacts/results/host-contract-generator-tests"
+
+[[suite]]
+id = "host-native-session"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--features", "android-platform", "--lib"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "personal-rns", "prns-runtime", "prns-interfaces", "prns-ffi"]
+artifacts = "validation-artifacts/results/host-native-session"
+
+[[suite]]
+id = "host-uniffi-session"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-host/bindings/uniffi/Cargo.toml"]
+inputs = ["prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "tools/repo/host_contract"]
+artifacts = "validation-artifacts/results/host-uniffi-session"
+
+[[suite]]
+id = "host-uniffi-conformance"
+domain = "interop"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-uniffi.check"]
+inputs = ["tools/repo/check-host-uniffi.py", "tools/repo/host_contract", "prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "prns-host/conformance"]
+artifacts = "validation-artifacts/results/host-uniffi-conformance"
+
+[[suite]]
+id = "native-host-swift"
+domain = "platform"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-uniffi.check", "--", "--language", "swift"]
+inputs = ["tools/repo/check-host-uniffi.py", "tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/uniffi", "prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "prns-core", "prns-interfaces", "prns-runtime", "personal-rns"]
+artifacts = "validation-artifacts/results/native-host-swift"
+
+[[suite]]
+id = "host-runtime-msrv"
+domain = "native"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["rustup", "run", "1.96.0", "cargo", "check", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--all-targets"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "personal-rns", "prns-core", "prns-runtime", "prns-interfaces", "prns-ffi"]
+artifacts = "validation-artifacts/results/host-runtime-msrv"

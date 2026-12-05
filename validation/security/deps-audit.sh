@@ -49,6 +49,10 @@ graphs=(
     "identity-catalog-macos|prns-identities/Cargo.toml|aarch64-apple-darwin|contact-card,owner"
     "identity-bindings-linux|prns-identities/bindings/uniffi/Cargo.toml|x86_64-unknown-linux-gnu|catalog,contact-card"
     "identity-bindings-macos|prns-identities/bindings/uniffi/Cargo.toml|aarch64-apple-darwin|catalog,contact-card"
+    "host-runtime-linux|prns-host/impls/runtime/Cargo.toml|x86_64-unknown-linux-gnu"
+    "host-uniffi-linux|prns-host/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
+    "host-uniffi-android|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-linux-android"
+    "host-uniffi-ios|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios"
 )
 
 for graph in "${graphs[@]}"; do
