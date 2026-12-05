@@ -223,7 +223,6 @@ prns_macros::iterable_enum! {
         IgnoredMalformed,
         IgnoredDuplicate,
         IgnoredLoopPrevented,
-        IgnoredRouteUnresponsive,
         IgnoredRateLimited,
         IgnoredSuperseded,
         IgnoredNotForUs,
@@ -257,9 +256,6 @@ impl PathRequestIngressOutcome {
             IngestPacketOutcome::Ignored(IgnoreReason::Duplicate) => Some(Self::IgnoredDuplicate),
             IngestPacketOutcome::Ignored(IgnoreReason::LoopPrevented) => {
                 Some(Self::IgnoredLoopPrevented)
-            }
-            IngestPacketOutcome::Ignored(IgnoreReason::RouteUnresponsive) => {
-                Some(Self::IgnoredRouteUnresponsive)
             }
             IngestPacketOutcome::Ignored(IgnoreReason::RateLimited) => {
                 Some(Self::IgnoredRateLimited)
@@ -460,7 +456,6 @@ prns_macros::iterable_enum! {
         NoRoute,
         HopLimitReached,
         LoopPrevented,
-        RouteUnresponsive,
         OtherInstance,
         UnknownLink,
         LinkPhaseMismatch,
@@ -499,7 +494,6 @@ impl From<IgnoreReason> for IgnoreReasonKind {
             IgnoreReason::NoRoute => Self::NoRoute,
             IgnoreReason::HopLimitReached => Self::HopLimitReached,
             IgnoreReason::LoopPrevented => Self::LoopPrevented,
-            IgnoreReason::RouteUnresponsive => Self::RouteUnresponsive,
             IgnoreReason::OtherInstance => Self::OtherInstance,
             IgnoreReason::UnknownLink => Self::UnknownLink,
             IgnoreReason::LinkPhaseMismatch => Self::LinkPhaseMismatch,
@@ -984,7 +978,6 @@ mod tests {
             IgnoreReason::NoRoute,
             IgnoreReason::HopLimitReached,
             IgnoreReason::LoopPrevented,
-            IgnoreReason::RouteUnresponsive,
             IgnoreReason::OtherInstance,
             IgnoreReason::UnknownLink,
             IgnoreReason::LinkPhaseMismatch,

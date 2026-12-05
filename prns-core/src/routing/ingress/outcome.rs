@@ -105,7 +105,6 @@ pub enum IgnoreReason {
     NoRoute,
     HopLimitReached,
     LoopPrevented,
-    RouteUnresponsive,
     OtherInstance,
     UnknownLink,
     LinkPhaseMismatch,
@@ -326,7 +325,6 @@ impl ProtocolViolationKind {
                 | IgnoreReason::NotForUs
                 | IgnoreReason::NoRoute
                 | IgnoreReason::LoopPrevented
-                | IgnoreReason::RouteUnresponsive
                 | IgnoreReason::OtherInstance
                 | IgnoreReason::UnknownLink
                 | IgnoreReason::DecryptFailed

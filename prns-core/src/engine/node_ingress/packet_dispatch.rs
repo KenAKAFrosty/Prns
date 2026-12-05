@@ -928,7 +928,6 @@ mod diagnostic_tests {
             (IgnoreReason::NoRoute, "NoRoute"),
             (IgnoreReason::HopLimitReached, "HopLimitReached"),
             (IgnoreReason::LoopPrevented, "LoopPrevented"),
-            (IgnoreReason::RouteUnresponsive, "RouteUnresponsive"),
             (IgnoreReason::OtherInstance, "OtherInstance"),
             (IgnoreReason::UnknownLink, "UnknownLink"),
             (IgnoreReason::LinkPhaseMismatch, "LinkPhaseMismatch"),
