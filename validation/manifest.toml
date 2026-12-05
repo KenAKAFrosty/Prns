@@ -71,6 +71,7 @@ cargo_lock_workspaces = [
     "prns-groups",
     "prns-groups/security/mls-rs",
     "prns-groups/tests/fixtures/local-consumer",
+    "prns-groups/bindings/uniffi",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -165,6 +166,8 @@ cargo_manifests = [
     "prns-groups/transport/reticulum/Cargo.toml",
     "prns-groups/test-support/Cargo.toml",
     "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
+    "prns-groups/bindings/uniffi/Cargo.toml",
+    "prns-groups/bindings/uniffi/image/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -201,6 +204,7 @@ format_manifests = [
     "prns-groups/Cargo.toml",
     "prns-groups/security/mls-rs/Cargo.toml",
     "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
+    "prns-groups/bindings/uniffi/Cargo.toml",
 ]
 
 [registry.format_package_overrides]
