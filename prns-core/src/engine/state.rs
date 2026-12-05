@@ -647,6 +647,9 @@ impl<S: StorageLayout> EngineState<S> {
         departure: Departure,
         now: crate::units::InstantMillis,
     ) {
+        // Recursive obligations are scoped to a live requester, unlike cached
+        // announce evidence which may survive a temporary interface departure.
+        self.recursive_path_requests.retire_interface(interface);
         match departure {
             Departure::Forgotten => self.held_announces.drop_interface(interface),
             Departure::MayReturn => {}

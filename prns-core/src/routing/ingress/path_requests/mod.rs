@@ -340,6 +340,8 @@ impl<S: StorageLayout> EngineState<S> {
 
 #[cfg(test)]
 mod tests {
+    mod recovery;
+
     use super::*;
     use crate::engine::test_support::*;
     use crate::engine::{Directive, EngineReaction, IngestIo, Journaled};

@@ -2143,7 +2143,7 @@ tiers = ["release", "scheduled"]
 
 [[kani]]
 name = "path_request_parse_never_panics_for_any_wire_payload"
-source = "prns-core/src/routing/ingress/path_requests.rs"
+source = "prns-core/src/routing/ingress/path_requests/mod.rs"
 group = "routing"
 tiers = ["release", "scheduled"]
 
