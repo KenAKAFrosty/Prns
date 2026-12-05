@@ -1348,16 +1348,29 @@ jobs:
           npm --prefix prns-expo run patch:runtime
       - name: Build the standalone Android arm64 image
         run: python3 validation/run.py run --suite expo-android-image --expected-sha "$GITHUB_SHA"
+      - name: Install and compile the packed detached Android consumer
+        run: python3 validation/run.py run --suite expo-android-consumer --expected-sha "$GITHUB_SHA"
+      - name: Upload the selected Android image for the combined archive gate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: expo-android-image-${{ github.sha }}
+          path: prns-expo/android/src/main/jniLibs
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload Android SDK validation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: expo-android-${{ github.sha }}
-          path: validation-artifacts/results/**
+          path: |
+            validation-artifacts/results/**
+            ${{ runner.temp }}/prns-expo-consumer-*/receipt.json
+            ${{ runner.temp }}/prns-expo-consumer-*/validation.log
           if-no-files-found: error
           retention-days: 7
 
   expo-apple-image:
+    needs: expo-android
     runs-on: macos-latest
     timeout-minutes: 75
     env:
@@ -1377,6 +1390,20 @@ jobs:
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
         with:
           shared-key: expo-apple-image
+      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199
+        with:
+          ruby-version: "3.4"
+      - name: Install the Apple build toolchain dependencies
+        run: |
+          xcodebuild -version
+          export GEM_HOME="$RUNNER_TEMP/cocoapods-gems"
+          export GEM_PATH="$GEM_HOME"
+          export PATH="$GEM_HOME/bin:$PATH"
+          gem install --no-document cocoapods --version 1.16.2
+          pod --version
+          test "$(pod --version)" = "1.16.2"
+          printf 'GEM_HOME=%s\nGEM_PATH=%s\n' "$GEM_HOME" "$GEM_PATH" >> "$GITHUB_ENV"
+          printf '%s\n' "$GEM_HOME/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24.18.0"
@@ -1391,14 +1418,25 @@ jobs:
           npm --prefix prns-js run build:code
           npm --prefix prns-expo ci --ignore-scripts --no-audit --no-fund
           npm --prefix prns-expo run patch:runtime
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: expo-android-image-${{ github.sha }}
+          path: prns-expo/android/src/main/jniLibs
       - name: Build the standalone iOS simulator framework
         run: python3 validation/run.py run --suite expo-apple-image --expected-sha "$GITHUB_SHA"
+      - name: Verify the npm archive contains both selected native images
+        run: python3 validation/run.py run --suite expo-mobile-archive --expected-sha "$GITHUB_SHA"
+      - name: Compile the packaged Expo and Swift SDK in a detached iOS consumer
+        run: python3 validation/run.py run --suite expo-apple-consumer --expected-sha "$GITHUB_SHA"
       - name: Upload Apple SDK validation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: expo-apple-image-${{ github.sha }}
-          path: validation-artifacts/results/**
+          path: |
+            validation-artifacts/results/**
+            ${{ runner.temp }}/prns-expo-consumer-*/receipt.json
+            ${{ runner.temp }}/prns-expo-consumer-*/validation.log
           if-no-files-found: error
           retention-days: 7
 

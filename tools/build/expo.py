@@ -15,6 +15,7 @@ COMMANDS = {
     "package": ["node", SDK / "scripts/build.mjs"],
     "android": [sys.executable, SDK / "tools/generate.py", "android"],
     "ios": [sys.executable, SDK / "tools/generate.py", "ios"],
+    "consumer": ["node", SDK / "tools/detached-consumer.mjs"],
     "apple-test": ["node", SDK / "scripts/test-apple.mjs"],
 }
 

@@ -69,6 +69,9 @@ SDK_SUITE_GATE = "Expo SDK suites"
 # As in CI, the SDK's suites compile against the built JavaScript package, which the
 # JavaScript clean generated output gate removes earlier in the same run.
 SDK_PACKAGE_GATE = "Expo SDK JavaScript package build"
+# The runner orders suites by ID, but the consumer suites package the images that the image
+# suites build, so the image suites run first, as in CI.
+SDK_IMAGE_GATE = "Expo SDK native images"
 HOST_PLATFORMS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
 
 
@@ -93,9 +96,15 @@ def library_gates(paths: set[str], manifest: dict) -> tuple[Gate, ...]:
                 for source in suite["inputs"]
             )
         )
+        if not selected:
+            continue
+        if name == SDK_SUITE_GATE:
+            gates.append(Gate(SDK_PACKAGE_GATE, ("npm", "run", "build:code"), ROOT / "prns-js"))
+            images = tuple(suite for suite in selected if suite.endswith("-image"))
+            if images:
+                gates.append(Gate(SDK_IMAGE_GATE, validation_command(images)))
+            selected = tuple(suite for suite in selected if suite not in images)
         if selected:
-            if name == SDK_SUITE_GATE:
-                gates.append(Gate(SDK_PACKAGE_GATE, ("npm", "run", "build:code"), ROOT / "prns-js"))
             gates.append(Gate(name, validation_command(selected)))
     return tuple(gates)
 

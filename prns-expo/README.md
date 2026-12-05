@@ -210,7 +210,11 @@ the runtime patch and the contracts before anything uses them.
 | `./tools/prns run repo.expo.check` | Check committed generated bindings against the pinned generator |
 | `./tools/prns run repo.expo.generate` | Regenerate them |
 | `./tools/prns run build.expo.apple-test` | Run the Swift helper tests (macOS) |
+| `./tools/prns run build.expo.consumer -- --android` | Install the packed SDK in a detached Expo app, run the Kotlin unit tests and assemble a minified release |
 | `./tools/prns run repo.expo.notices.check` | Check the SDK's notices for its selected image |
+
+[`docs/qualification.md`](docs/qualification.md) lists the CI suites and what
+must still be checked on phones.
 
 ## Known limitations
 

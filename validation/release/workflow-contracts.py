@@ -777,8 +777,9 @@ def validate() -> list[str]:
             errors.append(f"standalone SDK CI omits validation suite {suite}")
     for job, suites in (
         ("expo-apple-platform", ("expo-apple-platform",)),
-        ("expo-android", ("expo-android-image",)),
-        ("expo-apple-image", ("expo-apple-image",)),
+        ("expo-android", ("expo-android-image", "expo-android-consumer")),
+        ("expo-apple-image", ("expo-apple-image", "expo-mobile-archive",
+                                      "expo-apple-consumer")),
     ):
         for suite in suites:
             if f"--suite {suite}" not in ci_jobs.get(job, ""):
@@ -792,6 +793,9 @@ def validate() -> list[str]:
     for job in ("expo-sdk", "expo-android", "expo-apple-image"):
         if f'RUSTUP_TOOLCHAIN: "{sdk_toolchain["rust"]}"' not in ci_jobs.get(job, ""):
             errors.append(f"standalone SDK lane {job} differs from the reviewed Rust toolchain")
+    for job in ("expo-android", "expo-apple-image"):
+        if "name: expo-android-image-${{ github.sha }}" not in ci_jobs.get(job, ""):
+            errors.append(f"standalone SDK lane {job} lacks exact-commit Android artifact custody")
     for capstone_gate in (
         "- integration-capstones",
         "INTEGRATION_CAPSTONES_RESULT: ${{ needs.integration-capstones.result }}",

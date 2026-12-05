@@ -38,7 +38,9 @@ class PrePushCiParityTests(unittest.TestCase):
         return self.library_suites(paths, system, "group library suites")
 
     def sdk_suites(self, paths: set[str], system: str) -> set[str]:
-        return self.library_suites(paths, system, "Expo SDK suites")
+        return self.library_suites(paths, system, "Expo SDK native images") | self.library_suites(
+            paths, system, "Expo SDK suites"
+        )
 
     def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
         contact_card = {
@@ -159,10 +161,23 @@ class PrePushCiParityTests(unittest.TestCase):
         names = [gate.name for gate in gates]
         build = names.index("Expo SDK JavaScript package build")
         self.assertLess(names.index("JavaScript clean generated output"), build)
-        self.assertEqual(names[build + 1], "Expo SDK suites")
+        self.assertLess(build, names.index("Expo SDK suites"))
         self.assertEqual(gates[build].command, ("npm", "run", "build:code"))
         self.assertEqual(gates[build].cwd, parity.ROOT / "prns-js")
         self.assertNotIn("Expo SDK JavaScript package build", self.gate_names({"docs/index.md"}))
+
+    def test_sdk_native_images_run_before_the_suites_that_package_them(self) -> None:
+        paths = {"prns-expo/src/index.native.ts"}
+        order = ["Expo SDK JavaScript package build", "Expo SDK native images", "Expo SDK suites"]
+        for system, images in (("Darwin", {"expo-apple-image"}), ("Linux", {"expo-android-image"})):
+            with self.subTest(system=system):
+                with mock.patch.object(parity.host_platform, "system", return_value=system):
+                    names = [gate.name for gate in parity.plan_for_paths(paths).gates]
+                start = names.index(order[0])
+                self.assertEqual(names[start : start + 3], order)
+                self.assertEqual(self.library_suites(paths, system, order[1]), images)
+                packaged = self.library_suites(paths, system, order[2])
+                self.assertFalse(any(suite.endswith("-image") for suite in packaged))
 
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})

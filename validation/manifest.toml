@@ -2853,6 +2853,18 @@ inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "pr
 artifacts = "validation-artifacts/results/expo-android-image"
 
 [[suite]]
+id = "expo-android-consumer"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--android", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-android-consumer"
+
+[[suite]]
 id = "expo-apple-image"
 domain = "platform"
 group = "expo-mobile"
@@ -2863,3 +2875,27 @@ timeout_seconds = 3600
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.ios", "--", "--sim-only", "--targets", "aarch64-apple-ios-sim"]
 inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/build/expo.py"]
 artifacts = "validation-artifacts/results/expo-apple-image"
+
+[[suite]]
+id = "expo-mobile-archive"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "node"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--pack-only", "--require-ios", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-mobile-archive"
+
+[[suite]]
+id = "expo-apple-consumer"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--ios", "--require-ios", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-apple-consumer"

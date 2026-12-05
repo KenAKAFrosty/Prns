@@ -93,6 +93,16 @@ entrypoint = ["python", "tools/build/expo.py", "ios"]
 requires = ["cargo", "node", "npm", "python", "rustc", "xcodebuild"]
 
 [[task]]
+id = "build.expo.consumer"
+summary = "Pack the Expo SDK and install and compile it in a detached Expo consumer outside the checkout."
+domain = "build"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "consumer"]
+requires = ["node", "npm", "python"]
+
+[[task]]
 id = "build.expo.apple-test"
 summary = "Compile and run the Expo SDK's Swift lifecycle helper tests on macOS."
 domain = "build"
