@@ -47,6 +47,7 @@ pub trait SubmitAnnounceJob: Send + Sync {
 
 /// Reads and changes one identity's announce settings.
 #[derive(Clone)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Object))]
 pub struct IdentityAnnounceClient {
     identity: IdentityReference,
     submit: Arc<dyn SubmitAnnounceJob>,
@@ -65,6 +66,7 @@ impl IdentityAnnounceClient {
         result.await.map_err(|_| ApiError::WorkerStopped)?
     }
 }
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 impl IdentityAnnounceClient {
     pub async fn settings(&self) -> Result<Settings, ApiError> {
         match self.request(AnnounceRequest::Settings).await? {

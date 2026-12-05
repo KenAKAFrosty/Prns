@@ -13,6 +13,7 @@ buffer the caller provides. Features:
 | --- | --- |
 | `prns-identity` | `ContactCardSigner` for `prns_core::identity::PrivateIdentityMaterial`, and `encode_identity` |
 | `alloc` | `api`: the same functions with owned `Vec<u8>` and `String` values |
+| `uniffi-bindings` | Swift and Kotlin exports of `api`, generated with UniFFI (used by `prns-identities-uniffi`) |
 
 Version one is a draft application-level format. It is not part of the
 Reticulum protocol and does not change Reticulum packets.

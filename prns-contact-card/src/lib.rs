@@ -4,7 +4,8 @@
 //! display name, signed with the identity's Ed25519 key. The binary card, its
 //! base64url token and its URI all use caller-owned buffers, so the default
 //! build needs neither an allocator nor a private-key type. The optional `alloc`
-//! feature adds an owned API in [`api`].
+//! feature adds an owned API in [`api`], and `uniffi-bindings` exports that API
+//! to Swift and Kotlin.
 //!
 //! A verified card proves that the identity signed the service and name. It does
 //! not prove who the person is, that they are nearby or reachable, or that they
@@ -17,6 +18,10 @@
 
 #[cfg(feature = "alloc")]
 extern crate alloc;
+#[cfg(feature = "uniffi-bindings")]
+extern crate std;
+#[cfg(feature = "uniffi-bindings")]
+uniffi::setup_scaffolding!();
 #[cfg(feature = "alloc")]
 pub mod api;
 
@@ -105,6 +110,8 @@ pub trait ContactCardSigner {
 
 /// Structural or cryptographic card rejection.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Error))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "ContactCardError"))]
 pub enum CardError {
     /// Input cannot contain a complete card.
     Truncated,

@@ -144,6 +144,8 @@ pub trait SubmitIdentityJob: Send + Sync {
 /// An existing private key to import. Foreign code can pass it along but
 /// cannot read its bytes or build one. A key taken from a key owner's lease
 /// keeps that lease until the import has finished.
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Object))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityImportKey"))]
 pub struct ImportKey {
     secret: crate::IdentitySecretKey,
     _source: Option<crate::keys::KeyOwnerLease>,
@@ -171,6 +173,8 @@ impl ImportKey {
 }
 
 /// The private key of a new identity.
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCreateKey"))]
 pub enum CreateKey {
     /// Draw a new key from the operating system's random source.
     Generate,
@@ -188,6 +192,7 @@ impl CreateKey {
 
 /// Sends catalog requests to one owner.
 #[derive(Clone)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Object))]
 pub struct IdentityCatalogClient {
     submit: Arc<dyn SubmitIdentityJob>,
     operation_capacity: usize,
@@ -229,6 +234,7 @@ impl IdentityCatalogClient {
         })
     }
 }
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 impl IdentityCatalogClient {
     pub async fn identities(&self) -> Result<Vec<IdentityRecord>, ApiError> {
         self.request(Message::List).await
@@ -321,10 +327,13 @@ impl IdentityCatalogClient {
 
 /// Sends requests about one identity to its owner.
 #[derive(Clone)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Object))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityClient"))]
 pub struct IdentityClient {
     client: IdentityCatalogClient,
     reference: IdentityReference,
 }
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 impl IdentityClient {
     pub fn reference(&self) -> IdentityReference {
         self.reference
@@ -380,6 +389,7 @@ impl IdentityClient {
 }
 
 #[cfg(feature = "contact-card")]
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 impl IdentityClient {
     /// Sign a contact card for this identity without activating it or any
     /// service. Paused identities can sign; retired identities and identities

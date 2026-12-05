@@ -9,6 +9,10 @@
 pub mod announces;
 #[cfg(feature = "owner")]
 pub mod api;
+#[cfg(feature = "uniffi-bindings")]
+uniffi::setup_scaffolding!();
+#[cfg(feature = "uniffi-bindings")]
+mod bindings;
 #[cfg(feature = "contact-card")]
 pub mod contact_card;
 pub mod creation;

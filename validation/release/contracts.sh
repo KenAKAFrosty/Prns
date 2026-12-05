@@ -9,6 +9,7 @@ uvx --from ruff==0.15.22 ruff check \
     --select F821 \
     tools/release \
     tools/tests \
+    tools/uniffi \
     validation/release
 "$validation_python" validation/release/workflow-contracts.py
 "$validation_python" validation/release/prnsd-feature-contracts.py

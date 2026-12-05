@@ -55,6 +55,7 @@ cargo_lock_workspaces = [
     "prns-host/impls/snapshot",
     "prns-host/impls/tokio",
     "prns-identities",
+    "prns-identities/bindings/uniffi",
     "prns-interfaces/impls/embassy",
     "prns-interfaces/impls/tokio",
     "prns-napi",
@@ -122,6 +123,8 @@ cargo_manifests = [
     "prns-host/impls/snapshot/Cargo.toml",
     "prns-host/impls/tokio/Cargo.toml",
     "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
     "prns-identities/codec/Cargo.toml",
     "prns-identities/core/Cargo.toml",
     "prns-identities/runtime/Cargo.toml",
@@ -162,6 +165,8 @@ format_manifests = [
     "prns-host/impls/native/Cargo.toml",
     "prns-host/impls/snapshot/Cargo.toml",
     "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
     "prns-identities/codec/Cargo.toml",
     "prns-identities/core/Cargo.toml",
     "prns-identities/runtime/Cargo.toml",
@@ -675,7 +680,7 @@ platform = "linux"
 toolchain = "python"
 timeout_seconds = 600
 command = ["bash", "validation/release/contracts.sh"]
-inputs = ["tools/tests", "tools/release", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
+inputs = ["tools/tests", "tools/release", "tools/uniffi", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
 artifacts = "validation-artifacts/results/release-contracts"
 
 [[suite]]
@@ -2436,3 +2441,87 @@ timeout_seconds = 900
 command = ["cargo", "build", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "-p", "prns-identities-core", "-p", "prns-identities-codec", "-p", "prns-identities-runtime", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
 inputs = ["prns-identities/Cargo.toml", "prns-identities/Cargo.lock", "prns-identities/core", "prns-identities/codec", "prns-identities/runtime", "prns-core", "prns-macros"]
 artifacts = "validation-artifacts/results/identities-no-std"
+
+[[suite]]
+id = "identity-bindings-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-tests"
+
+[[suite]]
+id = "identity-bindings-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy"
+
+[[suite]]
+id = "identity-bindings-clippy-all-profiles"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy-all-profiles"
+
+[[suite]]
+id = "identity-bindings-swift-keys"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-keys"
+
+[[suite]]
+id = "identity-bindings-swift-catalog"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog"
+
+[[suite]]
+id = "identity-bindings-swift-key-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-key-card"
+
+[[suite]]
+id = "identity-bindings-swift-catalog-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog-card"

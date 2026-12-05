@@ -20,6 +20,11 @@ use prns_identities_core::{
 /// requests moves the catalog to a new epoch; IDs from older epochs that were
 /// never used are then rejected as expired.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "IdentityCreateRequestScope")
+)]
 pub struct CreateRequestScope {
     pub incarnation: [u8; 16],
     pub epoch: u64,
@@ -27,12 +32,16 @@ pub struct CreateRequestScope {
 
 /// A caller-chosen name for one creation. Save it before submitting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCreateRequestId"))]
 pub struct CreateRequestId {
     pub scope: CreateRequestScope,
     pub nonce: [u8; 32],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCreateOutcome"))]
 pub struct CreateOutcome {
     pub operation: OperationToken,
     pub result: OperationResult,

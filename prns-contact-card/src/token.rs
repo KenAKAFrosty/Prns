@@ -4,6 +4,11 @@ const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 
 /// Canonical transport-wrapper failure, before signature verification.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Error))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "ContactCardTokenError", flat_error)
+)]
 pub enum TokenError {
     /// Input does not have a possible bounded card length.
     InvalidLength,

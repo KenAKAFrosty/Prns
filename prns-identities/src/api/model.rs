@@ -6,6 +6,8 @@ use prns_identities_core::{
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityDependencyReport"))]
 pub struct DependencyReport {
     /// The core report's slots in the same positions, so a reserved command
     /// can be matched exactly. Trailing empty slots may be left out; conversion
@@ -36,6 +38,11 @@ impl<const SERVICES: usize> From<core::DependencyReport<SERVICES>> for Dependenc
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "IdentityPreparedTransition")
+)]
 pub struct PreparedTransition {
     pub identity: IdentityGuard,
     pub target: TransitionTarget,
@@ -65,6 +72,8 @@ impl<const SERVICES: usize> From<core::PreparedTransition<SERVICES>> for Prepare
 /// A creation as the catalog records it. An imported key appears only as its
 /// identity hash.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCreateRequest"))]
 pub struct CreateRequest {
     pub source: KeySource,
     pub metadata: Metadata,
@@ -94,6 +103,8 @@ impl<const SERVICES: usize> From<core::CreateRequest<SERVICES>> for CreateReques
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCommand"))]
 pub enum Command {
     Create(CreateRequest),
     Transition(PreparedTransition),
@@ -116,6 +127,8 @@ impl<const SERVICES: usize> From<core::Command<SERVICES>> for Command {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityRecord"))]
 pub struct IdentityRecord {
     pub id: LocalIdentityId,
     pub public_hash: IdentityHash,
@@ -169,6 +182,8 @@ impl<const SERVICES: usize> From<core::IdentityRecord<SERVICES>> for IdentityRec
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityOperationRecord"))]
 pub struct OperationRecord {
     pub token: OperationToken,
     pub command: Command,
@@ -186,6 +201,8 @@ impl<const SERVICES: usize> From<core::OperationRecord<SERVICES>> for OperationR
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentitySnapshot"))]
 pub struct Snapshot {
     pub identity: IdentityRecord,
     pub runtime: RuntimeStatus,

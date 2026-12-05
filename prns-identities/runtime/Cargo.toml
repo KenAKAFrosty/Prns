@@ -11,8 +11,10 @@ publish = false
 
 [features]
 default = []
+uniffi-bindings = ["dep:uniffi", "prns-identities-core/uniffi-bindings"]
 
 [dependencies]
+uniffi = { version = "=0.31.2", default-features = false, optional = true }
 prns-identities-core = { path = "../core" }
 
 [lints]

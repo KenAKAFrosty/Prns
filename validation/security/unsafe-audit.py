@@ -30,6 +30,7 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "audits" / "unsafe-snapshot.json"
+BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("host-c-linux", "prns-host/abi/c/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -98,11 +99,15 @@ GRAPHS = (
     ("nrf-dfu-browser", "prns-nrf-dfu-wasm/Cargo.toml", "wasm32-unknown-unknown"),
     ("identity-catalog-linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("identity-catalog-macos", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
+    ("identity-bindings-linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("identity-bindings-macos", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
     "identity-catalog-linux": ("contact-card", "owner"),
     "identity-catalog-macos": ("contact-card", "owner"),
+    "identity-bindings-linux": ("catalog", "contact-card"),
+    "identity-bindings-macos": ("catalog", "contact-card"),
 }
 UNSAFE_EXCEPTIONS = {
     "prns-core",

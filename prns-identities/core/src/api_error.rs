@@ -6,6 +6,11 @@ use crate::{Fault, ServiceFailure};
 use core::fmt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "IdentitySubmissionFailure")
+)]
 pub enum SubmissionFailure {
     Full,
     Closed,
@@ -14,6 +19,8 @@ pub enum SubmissionFailure {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityStorageFailure"))]
 pub enum StorageFailure {
     Io { code: Option<i32> },
     Entropy,
@@ -35,6 +42,8 @@ pub enum StorageFailure {
     ForeignCatalog,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityCreationFailure"))]
 pub enum CreationFailure {
     Conflict,
     Expired,
@@ -48,6 +57,8 @@ pub enum CreationFailure {
 
 /// Portable public classification, independent of a runtime implementation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityRuntimeFailure"))]
 pub enum RuntimeFailure {
     InvalidConfiguration,
     UnsupportedService,
@@ -69,6 +80,8 @@ pub enum RuntimeFailure {
     AuthorityUnavailable,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Error))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityApiError"))]
 pub enum ApiError {
     InvalidInput,
     InvalidOptions,

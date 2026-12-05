@@ -10,6 +10,7 @@ use crate::CardError;
 ///
 /// Constructing this record yourself is not evidence of verification.
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
 pub struct ContactCardClaims {
     pub public_identity: Vec<u8>,
     pub service_name_hash: Vec<u8>,
@@ -19,6 +20,7 @@ pub struct ContactCardClaims {
 }
 
 /// Verify canonical public bytes before allocating their bounded projection.
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 pub fn verify_contact_card(wire: Vec<u8>) -> Result<ContactCardClaims, CardError> {
     let verified = crate::verify(&wire)?;
     Ok(ContactCardClaims {
@@ -32,11 +34,13 @@ pub fn verify_contact_card(wire: Vec<u8>) -> Result<ContactCardClaims, CardError
 
 /// Derive Reticulum's service name hash from a fully qualified dotted name.
 #[must_use]
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 pub fn service_name_hash(dotted_name: String) -> Vec<u8> {
     crate::service_name_hash(&dotted_name).to_vec()
 }
 
 /// Encode a card as a URI. This does not verify the signature.
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 pub fn encode_contact_card_uri(wire: Vec<u8>) -> Result<String, crate::TokenError> {
     let mut output = [0; crate::MAX_URI_BYTES];
     let length = crate::encode_uri(&wire, &mut output)?;
@@ -46,6 +50,7 @@ pub fn encode_contact_card_uri(wire: Vec<u8>) -> Result<String, crate::TokenErro
 /// Decode a card URI exactly as written, without URL normalization.
 ///
 /// Verify the returned bytes with [`verify_contact_card`] before using them.
+#[cfg_attr(feature = "uniffi-bindings", uniffi::export)]
 pub fn decode_contact_card_uri(uri: String) -> Result<Vec<u8>, crate::TokenError> {
     let mut output = [0; crate::MAX_CARD_BYTES];
     let length = crate::decode_uri(&uri, &mut output)?;

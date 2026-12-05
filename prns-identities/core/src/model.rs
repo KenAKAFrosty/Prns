@@ -11,6 +11,8 @@ pub const PUBLISHED_NAME_BYTES: usize = 128;
 const KEY_REFERENCE_TAG: &[u8; 8] = b"IDENTITY";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityLocalId"))]
 pub struct LocalIdentityId {
     pub incarnation: [u8; 16],
     pub sequence: u64,
@@ -42,6 +44,8 @@ impl KeyReference {
 /// Stable catalog-local identity binding. This selects an identity, never grants
 /// lifecycle or service authority; each operation checks current authority.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityReference"))]
 pub struct IdentityReference {
     pub id: LocalIdentityId,
     pub public_hash: IdentityHash,
@@ -54,6 +58,8 @@ pub struct IdentityReference {
 pub struct CommandDigest(pub [u8; 32]);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityOperationToken"))]
 pub struct OperationToken {
     pub incarnation: [u8; 16],
     pub sequence: u64,
@@ -94,6 +100,8 @@ pub type LocalLabel = BoundedText<LOCAL_LABEL_BYTES>;
 pub type PublishedName = BoundedText<PUBLISHED_NAME_BYTES>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityMetadata"))]
 pub struct Metadata {
     local_label: LocalLabel,
     published_name: Option<PublishedName>,
@@ -164,6 +172,11 @@ impl<const SERVICES: usize> ServiceSet<SERVICES> {
 
 /// An authoritative service-owner observation, never a UI progress projection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "IdentityServiceDependency")
+)]
 pub struct ServiceDependency {
     pub service: ServiceId,
     /// Revision of authoritative durable dependency facts, not transient runtime
@@ -256,6 +269,8 @@ impl<const SERVICES: usize> DependencyReport<SERVICES> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityDesiredState"))]
 pub enum DesiredState {
     Enabled,
     Paused,
@@ -263,6 +278,8 @@ pub enum DesiredState {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityTransitionTarget"))]
 pub enum TransitionTarget {
     Enable,
     Pause,
@@ -272,6 +289,8 @@ pub enum TransitionTarget {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityGuard"))]
 pub struct IdentityGuard {
     pub id: LocalIdentityId,
     pub public_hash: IdentityHash,
@@ -279,6 +298,8 @@ pub struct IdentityGuard {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityMetadataGuard"))]
 pub struct MetadataGuard {
     pub id: LocalIdentityId,
     pub public_hash: IdentityHash,
@@ -293,6 +314,8 @@ pub struct PreparedTransition<const SERVICES: usize> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityKeySource"))]
 pub enum KeySource {
     Generate,
     Import { expected_hash: IdentityHash },
@@ -312,6 +335,8 @@ pub enum Command<const SERVICES: usize> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityServiceFailure"))]
 pub enum ServiceFailure {
     CapacityExceeded,
     StorageUnavailable,
@@ -331,6 +356,8 @@ impl fmt::Display for ServiceFailure {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityRetirementBlock"))]
 pub enum RetirementBlock {
     ChangedDependencies,
     IncompleteReport,
@@ -342,6 +369,8 @@ pub enum RetirementBlock {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityOperationResult"))]
 pub enum OperationResult {
     Created {
         identity: LocalIdentityId,
@@ -386,6 +415,8 @@ pub enum OperationResult {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityOperationState"))]
 pub enum OperationState {
     Reserved,
     AwaitingKey,
@@ -405,6 +436,8 @@ pub struct OperationRecord<const SERVICES: usize> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityTransitionPhase"))]
 pub enum TransitionPhase {
     Activating,
     Quiescing,
@@ -413,6 +446,11 @@ pub enum TransitionPhase {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(
+    feature = "uniffi-bindings",
+    uniffi(name = "IdentityPendingTransition")
+)]
 pub struct PendingTransition {
     pub operation: OperationToken,
     pub target: TransitionTarget,
@@ -759,6 +797,8 @@ pub struct AdmissionGuard {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityRuntimeStatus"))]
 pub enum RuntimeStatus {
     Starting,
     Running,
@@ -767,6 +807,8 @@ pub enum RuntimeStatus {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityFault"))]
 pub enum Fault {
     /// A storage write failed or may have committed; reload before anything else.
     Poisoned,

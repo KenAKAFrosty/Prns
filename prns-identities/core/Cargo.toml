@@ -11,9 +11,11 @@ publish = false
 
 [features]
 default = []
+uniffi-bindings = ["dep:uniffi"]
 
 [dependencies]
 prns-core = { path = "../../prns-core", default-features = false }
+uniffi = { version = "=0.31.2", default-features = false, optional = true }
 
 [lints]
 workspace = true

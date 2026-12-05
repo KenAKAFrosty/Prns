@@ -10,7 +10,13 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "uniffi-bindings")]
+extern crate std;
+#[cfg(feature = "uniffi-bindings")]
+uniffi::setup_scaffolding!();
 mod api_error;
+#[cfg(feature = "uniffi-bindings")]
+mod bindings;
 mod coordinator;
 mod model;
 

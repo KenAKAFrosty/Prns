@@ -39,6 +39,8 @@ use std::{
 pub const MAX_QUEUE_CAPACITY: usize = 1024;
 
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityOwnerOptions"))]
 pub struct Options {
     /// Commands that can wait in the queue, not counting the one running, at
     /// most [`MAX_QUEUE_CAPACITY`].

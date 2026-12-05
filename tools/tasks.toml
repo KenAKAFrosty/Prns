@@ -1245,3 +1245,18 @@ audience = ["developer", "ci"]
 entrypoint = ["bash", "tools/build/hopspot-nrf52840.sh", "rak10724"]
 requires = ["bash", "cargo", "python3", "rustc"]
 setup = "Install Rust with rustup so the nRF52840 target and llvm-tools-preview component declared by the firmware workspace are available."
+
+[[task]]
+id = "uniffi.identities.swift"
+summary = "Build the identity UniFFI image, check its exported API and dependencies, and run its Swift consumer test."
+domain = "uniffi"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/uniffi/check-identity-swift.py"]
+requires = ["cargo", "python", "rustup", "xcrun"]
+setup = "Install Rust with rustup and the Xcode command-line tools. Pass --catalog and/or --contact-card to select the optional image features."
+
+[[internal]]
+path = "tools/uniffi/tooling.py"
+reason = "Pinned UniFFI 0.31.2 generation, Kotlin checksum backport and Swift consumer compilation shared by the uniffi tasks and their tests."

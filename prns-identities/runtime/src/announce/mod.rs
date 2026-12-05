@@ -20,6 +20,8 @@ pub const MAX_INTERVAL: Millis = Millis::new(366 * 24 * 60 * 60 * 1_000);
 
 /// How often an enabled identity and service announce without being asked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityAnnounceInterval"))]
 pub enum Interval {
     /// Only on explicit request.
     Manual,
@@ -193,6 +195,8 @@ impl<E> From<Fault> for Error<E> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Enum))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityManualAnnounce"))]
 pub enum ManualRequest {
     Queued,
     /// The request stays queued and becomes eligible after this delay.

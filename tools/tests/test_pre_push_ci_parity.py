@@ -38,10 +38,21 @@ class PrePushCiParityTests(unittest.TestCase):
             "contact-card-no-std",
             "contact-card-example",
         }
-        identities = {"identities-clippy"}
+        identities = {
+            "identities-clippy",
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
+        swift = {
+            "identity-bindings-swift-keys",
+            "identity-bindings-swift-catalog",
+            "identity-bindings-swift-key-card",
+            "identity-bindings-swift-catalog-card",
+        }
         for system, host_identities in (
             ("Linux", {"identities-tests-linux"}),
-            ("Darwin", {"identities-tests-macos"}),
+            ("Darwin", {"identities-tests-macos"} | swift),
             ("Windows", set()),
         ):
             with self.subTest(system=system):
@@ -52,13 +63,25 @@ class PrePushCiParityTests(unittest.TestCase):
         self.assertIn("root Clippy", self.gate_names({"prns-contact-card/src/lib.rs"}))
 
     def test_identities_change_selects_only_identities_suites(self) -> None:
-        self.assertEqual(
-            self.standalone_suites({"prns-identities/src/lib.rs"}, "Darwin"),
-            {"identities-clippy", "identities-tests-macos"},
-        )
+        bindings = {
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
         self.assertEqual(
             self.standalone_suites({"prns-identities/core/src/lib.rs"}, "Linux"),
-            {"identities-clippy", "identities-tests-linux", "identities-no-std"},
+            {"identities-clippy", "identities-tests-linux", "identities-no-std"} | bindings,
+        )
+
+    def test_uniffi_tooling_change_selects_only_the_swift_checks(self) -> None:
+        self.assertEqual(
+            self.standalone_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {
+                "identity-bindings-swift-keys",
+                "identity-bindings-swift-catalog",
+                "identity-bindings-swift-key-card",
+                "identity-bindings-swift-catalog-card",
+            },
         )
 
     def test_unrelated_change_selects_no_standalone_suites(self) -> None:

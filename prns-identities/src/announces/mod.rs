@@ -18,6 +18,8 @@ pub use client::{
 
 /// The persisted announce policy of one identity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityAnnounceSettings"))]
 pub struct Settings {
     pub interval: Interval,
 }

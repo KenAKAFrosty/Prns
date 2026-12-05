@@ -19,6 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 ABOUT = ROOT / "about.toml"
+BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -118,11 +119,15 @@ GRAPHS = (
     ),
     ("identity catalog Linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("identity catalog macOS", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
+    ("identity bindings Linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("identity bindings macOS", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
     "identity catalog Linux": ("contact-card", "owner"),
     "identity catalog macOS": ("contact-card", "owner"),
+    "identity bindings Linux": ("catalog", "contact-card"),
+    "identity bindings macOS": ("catalog", "contact-card"),
 }
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),

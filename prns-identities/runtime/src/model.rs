@@ -7,6 +7,8 @@ use prns_identities_core::{
 /// Counts promised to this owner, including peak simultaneous use. They must
 /// include queued commands/links as appropriate to the embedding host.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityResources"))]
 pub struct Resources {
     pub held_keys: u32,
     pub destinations: u32,
@@ -50,6 +52,8 @@ impl Resources {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Record))]
+#[cfg_attr(feature = "uniffi-bindings", uniffi(name = "IdentityBudget"))]
 pub struct Budget {
     pub capacity: Resources,
     /// Capacity withheld from every identity's reservation, covering the peak

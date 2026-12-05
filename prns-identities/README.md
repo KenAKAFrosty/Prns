@@ -49,10 +49,11 @@ interrupted attempt committed.
 | [`prns-identities-codec`](codec/README.md) | Bounded, versioned catalog encoding | `no_std`, no allocation |
 | [`prns-identities-runtime`](runtime/README.md) | Resource budget, service activation and shutdown, announce scheduling | `no_std`, no allocation |
 | `prns-identities` | Filesystem store and key files; `keys::KeyOwner` for one identity without a catalog | `std`, Unix |
+| [`prns-identities-uniffi`](bindings/uniffi/README.md) | Swift and Kotlin bindings | `std`, Unix |
 
 Features of `prns-identities`: `owner` adds the catalog owner and its async
 client; `contact-card` signs [contact cards](../prns-contact-card/README.md)
-with a stored identity.
+with a stored identity; `uniffi-bindings` is for the bindings crate.
 
 ## Example
 

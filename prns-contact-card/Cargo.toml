@@ -13,12 +13,14 @@ description = "Signed, allocation-free contact cards for sharing a Reticulum ide
 default = []
 alloc = []
 prns-identity = ["dep:prns-core"]
+uniffi-bindings = ["alloc", "dep:uniffi"]
 
 [dependencies]
 prns-core = { path = "../prns-core", default-features = false, optional = true }
 curve25519-dalek = { version = "5", default-features = false }
 ed25519-dalek = { version = "3", default-features = false }
 sha2 = { version = "0.11", default-features = false }
+uniffi = { version = "=0.31.2", default-features = false, optional = true }
 
 [dev-dependencies]
 ed25519-dalek = { version = "3", default-features = false, features = ["fast"] }
