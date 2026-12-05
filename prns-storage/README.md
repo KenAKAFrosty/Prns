@@ -2,9 +2,10 @@
 
 `prns-storage` runs blocking storage work, such as file writes with `fsync` or
 database transactions, on one dedicated thread with a bounded queue. It also
-provides helpers for files and directories that only the current user may read.
-It has no async runtime and no dependencies outside `std`, apart from `rustix`
-on Unix for the file checks.
+provides helpers for files and directories that only the current user may read,
+and, with the `redb` feature, one private redb database. It has no async runtime
+and no dependencies outside `std`, apart from `rustix` on Unix for the file
+checks and `redb` when that feature is on.
 
 ## Example
 
@@ -101,3 +102,20 @@ that entries created or renamed in it are durable.
 These checks do not cover ancestor directories: a process that can rename an
 ancestor can still redirect a path. Only Unix is supported; on other platforms
 every function returns `files::Error::UnsupportedPlatform`.
+
+## Database (`redb` feature)
+
+The `database` module opens one redb database in a private file. Open it inside
+the worker's initializer, so the database stays on the worker thread:
+
+- `Owner::create_new(path, options, initialize)` creates a new private file
+  (mode `0600`, never replacing an existing path) and runs `initialize` in the
+  first write transaction, committed with immediate durability. If `initialize`
+  fails, nothing it wrote is committed and the file stays.
+- `Owner::open_existing(path, options, validate)` opens an existing file and runs
+  `validate` in one read transaction. It never creates a missing file or table.
+
+The parent directory must be private, as for the `files` helpers. Both calls sync
+the file and its directory before returning, so an error can follow a durable
+commit. Nothing here deletes, repairs or migrates a database. `Options` sets
+redb's page cache, from 1 MiB to 1 GiB; it does not bound the file size.

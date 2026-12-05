@@ -1,5 +1,6 @@
 //! A single worker thread that runs blocking storage jobs from a bounded queue,
-//! plus helpers for private files.
+//! plus helpers for private files and, with the `redb` feature, a private redb
+//! database.
 //!
 //! [`Worker::start`] spawns the thread and runs an initializer on it. The
 //! initializer opens its resources (files, a database) and then calls
@@ -15,6 +16,8 @@
 #![forbid(unsafe_code)]
 
 mod completion;
+#[cfg(feature = "redb")]
+pub mod database;
 pub mod files;
 pub use completion::Completion;
 
