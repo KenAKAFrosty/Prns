@@ -456,7 +456,9 @@ pub(super) async fn run_core<B: Esp32S3Board>(
     let lora_cfg = lora.descriptor();
     let espnow_cfg = espnow.as_ref().map(|e| e.descriptor());
     let tcp_cfg = tcp_built.as_ref().map(|(t, _, _)| t.descriptor());
-    let has_wifi = wifi.is_some();
+    let wifi_routing_status = wifi
+        .as_ref()
+        .map(|interface| interface.status().routing_status());
 
     let usb_outbound = crate::storage::allocate_manifold_outbound::<
         { personal_rns::interfaces::usb_auto::MAX_DATA_BYTES },
@@ -485,16 +487,17 @@ pub(super) async fn run_core<B: Esp32S3Board>(
             )
             .expect("TCP lane is available")
     });
-    let wifi_supervisor_lane = has_wifi.then(|| {
+    let wifi_supervisor_lane = wifi_routing_status.map(|status| {
         let outbound = crate::storage::allocate_manifold_outbound::<
             { wifi_auto_contract::HARDWARE_MTU },
         >(OUTBOUND_BURST_DEPTH);
         manifold_lanes
-            .claim_supervisor_with_outbound_buffer(
+            .claim_accounted_supervisor_with_outbound_buffer(
                 &WIFI_MANIFOLD_LANE,
                 WIFI_SUPERVISOR_ID,
                 &OUTBOUND_WAKE,
                 outbound,
+                status,
             )
             .expect("Wi-Fi supervisor lane is available")
     });
@@ -514,11 +517,13 @@ pub(super) async fn run_core<B: Esp32S3Board>(
         let outbound =
             crate::storage::allocate_manifold_outbound::<BLE_HW_MTU>(OUTBOUND_BURST_DEPTH);
         manifold_lanes
-            .claim_supervisor_with_outbound_buffer(
+            .claim_accounted_supervisor_with_outbound_buffer(
                 &BLE_MANIFOLD_LANE,
                 BLE_SUPERVISOR_ID,
                 &BLE_OUTBOUND_WAKE,
                 outbound,
+                personal_rns::bluetooth_auto::BluetoothAutoStatus::new(&BLE_SHARED)
+                    .routing_status(),
             )
             .expect("Bluetooth supervisor lane is available")
     });
