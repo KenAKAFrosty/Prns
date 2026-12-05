@@ -264,6 +264,7 @@ impl<S: StorageLayout> EngineState<S> {
                             source_interface,
                             arrived_at,
                             interfaces,
+                            effects,
                         );
                     }
                     if address == TUNNEL_SYNTHESIZE_DESTINATION {

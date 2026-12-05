@@ -31,6 +31,21 @@ pub use management::{
     DropRouteEffect, DropRouteOutcome, DropRoutesViaEffect, DropRoutesViaOutcome,
 };
 
+mod link_diagnostics;
+#[cfg(feature = "link-diagnostics")]
+pub use link_diagnostics::{
+    LinkHandshakeEvent, LinkHandshakeObserver, LinkHandshakeSnapshot,
+    LINK_HANDSHAKE_OBSERVATION_LIMIT,
+};
+pub use link_diagnostics::{
+    LinkHandshakeIngress, LinkHandshakePhase, LinkProofCompletion, LinkTimeoutRouteDisposition,
+};
+mod path_diagnostics;
+pub use path_diagnostics::{
+    PathDiscoveryEvent, PathDiscoveryPhase, PathRequestDisposition, PathRequestEgress,
+    PathResponseDisposition,
+};
+
 cfg_if::cfg_if! {
     if #[cfg(feature = "runtime-metrics")] {
         mod metrics;

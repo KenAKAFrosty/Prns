@@ -4,7 +4,9 @@ use crate::crypto::{
     x25519_diffie_hellman, Ed25519SecretKey, Ed25519Signature, X25519PublicKey, X25519SecretKey,
     X25519SharedSecret,
 };
-use crate::engine::{CommandId, CommandOutcome, EstablishLink, EstablishLinkRejection};
+use crate::engine::{
+    CommandId, CommandOutcome, EstablishLink, EstablishLinkRejection, LinkHandshakePhase,
+};
 use crate::engine::{EngineState, InstantMillis};
 use crate::identity::in_memory::InMemoryNodeIdentity;
 use crate::identity::{IdentitySigner, IDENTITY_SECRET_KEY_LEN};
@@ -271,6 +273,26 @@ impl<S: StorageLayout> EngineState<S> {
         timing: FirstHopTiming<'_>,
         buf: &mut [u8],
     ) -> EstablishLinkWriteOutcome {
+        let command_id = completed.command_id;
+        let outcome = self.write_commanded_link_request_from_parts_inner(completed, timing, buf);
+        if let EstablishLinkWriteOutcome::Rejected { rejection } = outcome {
+            self.link_handshake_diagnostics.observe(
+                None,
+                None,
+                Some(command_id),
+                None,
+                LinkHandshakePhase::RequestRejected(rejection),
+            );
+        }
+        outcome
+    }
+
+    fn write_commanded_link_request_from_parts_inner(
+        &mut self,
+        completed: EstablishLinkCompleted,
+        timing: FirstHopTiming<'_>,
+        buf: &mut [u8],
+    ) -> EstablishLinkWriteOutcome {
         use EstablishLinkWriteOutcome::{Rejected, Written};
 
         let EstablishLinkCompleted {
@@ -376,11 +398,28 @@ impl<S: StorageLayout> EngineState<S> {
             timeout_at,
             command_id: id,
         }) {
-            Ok(()) => Written(LinkRequestDispatch {
-                wire_bytes,
-                fire_on,
-                link_id,
-            }),
+            Ok(()) => {
+                self.link_handshake_diagnostics.observe(
+                    None,
+                    Some(link_id),
+                    Some(id),
+                    Some(fire_on),
+                    LinkHandshakePhase::RequestPending {
+                        requested_at: now,
+                        timeout_at,
+                        hops,
+                        bitrate,
+                        first_hop_floor_ms: timing.shared_instance_floor_ms,
+                        computed_timeout_ms: computed,
+                        route_generation: route_evidence.id.get(),
+                    },
+                );
+                Written(LinkRequestDispatch {
+                    wire_bytes,
+                    fire_on,
+                    link_id,
+                })
+            }
             Err(error) => Rejected {
                 rejection: error.into(),
             },
@@ -403,6 +442,35 @@ impl<S: StorageLayout> EngineState<S> {
         {
             return Err(WriteLinkProofError::InterfaceUnavailable);
         }
+        let result = self.write_owed_link_proof_with_parts_inner(
+            owed,
+            responder_encryption,
+            shared,
+            signature,
+            buf,
+        );
+        let phase = match result {
+            Ok(_) => LinkHandshakePhase::ProofPrepared,
+            Err(error) => LinkHandshakePhase::ProofRejected(error),
+        };
+        self.link_handshake_diagnostics.observe(
+            None,
+            Some(owed.request.link_id),
+            None,
+            Some(owed.source_interface),
+            phase,
+        );
+        result
+    }
+
+    fn write_owed_link_proof_with_parts_inner(
+        &mut self,
+        owed: &LinkProofSignOwed,
+        responder_encryption: &X25519PublicKey,
+        shared: &X25519SharedSecret,
+        signature: &Ed25519Signature,
+        buf: &mut [u8],
+    ) -> Result<usize, WriteLinkProofError> {
         if !self
             .upstream_app_destinations
             .lookup_single(&owed.request.destination)

@@ -25,6 +25,8 @@ use crate::wire::{
 };
 
 mod deadline_reference;
+#[cfg(feature = "link-diagnostics")]
+mod diagnostics;
 mod interface_retirement;
 mod route_recovery;
 

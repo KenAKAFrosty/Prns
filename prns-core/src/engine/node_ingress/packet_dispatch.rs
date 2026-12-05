@@ -206,6 +206,10 @@ impl<S: StorageLayout> EngineState<S> {
         let mut wake_schedule_changes = WakeSchedules::UNCHANGED;
         let mut effects = IngestEffects::default();
         let outcome = self.ingest_classified_with_effects(ingress, interfaces, &mut effects);
+        #[cfg(feature = "path-diagnostics")]
+        if let Some(event) = effects.path_discovery.take() {
+            sink(EngineReaction::Journaled(Journaled::PathDiscovery(event)));
+        }
         let mut request = match &outcome {
             IngestPacketOutcome::Ignored(reason) if is_request => {
                 Some(RequestIngressDiagnostic::Ignored(*reason))
@@ -268,6 +272,22 @@ impl<S: StorageLayout> EngineState<S> {
                 )));
             }
             IngestPacketOutcome::OwesAnnounceVerify(owed) => {
+                #[cfg(feature = "path-diagnostics")]
+                if owed.is_path_response {
+                    sink(EngineReaction::Journaled(Journaled::PathDiscovery(
+                        crate::engine::PathDiscoveryEvent::new(
+                            Some(owed.arrived_at),
+                            Some(crate::wire::DestinationHash::from_address(
+                                owed.header.address,
+                            )),
+                            Some(source),
+                            crate::engine::PathDiscoveryPhase::ResponseIngress(
+                                crate::engine::PathResponseDisposition::VerificationPending,
+                            ),
+                        ),
+                    )));
+                }
+
                 sink(EngineReaction::Directive(Directive::Fulfill(
                     OwedWork::Crypto(CryptoOwed::AnnounceVerify(owed)),
                 )));

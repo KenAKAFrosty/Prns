@@ -3002,6 +3002,10 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
                 EngineLinkClosedReason::LocallyClosed => LinkClosedReason::LocallyClosed,
             },
         },
+        Diagnostic::PathDiscovery(event) => DiagnosticEvent::BackendDiagnostic {
+            kind: "pathDiscovery".to_string(),
+            detail: event.phase.name().to_string(),
+        },
         Diagnostic::CommandSettled { id, settlement } => DiagnosticEvent::BackendDiagnostic {
             kind: "commandSettled".to_string(),
             detail: format!("{}:{settlement:?}", id.0),

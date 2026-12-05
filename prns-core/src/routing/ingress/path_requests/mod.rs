@@ -6,7 +6,9 @@ use crate::interfaces::{
     RecursivePathRequestPolicy,
 };
 use crate::routing::announce::defaults::{PATH_REQUEST_GRACE_MS, PATH_REQUEST_ROAMING_GRACE_MS};
-use crate::routing::announce::schedule::{ScheduleOutcome, ScheduledAnnounceQueue};
+use crate::routing::announce::schedule::{
+    ScheduleOutcome, ScheduleRejection, ScheduledAnnounceQueue,
+};
 use crate::routing::path_requests::recursive::RecursiveOutcome;
 use crate::routing::path_requests::seen::{PathRequestIdBytes, PathRequestNovelty};
 use crate::routing::timing::{
@@ -101,6 +103,94 @@ fn request_echoes_into_its_own_roaming_segment(
             .is_some_and(|descriptor| descriptor.mode == InterfaceMode::Roaming)
 }
 
+/// How a path request is relayed when this node holds no usable route for it.
+#[derive(Clone, Copy)]
+enum PathRequestForward {
+    /// RNS `DISCOVER_PATHS_FOR`.
+    Recursive,
+    Boundary,
+    FromLocalClient,
+    OfferToLocalClients,
+}
+
+/// The path-request classifier's decision, before it becomes an ingest outcome.
+enum PathRequestVerdict {
+    AnswerLocally {
+        destination: DestinationHash,
+    },
+    ScheduledResponse {
+        destination: DestinationHash,
+    },
+    ResponseScheduleRejected {
+        destination: DestinationHash,
+        rejection: ScheduleRejection,
+    },
+    Forward {
+        destination: DestinationHash,
+        id: PathRequestIdBytes,
+        forward: PathRequestForward,
+    },
+    Ignored(IgnoreReason),
+}
+
+impl PathRequestVerdict {
+    fn into_outcome<'p>(self) -> IngestPacketOutcome<'p> {
+        match self {
+            Self::AnswerLocally { destination } => {
+                IngestPacketOutcome::AnswerPathRequest { destination }
+            }
+            Self::ScheduledResponse { destination } => {
+                IngestPacketOutcome::ScheduledPathResponse { destination }
+            }
+            Self::ResponseScheduleRejected {
+                destination,
+                rejection,
+            } => IngestPacketOutcome::PathResponseScheduleRejected {
+                destination,
+                rejection,
+            },
+            Self::Forward {
+                destination,
+                id,
+                forward,
+            } => match forward {
+                PathRequestForward::Recursive => {
+                    IngestPacketOutcome::ForwardRecursivePathRequest { destination, id }
+                }
+                PathRequestForward::Boundary => {
+                    IngestPacketOutcome::ForwardBoundaryPathRequest { destination, id }
+                }
+                PathRequestForward::FromLocalClient => {
+                    IngestPacketOutcome::ForwardLocalClientPathRequest { destination, id }
+                }
+                PathRequestForward::OfferToLocalClients => {
+                    IngestPacketOutcome::RelayPathRequestToLocalClients { destination, id }
+                }
+            },
+            Self::Ignored(reason) => IngestPacketOutcome::Ignored(reason),
+        }
+    }
+
+    #[cfg(feature = "path-diagnostics")]
+    fn disposition(&self) -> crate::engine::PathRequestDisposition {
+        use crate::engine::PathRequestDisposition;
+        match self {
+            Self::AnswerLocally { .. } => PathRequestDisposition::LocalResponse,
+            Self::ScheduledResponse { .. } => PathRequestDisposition::CachedResponse,
+            Self::ResponseScheduleRejected { .. } => PathRequestDisposition::ResponseQueueFull,
+            Self::Forward { forward, .. } => match forward {
+                PathRequestForward::Recursive => PathRequestDisposition::RecursiveForward,
+                PathRequestForward::Boundary => PathRequestDisposition::BoundaryForward,
+                PathRequestForward::FromLocalClient => PathRequestDisposition::LocalClientForward,
+                PathRequestForward::OfferToLocalClients => {
+                    PathRequestDisposition::OfferedToLocalClients
+                }
+            },
+            Self::Ignored(reason) => PathRequestDisposition::Ignored(*reason),
+        }
+    }
+}
+
 impl<S: StorageLayout> EngineState<S> {
     pub(super) fn ingest_path_request<'p>(
         &mut self,
@@ -108,22 +198,50 @@ impl<S: StorageLayout> EngineState<S> {
         source_interface: InterfaceId,
         now: InstantMillis,
         interfaces: AttachedInterfaces<'_>,
+        _effects: &mut super::outcome::IngestEffects<'_>,
     ) -> IngestPacketOutcome<'p> {
-        let outcome = self.classify_path_request(data, source_interface, now, interfaces);
+        let verdict = self.classify_path_request(data, source_interface, now, interfaces);
+        #[cfg(feature = "path-diagnostics")]
+        {
+            use crate::engine::{PathDiscoveryEvent, PathDiscoveryPhase};
+            let request = PathRequest::parse(data.payload).ok();
+            let disposition = verdict.disposition();
+            let descriptor = interfaces.descriptor_for(source_interface);
+            let mut event = PathDiscoveryEvent::new(
+                Some(now),
+                request.as_ref().map(|request| request.destination),
+                Some(source_interface),
+                PathDiscoveryPhase::RequestIngress {
+                    disposition,
+                    mode: descriptor.map(|value| value.mode),
+                    recursive: self.recursive_path_requests_enabled(descriptor),
+                    cached_interface: request
+                        .as_ref()
+                        .and_then(|request| {
+                            self.routing_table
+                                .forwarding_route_for(&request.destination)
+                        })
+                        .map(|route| route.receiving_interface),
+                },
+            );
+            event.request_tag = request.map(|request| request.id);
+            _effects.path_discovery = Some(event);
+        }
+        let outcome = verdict.into_outcome();
         #[cfg(feature = "runtime-metrics")]
         self.record_path_request_ingress(&outcome);
         outcome
     }
 
-    fn classify_path_request<'p>(
+    fn classify_path_request(
         &mut self,
         data: &DataPacket<'_>,
         source_interface: InterfaceId,
         now: InstantMillis,
         interfaces: AttachedInterfaces<'_>,
-    ) -> IngestPacketOutcome<'p> {
+    ) -> PathRequestVerdict {
         let Ok(request) = PathRequest::parse(data.payload) else {
-            return IngestPacketOutcome::Ignored(IgnoreReason::Malformed);
+            return PathRequestVerdict::Ignored(IgnoreReason::Malformed);
         };
 
         if self
@@ -131,7 +249,7 @@ impl<S: StorageLayout> EngineState<S> {
             .observe(request.destination, request.id)
             == PathRequestNovelty::Duplicate
         {
-            return IngestPacketOutcome::Ignored(IgnoreReason::Duplicate);
+            return PathRequestVerdict::Ignored(IgnoreReason::Duplicate);
         }
 
         if self
@@ -139,7 +257,7 @@ impl<S: StorageLayout> EngineState<S> {
             .lookup(&request.destination, DestinationType::Single)
             .is_some()
         {
-            return IngestPacketOutcome::AnswerPathRequest {
+            return PathRequestVerdict::AnswerLocally {
                 destination: request.destination,
             };
         }
@@ -168,11 +286,11 @@ impl<S: StorageLayout> EngineState<S> {
             source_interface,
             interfaces,
         ) {
-            return IngestPacketOutcome::Ignored(IgnoreReason::LoopPrevented);
+            return PathRequestVerdict::Ignored(IgnoreReason::LoopPrevented);
         }
 
         if request.loops_back_through_requester(route.next_hop) {
-            return IngestPacketOutcome::Ignored(IgnoreReason::LoopPrevented);
+            return PathRequestVerdict::Ignored(IgnoreReason::LoopPrevented);
         }
 
         if interfaces
@@ -207,27 +325,43 @@ impl<S: StorageLayout> EngineState<S> {
             route.hops.0,
         ) {
             ScheduleOutcome::Inserted | ScheduleOutcome::Updated => {
-                IngestPacketOutcome::ScheduledPathResponse {
+                PathRequestVerdict::ScheduledResponse {
                     destination: request.destination,
                 }
             }
-            ScheduleOutcome::Rejected(rejection) => {
-                IngestPacketOutcome::PathResponseScheduleRejected {
-                    destination: request.destination,
-                    rejection,
-                }
-            }
+            ScheduleOutcome::Rejected(rejection) => PathRequestVerdict::ResponseScheduleRejected {
+                destination: request.destination,
+                rejection,
+            },
         }
     }
 
-    fn forward_unavailable_path_request<'p>(
+    fn recursive_path_requests_enabled(
+        &self,
+        descriptor: Option<&crate::interfaces::InterfaceDescriptor>,
+    ) -> bool {
+        self.network_transport_enabled()
+            && descriptor.is_some_and(|descriptor| {
+                match descriptor.common.forwarding.recursive_path_requests {
+                    RecursivePathRequestPolicy::InheritNode => {
+                        self.protocol.recursive_path_request_default
+                            == RecursivePathRequestDefault::Enabled
+                            || descriptor.mode.recursively_forwards_unknown_paths()
+                    }
+                    RecursivePathRequestPolicy::Enabled => true,
+                    RecursivePathRequestPolicy::Disabled => false,
+                }
+            })
+    }
+
+    fn forward_unavailable_path_request(
         &mut self,
         request: &PathRequest,
         source_interface: InterfaceId,
         from_local_client: bool,
         now: InstantMillis,
         interfaces: AttachedInterfaces<'_>,
-    ) -> IngestPacketOutcome<'p> {
+    ) -> PathRequestVerdict {
         let source_descriptor = interfaces.descriptor_for(source_interface);
         let recursive_policy = source_descriptor
             .map_or(RecursivePathRequestPolicy::InheritNode, |descriptor| {
@@ -235,16 +369,7 @@ impl<S: StorageLayout> EngineState<S> {
             });
         let explicitly_forwards_recursively =
             recursive_policy == RecursivePathRequestPolicy::Enabled;
-        let forwards_recursively = self.network_transport_enabled()
-            && source_descriptor.is_some_and(|descriptor| match recursive_policy {
-                RecursivePathRequestPolicy::InheritNode => {
-                    self.protocol.recursive_path_request_default
-                        == RecursivePathRequestDefault::Enabled
-                        || descriptor.mode.recursively_forwards_unknown_paths()
-                }
-                RecursivePathRequestPolicy::Enabled => true,
-                RecursivePathRequestPolicy::Disabled => false,
-            });
+        let forwards_recursively = self.recursive_path_requests_enabled(source_descriptor);
         let forwards_across_boundary = self.network_transport_enabled()
             && !explicitly_forwards_recursively
             && recursive_policy != RecursivePathRequestPolicy::Disabled
@@ -262,44 +387,28 @@ impl<S: StorageLayout> EngineState<S> {
                     ),
                 )
         {
-            return IngestPacketOutcome::Ignored(IgnoreReason::RateLimited);
+            return PathRequestVerdict::Ignored(IgnoreReason::RateLimited);
         }
         let has_local_client = interfaces
             .iter()
             .any(|descriptor| descriptor.id.kind() == Some(InterfaceKind::LocalClient));
-        let outcome = if from_local_client {
-            IngestPacketOutcome::ForwardLocalClientPathRequest {
-                destination: request.destination,
-                id: request.id,
-            }
+        let forward = if from_local_client {
+            PathRequestForward::FromLocalClient
         } else if forwards_recursively {
-            IngestPacketOutcome::ForwardRecursivePathRequest {
-                destination: request.destination,
-                id: request.id,
-            }
+            PathRequestForward::Recursive
         } else if forwards_across_boundary {
-            IngestPacketOutcome::ForwardBoundaryPathRequest {
-                destination: request.destination,
-                id: request.id,
-            }
+            PathRequestForward::Boundary
         } else if has_local_client {
-            IngestPacketOutcome::RelayPathRequestToLocalClients {
-                destination: request.destination,
-                id: request.id,
-            }
+            PathRequestForward::OfferToLocalClients
         } else {
-            return IngestPacketOutcome::Ignored(IgnoreReason::NotForUs);
+            return PathRequestVerdict::Ignored(IgnoreReason::NotForUs);
         };
-        let audience = match outcome {
-            IngestPacketOutcome::ForwardLocalClientPathRequest { .. }
-            | IngestPacketOutcome::ForwardRecursivePathRequest { .. } => {
+        let audience = match forward {
+            PathRequestForward::FromLocalClient | PathRequestForward::Recursive => {
                 Some(PathRequestAudience::Network)
             }
-            IngestPacketOutcome::ForwardBoundaryPathRequest { .. } => {
-                Some(PathRequestAudience::BoundaryAndGateway)
-            }
-            IngestPacketOutcome::RelayPathRequestToLocalClients { .. } => None,
-            _ => None,
+            PathRequestForward::Boundary => Some(PathRequestAudience::BoundaryAndGateway),
+            PathRequestForward::OfferToLocalClients => None,
         };
         let slowest = audience.and_then(|audience| {
             slowest_eligible_bitrate(interfaces, |descriptor| {
@@ -318,9 +427,13 @@ impl<S: StorageLayout> EngineState<S> {
             .begin(request.destination, source_interface, expires_at)
         {
             RecursiveOutcome::AlreadyInFlight => {
-                IngestPacketOutcome::Ignored(IgnoreReason::Superseded)
+                PathRequestVerdict::Ignored(IgnoreReason::Superseded)
             }
-            RecursiveOutcome::Opened => outcome,
+            RecursiveOutcome::Opened => PathRequestVerdict::Forward {
+                destination: request.destination,
+                id: request.id,
+                forward,
+            },
         }
     }
 }

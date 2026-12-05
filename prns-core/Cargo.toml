@@ -49,7 +49,12 @@ std = ["alloc", "crypto-precomputed", "dep:roaring", "dep:crc32fast", "dep:memch
 std-sync-host = ["std"]
 tokio-host = ["std"]
 embassy-host = []
-runtime-metrics = ["alloc"]
+runtime-metrics = ["alloc", "path-diagnostics", "link-diagnostics"]
+# Payload-free path-discovery journal events; no retained buffer, allocation, or logging.
+path-diagnostics = []
+# Bounded, payload-free Link establishment observer. Without it the engine keeps no observer
+# state and the observation points compile away.
+link-diagnostics = []
 movable-frame-forwarding = []
 stream-compression = ["std"]
 # Gives capable fixed-storage targets one 256 KiB outgoing static-response window. Incoming

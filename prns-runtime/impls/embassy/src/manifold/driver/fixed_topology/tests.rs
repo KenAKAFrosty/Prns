@@ -125,6 +125,7 @@ fn an_ifac_frame_crosses_the_seam_and_leaves_masked_through_the_peer() {
         | Journaled::SelfRatchetRotated { .. }
         | Journaled::CommandSettled { .. }
         | Journaled::AnnounceHeldDropped { .. }
+        | Journaled::PathDiscovery(_)
         | Journaled::RouteRemoved { .. }
         | Journaled::LinkEstablished(_)
         | Journaled::PeerIdentified { .. }

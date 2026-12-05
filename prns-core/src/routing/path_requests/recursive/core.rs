@@ -127,11 +127,23 @@ impl<C: RecursivePathRequestTable> RecursivePathRequests<C> {
     }
 
     pub fn cull_expired(&mut self, now: InstantMillis) {
+        self.cull_expired_with(now, &mut |_, _| {});
+    }
+
+    pub(crate) fn cull_expired_with(
+        &mut self,
+        now: InstantMillis,
+        on_expired: &mut impl FnMut(DestinationHash, InterfaceId),
+    ) {
         if self.table.prefers_linear_expiry_cull(now) {
             self.table.invalidate_expiry_index();
             let mut index = 0;
             while index < self.table.len() {
                 if self.table.expires_ats()[index] <= now {
+                    on_expired(
+                        self.table.destinations()[index],
+                        self.table.requesting_interfaces()[index],
+                    );
                     self.table.swap_remove(index);
                 } else {
                     index += 1;
@@ -141,6 +153,10 @@ impl<C: RecursivePathRequestTable> RecursivePathRequests<C> {
             return;
         }
         while let Some(index) = self.table.first_expired(now) {
+            on_expired(
+                self.table.destinations()[index],
+                self.table.requesting_interfaces()[index],
+            );
             self.table.swap_remove(index);
         }
         self.refresh_earliest_expiry();

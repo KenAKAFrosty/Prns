@@ -374,6 +374,16 @@ impl<S: StorageLayout> EngineState<S> {
                         settle(sink, command_id, Settlement::AnnounceNow(Ok(())));
                     }
                     AnnounceSignPurpose::PathResponse { target } => {
+                        #[cfg(feature = "path-diagnostics")]
+                        sink(EngineReaction::Journaled(Journaled::PathDiscovery(
+                            crate::engine::PathDiscoveryEvent::new(
+                                None,
+                                Some(dispatch.destination),
+                                Some(target),
+                                crate::engine::PathDiscoveryPhase::ResponseDispatched,
+                            ),
+                        )));
+
                         sink(EngineReaction::Directive(Directive::Send {
                             target,
                             bytes: &frame[..dispatch.wire_bytes],
@@ -832,6 +842,18 @@ impl<S: StorageLayout> EngineState<S> {
                     &mut buf,
                 ) {
                     PathRequestWriteOutcome::Written { wire_bytes, culled } => {
+                        #[cfg(feature = "path-diagnostics")]
+                        {
+                            let mut event = crate::engine::PathDiscoveryEvent::new(
+                                Some(now),
+                                Some(request.destination),
+                                None,
+                                crate::engine::PathDiscoveryPhase::LocalRequest { command: id },
+                            );
+                            event.request_tag = Some(*request.id.as_bytes());
+                            sink(EngineReaction::Journaled(Journaled::PathDiscovery(event)));
+                        }
+
                         fan_frame(interfaces, FanTarget::All, &buf[..wire_bytes], sink);
                         if let Some(culled) = culled {
                             settle(

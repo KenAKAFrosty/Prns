@@ -47,7 +47,12 @@ pub use crypto_pool::{
     CryptoWorkBoundary,
 };
 pub use crypto_pool::{CryptoPoolConfig, CryptoWorkerPlacement, PoolWorkers};
-pub use egress::Egress;
+pub use egress::{Egress, EgressHandshakePacket, EgressHandshakePhase};
+#[cfg(feature = "link-diagnostics")]
+pub use egress::{
+    EgressHandshakeEvent, EgressHandshakeObserver, EgressHandshakeSnapshot,
+    EGRESS_HANDSHAKE_EVENT_LIMIT,
+};
 pub use host::{TokioClock, TokioHost};
 pub use host_protocol::{
     AddInterfaceCommand, HostCommand, HostResourceMetadata, HostResourcePayload,
