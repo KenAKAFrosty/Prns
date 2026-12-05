@@ -792,10 +792,12 @@ impl<S: StorageLayout> EngineState<S> {
                         sink,
                     ));
                 } else {
+                    self.complete_request_resource_upload(id, &link_id, correlation, now);
                     self.settle_advertised_resource(id, &link_id, correlation, Ok(()), sink);
                     self.promote_staged_resource(&link_id, now, fill_random, sink);
                 }
                 wake_schedule_changes.resource_deadlines = self.resource_deadlines_wake();
+                wake_schedule_changes.receipt_timeouts = self.receipt_timeouts_wake();
             }
             IngestPacketOutcome::LinkActivated {
                 link_id,
