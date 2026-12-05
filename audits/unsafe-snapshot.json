@@ -161,6 +161,26 @@
       "manifest": "prns-identities/bindings/uniffi/Cargo.toml",
       "name": "identity-bindings-macos",
       "target": "aarch64-apple-darwin"
+    },
+    {
+      "manifest": "prns-host/impls/runtime/Cargo.toml",
+      "name": "host-runtime-linux",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "manifest": "prns-host/bindings/uniffi/image/Cargo.toml",
+      "name": "host-uniffi-linux",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "manifest": "prns-host/bindings/uniffi/image/Cargo.toml",
+      "name": "host-uniffi-android",
+      "target": "aarch64-linux-android"
+    },
+    {
+      "manifest": "prns-host/bindings/uniffi/image/Cargo.toml",
+      "name": "host-uniffi-ios",
+      "target": "aarch64-apple-ios"
     }
   ],
   "packages": [
@@ -221,6 +241,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -531,6 +555,18 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "std"
@@ -605,7 +641,8 @@
         "desktop-linux": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "async-trait",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -617,6 +654,23 @@
         "tokens": 12
       },
       "version": "0.1.91"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "async-trait",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 3,
+        "externs": 0,
+        "functions": 4,
+        "impls": 1,
+        "tokens": 12
+      },
+      "version": "0.1.92"
     },
     {
       "graphs": {
@@ -640,6 +694,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "ios": [],
@@ -794,6 +852,26 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "base64",
@@ -870,6 +948,18 @@
           "alloc"
         ],
         "host-c-windows": [
+          "alloc"
+        ],
+        "host-runtime-linux": [
+          "alloc"
+        ],
+        "host-uniffi-android": [
+          "alloc"
+        ],
+        "host-uniffi-ios": [
+          "alloc"
+        ],
+        "host-uniffi-linux": [
           "alloc"
         ],
         "ios": [
@@ -1059,6 +1149,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "bitflags",
@@ -1197,6 +1291,18 @@
         ],
         "host-c-windows": [
           "std"
+        ],
+        "host-runtime-linux": [
+          "std"
+        ],
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "std"
         ]
       },
       "name": "bitflags",
@@ -1256,7 +1362,11 @@
         "halow-headless": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "block-buffer",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1334,6 +1444,18 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "zeroize"
         ],
@@ -1390,6 +1512,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -1419,6 +1545,10 @@
         "host-c-macos": [
           "alloc",
           "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
         ]
       },
       "name": "block2",
@@ -1445,6 +1575,11 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "default",
           "std"
@@ -1506,6 +1641,32 @@
           "lazy_static",
           "pin-project",
           "tokio-stream"
+        ],
+        "host-runtime-linux": [
+          "bluetoothd",
+          "custom_debug",
+          "dbus",
+          "dbus-crossroads",
+          "dbus-tokio",
+          "default",
+          "displaydoc",
+          "l2cap",
+          "lazy_static",
+          "pin-project",
+          "tokio-stream"
+        ],
+        "host-uniffi-linux": [
+          "bluetoothd",
+          "custom_debug",
+          "dbus",
+          "dbus-crossroads",
+          "dbus-tokio",
+          "default",
+          "displaydoc",
+          "l2cap",
+          "lazy_static",
+          "pin-project",
+          "tokio-stream"
         ]
       },
       "name": "bluer",
@@ -1522,7 +1683,9 @@
     {
       "graphs": {
         "daemon-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "bluez-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1538,7 +1701,9 @@
     {
       "graphs": {
         "daemon-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "bluez-generated",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1631,7 +1796,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "btleplug",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1820,6 +1989,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -1983,6 +2156,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "std"
@@ -2065,6 +2254,18 @@
         "host-c-windows": [
           "default"
         ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "ios": [
           "default"
         ],
@@ -2088,6 +2289,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -2167,6 +2371,18 @@
         "host-c-windows": [
           "block-padding"
         ],
+        "host-runtime-linux": [
+          "block-padding"
+        ],
+        "host-uniffi-android": [
+          "block-padding"
+        ],
+        "host-uniffi-ios": [
+          "block-padding"
+        ],
+        "host-uniffi-linux": [
+          "block-padding"
+        ],
         "identity-bindings-linux": [
           "block-padding"
         ],
@@ -2244,7 +2460,8 @@
       "graphs": {
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "cc",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2259,7 +2476,25 @@
     },
     {
       "graphs": {
-        "android": []
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "cc",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 13,
+        "externs": 0,
+        "functions": 2,
+        "impls": 2,
+        "tokens": 17
+      },
+      "version": "1.4.3"
+    },
+    {
+      "graphs": {
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "cesu8",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2294,6 +2529,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf-dfu-browser": [],
         "nrf52840": [],
@@ -2351,7 +2590,9 @@
     {
       "graphs": {
         "halow-headless": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "cfg_aliases",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2447,6 +2688,22 @@
           "zeroize"
         ],
         "host-c-windows": [
+          "rng",
+          "zeroize"
+        ],
+        "host-runtime-linux": [
+          "rng",
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "rng",
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "rng",
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
           "rng",
           "zeroize"
         ],
@@ -2553,6 +2810,18 @@
           "block-padding"
         ],
         "host-c-windows": [
+          "block-padding"
+        ],
+        "host-runtime-linux": [
+          "block-padding"
+        ],
+        "host-uniffi-android": [
+          "block-padding"
+        ],
+        "host-uniffi-ios": [
+          "block-padding"
+        ],
+        "host-uniffi-linux": [
           "block-padding"
         ],
         "identity-bindings-linux": [
@@ -2836,6 +3105,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -2893,6 +3166,26 @@
         "tokens": 15
       },
       "version": "4.6.7"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "alloc",
+          "bytes",
+          "default",
+          "std"
+        ]
+      },
+      "name": "combine",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 12,
+        "externs": 0,
+        "functions": 3,
+        "impls": 0,
+        "tokens": 15
+      },
+      "version": "4.6.8"
     },
     {
       "graphs": {
@@ -2960,6 +3253,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -3220,6 +3517,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -3250,6 +3551,7 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
         "ios": []
       },
       "name": "cpufeatures",
@@ -3265,6 +3567,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -3363,6 +3668,10 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
         "ios": [
           "default",
           "std"
@@ -3386,6 +3695,32 @@
         "tokens": 6
       },
       "version": "1.5.0"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "crc32fast",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 2,
+        "externs": 0,
+        "functions": 13,
+        "impls": 0,
+        "tokens": 15
+      },
+      "version": "1.5.1"
     },
     {
       "graphs": {
@@ -3446,6 +3781,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [
           "restore-state-bool"
@@ -3548,6 +3887,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "ios": [
           "default",
           "std"
@@ -3603,6 +3958,22 @@
           "std"
         ],
         "host-c-windows": [
+          "alloc",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "std"
         ],
@@ -3678,6 +4049,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "ios": [
           "default",
           "std"
@@ -3735,6 +4122,18 @@
           "std"
         ],
         "host-c-windows": [
+          "std"
+        ],
+        "host-runtime-linux": [
+          "std"
+        ],
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
           "std"
         ],
         "identity-bindings-linux": [],
@@ -3821,6 +4220,18 @@
         "host-c-windows": [
           "rand_core"
         ],
+        "host-runtime-linux": [
+          "rand_core"
+        ],
+        "host-uniffi-android": [
+          "rand_core"
+        ],
+        "host-uniffi-ios": [
+          "rand_core"
+        ],
+        "host-uniffi-linux": [
+          "rand_core"
+        ],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -3867,6 +4278,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -4059,6 +4474,34 @@
           "rand_core",
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "digest",
           "precomputed-tables",
@@ -4119,6 +4562,8 @@
         "engine": [],
         "host-c-linux": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-catalog-linux": []
       },
@@ -4137,7 +4582,9 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "custom_debug",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4154,7 +4601,9 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "custom_debug_derive",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4248,6 +4697,14 @@
           "suggestions"
         ],
         "host-c-linux": [
+          "default",
+          "suggestions"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "suggestions"
+        ],
+        "host-uniffi-linux": [
           "default",
           "suggestions"
         ],
@@ -4416,6 +4873,14 @@
           "suggestions"
         ],
         "host-c-linux": [
+          "strsim",
+          "suggestions"
+        ],
+        "host-runtime-linux": [
+          "strsim",
+          "suggestions"
+        ],
+        "host-uniffi-linux": [
           "strsim",
           "suggestions"
         ],
@@ -4536,6 +5001,8 @@
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "darling_macro",
@@ -4600,7 +5067,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "dashmap",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4644,6 +5115,11 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "data-encoding",
@@ -4660,6 +5136,21 @@
     {
       "graphs": {
         "halow-headless": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "default",
           "std"
@@ -4708,6 +5199,18 @@
           "futures-channel",
           "futures-util",
           "vendored"
+        ],
+        "host-runtime-linux": [
+          "futures",
+          "futures-channel",
+          "futures-util",
+          "vendored"
+        ],
+        "host-uniffi-linux": [
+          "futures",
+          "futures-channel",
+          "futures-util",
+          "vendored"
         ]
       },
       "name": "dbus",
@@ -4725,7 +5228,9 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "dbus-crossroads",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4742,7 +5247,9 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "dbus-tokio",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4879,6 +5386,11 @@
           "oid",
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
         "ios": [
           "alloc",
           "oid",
@@ -4904,6 +5416,21 @@
     {
       "graphs": {
         "halow-headless": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "oid",
           "zeroize"
@@ -5033,6 +5560,34 @@
           "std"
         ],
         "host-c-windows": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "block-buffer",
           "core-api",
@@ -5204,6 +5759,34 @@
           "rand_core",
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "block-api",
           "default",
@@ -5294,6 +5877,14 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "block2",
+          "default",
+          "libc",
+          "objc2",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "block2",
           "default",
@@ -5420,6 +6011,10 @@
         "host-c-linux": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "displaydoc",
@@ -5435,7 +6030,26 @@
     },
     {
       "graphs": {
-        "android": []
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "displaydoc",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.2.7"
+    },
+    {
+      "graphs": {
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "dlopen2",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -5554,6 +6168,18 @@
         "host-c-windows": [
           "default"
         ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "ios": [
           "default"
         ],
@@ -5665,6 +6291,18 @@
           "alloc"
         ],
         "host-c-windows": [
+          "alloc"
+        ],
+        "host-runtime-linux": [
+          "alloc"
+        ],
+        "host-uniffi-android": [
+          "alloc"
+        ],
+        "host-uniffi-ios": [
+          "alloc"
+        ],
+        "host-uniffi-linux": [
           "alloc"
         ],
         "identity-bindings-linux": [],
@@ -5881,6 +6519,42 @@
           "strobe-rs",
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "fast",
           "zeroize"
@@ -5975,6 +6649,10 @@
         "host-c-windows": [
           "std",
           "use_std"
+        ],
+        "host-runtime-linux": [
+          "std",
+          "use_std"
         ]
       },
       "name": "either",
@@ -5987,6 +6665,32 @@
         "tokens": 2
       },
       "version": "1.17.0"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "std",
+          "use_std"
+        ],
+        "host-uniffi-ios": [
+          "std",
+          "use_std"
+        ],
+        "host-uniffi-linux": [
+          "std",
+          "use_std"
+        ]
+      },
+      "name": "either",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 2,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 2
+      },
+      "version": "1.18.0"
     },
     {
       "graphs": {
@@ -6130,6 +6834,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -6361,6 +7069,38 @@
           "tcp",
           "udp"
         ],
+        "host-runtime-linux": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "host-uniffi-android": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "host-uniffi-ios": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "host-uniffi-linux": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
         "ios": [
           "medium-ethernet",
           "multicast",
@@ -6403,6 +7143,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -6437,6 +7181,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "embassy-net-driver-channel",
@@ -6549,6 +7297,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -6588,6 +7340,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -6642,6 +7398,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [
           "tick-hz-32_768"
@@ -6705,6 +7465,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "nrf52840": [
           "default",
           "usbd-hid"
@@ -6741,6 +7505,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "embassy-usb-driver",
@@ -7002,6 +7770,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [
           "unproven"
@@ -7040,6 +7812,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -7076,6 +7852,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -7148,6 +7928,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "embedded-io",
@@ -7183,6 +7967,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -7217,6 +8005,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "embedded-io-async",
@@ -7252,6 +8044,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -7288,6 +8084,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "embedded-nal",
@@ -7323,6 +8123,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "embedded-nal-async",
@@ -7358,6 +8162,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -7410,6 +8218,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -7609,6 +8421,9 @@
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-macos": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -7660,6 +8475,22 @@
           "std"
         ],
         "host-c-macos": [
+          "default",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "default",
           "std"
         ],
@@ -9267,6 +10098,26 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "default",
@@ -9314,6 +10165,23 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "find-msvc-tools",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 40,
+        "externs": 7,
+        "functions": 6,
+        "impls": 2,
+        "tokens": 55
+      },
+      "version": "0.1.11"
+    },
+    {
+      "graphs": {
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
@@ -9322,7 +10190,8 @@
         "desktop-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "find-msvc-tools",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -9586,6 +10455,14 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "nrf52840": [
           "default",
           "std"
@@ -9684,6 +10561,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -9903,6 +10783,14 @@
           "executor",
           "futures-executor",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
         ]
       },
       "name": "futures",
@@ -9915,6 +10803,44 @@
         "tokens": 0
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ]
+      },
+      "name": "futures",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -10071,6 +10997,13 @@
           "futures-sink",
           "sink",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
         ]
       },
       "name": "futures-channel",
@@ -10083,6 +11016,41 @@
         "tokens": 22
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ]
+      },
+      "name": "futures-channel",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 0,
+        "functions": 3,
+        "impls": 8,
+        "tokens": 22
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -10208,6 +11176,11 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "futures-core",
@@ -10225,6 +11198,21 @@
       "graphs": {
         "halow-headless": [
           "alloc",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
           "std"
         ]
       },
@@ -10315,6 +11303,9 @@
         ],
         "host-c-windows": [
           "std"
+        ],
+        "host-runtime-linux": [
+          "std"
         ]
       },
       "name": "futures-executor",
@@ -10327,6 +11318,29 @@
         "tokens": 9
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "std"
+        ]
+      },
+      "name": "futures-executor",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 4,
+        "externs": 0,
+        "functions": 3,
+        "impls": 2,
+        "tokens": 9
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -10442,6 +11456,9 @@
         ],
         "host-c-windows": [
           "std"
+        ],
+        "host-runtime-linux": [
+          "std"
         ]
       },
       "name": "futures-io",
@@ -10454,6 +11471,29 @@
         "tokens": 0
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "std"
+        ]
+      },
+      "name": "futures-io",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -10519,7 +11559,8 @@
       "graphs": {
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "futures-macro",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10531,6 +11572,23 @@
         "tokens": 2
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "futures-macro",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 2,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 2
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -10635,6 +11693,11 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "futures-sink",
@@ -10650,7 +11713,22 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
+        ]
       },
       "name": "futures-sink",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10766,6 +11844,10 @@
         "host-c-windows": [
           "alloc",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "std"
         ]
       },
       "name": "futures-task",
@@ -10782,6 +11864,18 @@
     {
       "graphs": {
         "halow-headless": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "std"
         ]
@@ -11151,6 +12245,21 @@
           "sink",
           "slab",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
         ]
       },
       "name": "futures-util",
@@ -11169,6 +12278,51 @@
         "halow-headless": [
           "alloc",
           "futures-sink",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
           "sink",
           "slab",
           "std"
@@ -11272,6 +12426,18 @@
         "host-c-windows": [
           "more_lengths"
         ],
+        "host-runtime-linux": [
+          "more_lengths"
+        ],
+        "host-uniffi-android": [
+          "more_lengths"
+        ],
+        "host-uniffi-ios": [
+          "more_lengths"
+        ],
+        "host-uniffi-linux": [
+          "more_lengths"
+        ],
         "identity-bindings-linux": [
           "more_lengths"
         ],
@@ -11341,6 +12507,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -11382,6 +12552,18 @@
           "std"
         ],
         "host-c-windows": [
+          "std"
+        ],
+        "host-runtime-linux": [
+          "std"
+        ],
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
           "std"
         ],
         "identity-bindings-linux": [],
@@ -11443,6 +12625,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "ios": [],
@@ -11497,6 +12683,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -11554,6 +12744,18 @@
         ],
         "host-c-windows": [
           "raw"
+        ],
+        "host-runtime-linux": [
+          "raw"
+        ],
+        "host-uniffi-android": [
+          "raw"
+        ],
+        "host-uniffi-ios": [
+          "raw"
+        ],
+        "host-uniffi-linux": [
+          "raw"
         ]
       },
       "name": "hashbrown",
@@ -11583,6 +12785,9 @@
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-macos": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -11620,6 +12825,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -11661,6 +12870,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -11715,6 +12928,10 @@
         "halow-appliance-manager": [],
         "halow-headless": [],
         "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -11755,6 +12972,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "hex",
@@ -11791,6 +13018,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -11875,6 +13106,18 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "zeroize"
         ],
@@ -11915,7 +13158,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "home",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -12105,6 +13352,22 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "http",
@@ -12145,6 +13408,22 @@
           "std"
         ],
         "host-c-windows": [
+          "default",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "default",
           "std"
         ]
@@ -12242,6 +13521,9 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "zeroize"
+        ],
         "wasm": [
           "zeroize"
         ]
@@ -12256,6 +13538,29 @@
         "tokens": 38
       },
       "version": "0.4.13"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "zeroize"
+        ]
+      },
+      "name": "hybrid-array",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 30,
+        "externs": 0,
+        "functions": 2,
+        "impls": 5,
+        "tokens": 38
+      },
+      "version": "0.4.14"
     },
     {
       "graphs": {
@@ -12462,6 +13767,8 @@
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "ident_case",
@@ -12555,6 +13862,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "if-addrs",
@@ -12686,6 +13997,18 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "std"
@@ -12791,6 +14114,18 @@
           "block-padding"
         ],
         "host-c-windows": [
+          "block-padding"
+        ],
+        "host-runtime-linux": [
+          "block-padding"
+        ],
+        "host-uniffi-android": [
+          "block-padding"
+        ],
+        "host-uniffi-ios": [
+          "block-padding"
+        ],
+        "host-uniffi-linux": [
           "block-padding"
         ],
         "identity-bindings-linux": [
@@ -12938,6 +14273,18 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "ipnet",
@@ -13012,6 +14359,16 @@
           "default",
           "use_alloc",
           "use_std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "use_alloc",
+          "use_std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "use_alloc",
+          "use_std"
         ]
       },
       "name": "itertools",
@@ -13044,7 +14401,11 @@
         "halow-headless": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "itoa",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13105,7 +14466,27 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default"
+        ]
+      },
+      "name": "jni",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 32,
+        "externs": 0,
+        "functions": 7,
+        "impls": 4,
+        "tokens": 43
+      },
+      "version": "0.19.0"
+    },
+    {
+      "graphs": {
         "android": [
+          "default"
+        ],
+        "host-uniffi-android": [
           "default"
         ]
       },
@@ -13124,6 +14505,9 @@
       "graphs": {
         "android": [
           "default"
+        ],
+        "host-uniffi-android": [
+          "default"
         ]
       },
       "name": "jni-sys",
@@ -13139,7 +14523,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "jni-sys",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13154,7 +14539,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "jni-sys-macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13226,6 +14612,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -13307,7 +14697,9 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "lazy_static",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13380,6 +14772,18 @@
           "rust-allocator"
         ],
         "host-c-windows": [
+          "rust-allocator"
+        ],
+        "host-runtime-linux": [
+          "rust-allocator"
+        ],
+        "host-uniffi-android": [
+          "rust-allocator"
+        ],
+        "host-uniffi-ios": [
+          "rust-allocator"
+        ],
+        "host-uniffi-linux": [
           "rust-allocator"
         ],
         "ios": [
@@ -13518,6 +14922,26 @@
           "default",
           "extra_traits",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "extra_traits",
+          "std"
         ]
       },
       "name": "libc",
@@ -13570,6 +14994,18 @@
           "pkg-config"
         ],
         "host-c-linux": [
+          "cc",
+          "default",
+          "pkg-config",
+          "vendored"
+        ],
+        "host-runtime-linux": [
+          "cc",
+          "default",
+          "pkg-config",
+          "vendored"
+        ],
+        "host-uniffi-linux": [
           "cc",
           "default",
           "pkg-config",
@@ -13724,6 +15160,48 @@
           "std",
           "xdp"
         ],
+        "host-runtime-linux": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
+          "std",
+          "xdp"
+        ],
+        "host-uniffi-android": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
+          "std",
+          "xdp"
+        ],
+        "host-uniffi-linux": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
+          "std",
+          "xdp"
+        ],
         "identity-bindings-linux": [
           "auxvec",
           "elf",
@@ -13794,6 +15272,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -13879,6 +15361,22 @@
           "default"
         ],
         "host-c-windows": [
+          "atomic_usize",
+          "default"
+        ],
+        "host-runtime-linux": [
+          "atomic_usize",
+          "default"
+        ],
+        "host-uniffi-android": [
+          "atomic_usize",
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "atomic_usize",
+          "default"
+        ],
+        "host-uniffi-linux": [
           "atomic_usize",
           "default"
         ]
@@ -13988,6 +15486,9 @@
         ],
         "host-c-windows": [
           "std"
+        ],
+        "host-runtime-linux": [
+          "std"
         ]
       },
       "name": "log",
@@ -14003,7 +15504,19 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "host-uniffi-android": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "std"
+        ]
       },
       "name": "log",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -14089,6 +15602,18 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "mac-addr",
@@ -14113,6 +15638,14 @@
           "std"
         ],
         "host-c-linux": [
+          "default",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "default",
           "std"
         ]
@@ -14211,6 +15744,18 @@
           "map"
         ],
         "host-c-windows": [
+          "map"
+        ],
+        "host-runtime-linux": [
+          "map"
+        ],
+        "host-uniffi-android": [
+          "map"
+        ],
+        "host-uniffi-ios": [
+          "map"
+        ],
+        "host-uniffi-linux": [
           "map"
         ],
         "ios": [
@@ -14592,6 +16137,26 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "wasm": [
           "alloc",
           "std"
@@ -14821,6 +16386,11 @@
           "net",
           "os-ext",
           "os-poll"
+        ],
+        "host-runtime-linux": [
+          "net",
+          "os-ext",
+          "os-poll"
         ]
       },
       "name": "mio",
@@ -14837,6 +16407,21 @@
     {
       "graphs": {
         "halow-headless": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "host-uniffi-android": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "host-uniffi-ios": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "host-uniffi-linux": [
           "net",
           "os-ext",
           "os-poll"
@@ -14971,6 +16556,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [
           "unstable"
@@ -15009,6 +16598,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -15025,7 +16618,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "ndk-context",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15147,6 +16741,24 @@
           "apple-system-configuration-extra",
           "default",
           "gateway"
+        ],
+        "host-runtime-linux": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
+        ],
+        "host-uniffi-android": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
+        ],
+        "host-uniffi-linux": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
         ]
       },
       "name": "netdev",
@@ -15165,7 +16777,10 @@
         "android": [],
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-linux": []
       },
       "name": "netlink-packet-core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15183,7 +16798,10 @@
         "android": [],
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-linux": []
       },
       "name": "netlink-packet-route",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15209,6 +16827,15 @@
         ],
         "host-c-linux": [
           "default"
+        ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
         ]
       },
       "name": "netlink-sys",
@@ -15231,6 +16858,12 @@
           "ioctl"
         ],
         "host-c-linux": [
+          "ioctl"
+        ],
+        "host-runtime-linux": [
+          "ioctl"
+        ],
+        "host-uniffi-linux": [
           "ioctl"
         ]
       },
@@ -15273,6 +16906,14 @@
           "sched"
         ],
         "host-c-linux": [
+          "process",
+          "sched"
+        ],
+        "host-runtime-linux": [
+          "process",
+          "sched"
+        ],
+        "host-uniffi-linux": [
           "process",
           "sched"
         ]
@@ -15479,7 +17120,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "num-derive",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15623,6 +17266,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "ios": [
           "default",
           "std"
@@ -15731,6 +17390,12 @@
         ],
         "host-c-windows": [
           "tokio"
+        ],
+        "host-runtime-linux": [
+          "tokio"
+        ],
+        "host-uniffi-linux": [
+          "tokio"
         ]
       },
       "name": "nusb",
@@ -15751,6 +17416,10 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "std"
         ]
@@ -15775,6 +17444,11 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "default",
           "std"
@@ -15804,6 +17478,11 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "default",
           "std"
@@ -15962,6 +17641,22 @@
           "alloc",
           "bitflags",
           "std"
+        ],
+        "host-uniffi-ios": [
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDescriptor",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "std"
         ]
       },
       "name": "objc2-core-bluetooth",
@@ -16030,6 +17725,32 @@
           "std"
         ],
         "host-c-macos": [
+          "CBATTRequest",
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentral",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDefines",
+          "CBDescriptor",
+          "CBError",
+          "CBL2CAPChannel",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBPeripheralManager",
+          "CBPeripheralManagerConstants",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "default",
+          "dispatch2",
+          "objc2-core-foundation",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "CBATTRequest",
           "CBAdvertisementData",
           "CBAttribute",
@@ -16225,6 +17946,61 @@
           "std"
         ],
         "host-c-macos": [
+          "CFArray",
+          "CFAttributedString",
+          "CFAvailability",
+          "CFBag",
+          "CFBinaryHeap",
+          "CFBitVector",
+          "CFBundle",
+          "CFByteOrder",
+          "CFCGTypes",
+          "CFCalendar",
+          "CFCharacterSet",
+          "CFData",
+          "CFDate",
+          "CFDateFormatter",
+          "CFDictionary",
+          "CFError",
+          "CFFileDescriptor",
+          "CFFileSecurity",
+          "CFLocale",
+          "CFMachPort",
+          "CFMessagePort",
+          "CFNotificationCenter",
+          "CFNumber",
+          "CFNumberFormatter",
+          "CFPlugIn",
+          "CFPlugInCOM",
+          "CFPreferences",
+          "CFPropertyList",
+          "CFRunLoop",
+          "CFSet",
+          "CFSocket",
+          "CFStream",
+          "CFString",
+          "CFStringEncodingExt",
+          "CFStringTokenizer",
+          "CFTimeZone",
+          "CFTree",
+          "CFURL",
+          "CFURLAccess",
+          "CFURLEnumerator",
+          "CFUUID",
+          "CFUserNotification",
+          "CFUtilities",
+          "CFXMLNode",
+          "CFXMLParser",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "dispatch2",
+          "libc",
+          "objc2",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "CFArray",
           "CFAttributedString",
           "CFAvailability",
@@ -16475,6 +18251,10 @@
           "alloc",
           "std"
         ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
         "ios": [
           "alloc",
           "std"
@@ -16541,6 +18321,21 @@
           "std"
         ],
         "host-c-macos": [
+          "NSArray",
+          "NSData",
+          "NSDictionary",
+          "NSEnumerator",
+          "NSError",
+          "NSObject",
+          "NSString",
+          "NSUUID",
+          "NSValue",
+          "alloc",
+          "bitflags",
+          "block2",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "NSArray",
           "NSData",
           "NSDictionary",
@@ -17106,6 +18901,185 @@
           "objc2-core-foundation",
           "std"
         ],
+        "host-uniffi-ios": [
+          "FoundationErrors",
+          "FoundationLegacySwiftCompatibility",
+          "NSAffineTransform",
+          "NSAppleEventDescriptor",
+          "NSAppleEventManager",
+          "NSAppleScript",
+          "NSArchiver",
+          "NSArray",
+          "NSAttributedString",
+          "NSAutoreleasePool",
+          "NSBackgroundActivityScheduler",
+          "NSBundle",
+          "NSByteCountFormatter",
+          "NSByteOrder",
+          "NSCache",
+          "NSCalendar",
+          "NSCalendarDate",
+          "NSCharacterSet",
+          "NSClassDescription",
+          "NSCoder",
+          "NSComparisonPredicate",
+          "NSCompoundPredicate",
+          "NSConnection",
+          "NSData",
+          "NSDate",
+          "NSDateComponentsFormatter",
+          "NSDateFormatter",
+          "NSDateInterval",
+          "NSDateIntervalFormatter",
+          "NSDebug",
+          "NSDecimal",
+          "NSDecimalNumber",
+          "NSDictionary",
+          "NSDistantObject",
+          "NSDistributedLock",
+          "NSDistributedNotificationCenter",
+          "NSEnergyFormatter",
+          "NSEnumerator",
+          "NSError",
+          "NSException",
+          "NSExpression",
+          "NSExtensionContext",
+          "NSExtensionItem",
+          "NSExtensionRequestHandling",
+          "NSFileCoordinator",
+          "NSFileHandle",
+          "NSFileManager",
+          "NSFilePresenter",
+          "NSFileVersion",
+          "NSFileWrapper",
+          "NSFormatter",
+          "NSGarbageCollector",
+          "NSGeometry",
+          "NSHFSFileTypes",
+          "NSHTTPCookie",
+          "NSHTTPCookieStorage",
+          "NSHashTable",
+          "NSHost",
+          "NSISO8601DateFormatter",
+          "NSIndexPath",
+          "NSIndexSet",
+          "NSInflectionRule",
+          "NSInvocation",
+          "NSItemProvider",
+          "NSJSONSerialization",
+          "NSKeyValueCoding",
+          "NSKeyValueObserving",
+          "NSKeyValueSharedObservers",
+          "NSKeyedArchiver",
+          "NSLengthFormatter",
+          "NSLinguisticTagger",
+          "NSListFormatter",
+          "NSLocale",
+          "NSLocalizedNumberFormatRule",
+          "NSLock",
+          "NSMapTable",
+          "NSMassFormatter",
+          "NSMeasurement",
+          "NSMeasurementFormatter",
+          "NSMetadata",
+          "NSMetadataAttributes",
+          "NSMethodSignature",
+          "NSMorphology",
+          "NSNetServices",
+          "NSNotification",
+          "NSNotificationQueue",
+          "NSNull",
+          "NSNumberFormatter",
+          "NSObjCRuntime",
+          "NSObject",
+          "NSObjectScripting",
+          "NSOperation",
+          "NSOrderedCollectionChange",
+          "NSOrderedCollectionDifference",
+          "NSOrderedSet",
+          "NSOrthography",
+          "NSPathUtilities",
+          "NSPersonNameComponents",
+          "NSPersonNameComponentsFormatter",
+          "NSPointerArray",
+          "NSPointerFunctions",
+          "NSPort",
+          "NSPortCoder",
+          "NSPortMessage",
+          "NSPortNameServer",
+          "NSPredicate",
+          "NSProcessInfo",
+          "NSProgress",
+          "NSPropertyList",
+          "NSProtocolChecker",
+          "NSProxy",
+          "NSRange",
+          "NSRegularExpression",
+          "NSRelativeDateTimeFormatter",
+          "NSRunLoop",
+          "NSScanner",
+          "NSScriptClassDescription",
+          "NSScriptCoercionHandler",
+          "NSScriptCommand",
+          "NSScriptCommandDescription",
+          "NSScriptExecutionContext",
+          "NSScriptKeyValueCoding",
+          "NSScriptObjectSpecifiers",
+          "NSScriptStandardSuiteCommands",
+          "NSScriptSuiteRegistry",
+          "NSScriptWhoseTests",
+          "NSSet",
+          "NSSortDescriptor",
+          "NSSpellServer",
+          "NSStream",
+          "NSString",
+          "NSTask",
+          "NSTermOfAddress",
+          "NSTextCheckingResult",
+          "NSThread",
+          "NSTimeZone",
+          "NSTimer",
+          "NSURL",
+          "NSURLAuthenticationChallenge",
+          "NSURLCache",
+          "NSURLConnection",
+          "NSURLCredential",
+          "NSURLCredentialStorage",
+          "NSURLDownload",
+          "NSURLError",
+          "NSURLHandle",
+          "NSURLProtectionSpace",
+          "NSURLProtocol",
+          "NSURLRequest",
+          "NSURLResponse",
+          "NSURLSession",
+          "NSUUID",
+          "NSUbiquitousKeyValueStore",
+          "NSUndoManager",
+          "NSUnit",
+          "NSUserActivity",
+          "NSUserDefaults",
+          "NSUserNotification",
+          "NSUserScriptTask",
+          "NSValue",
+          "NSValueTransformer",
+          "NSXMLDTD",
+          "NSXMLDTDNode",
+          "NSXMLDocument",
+          "NSXMLElement",
+          "NSXMLNode",
+          "NSXMLNodeOptions",
+          "NSXMLParser",
+          "NSXPCConnection",
+          "NSZone",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "libc",
+          "objc2-core-foundation",
+          "std"
+        ],
         "ios": [
           "FoundationErrors",
           "FoundationLegacySwiftCompatibility",
@@ -17312,6 +19286,12 @@
           "std"
         ],
         "host-c-macos": [
+          "alloc",
+          "libc",
+          "serial",
+          "std"
+        ],
+        "host-uniffi-ios": [
           "alloc",
           "libc",
           "serial",
@@ -17592,6 +19572,30 @@
           "race",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "default",
@@ -17649,7 +19653,11 @@
     {
       "graphs": {
         "daemon-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "openssl-probe",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17765,7 +19773,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "parking_lot_core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17791,7 +19803,10 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-linux": []
       },
       "name": "paste",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18122,11 +20137,11 @@
       "name": "personal-hopspot-esp32",
       "source": "personal-hopspot/embedded/esp32",
       "unsafe": {
-        "blocks": 1014,
+        "blocks": 1015,
         "externs": 779,
         "functions": 123,
         "impls": 39,
-        "tokens": 2088
+        "tokens": 2089
       },
       "version": "0.1.0"
     },
@@ -18556,6 +20571,102 @@
           "websocket-server",
           "wifi-auto"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
         "ios": [
           "alloc",
           "bluetooth-auto",
@@ -18598,7 +20709,9 @@
         "daemon-linux": [],
         "desktop-linux": [],
         "engine": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "pin-project",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18616,7 +20729,9 @@
         "daemon-linux": [],
         "desktop-linux": [],
         "engine": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "pin-project-internal",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18651,6 +20766,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -18735,6 +20854,18 @@
         "host-c-windows": [
           "alloc"
         ],
+        "host-runtime-linux": [
+          "alloc"
+        ],
+        "host-uniffi-android": [
+          "alloc"
+        ],
+        "host-uniffi-ios": [
+          "alloc"
+        ],
+        "host-uniffi-linux": [
+          "alloc"
+        ],
         "ios": [
           "alloc"
         ],
@@ -18759,7 +20890,8 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": []
       },
       "name": "pkg-config",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18771,6 +20903,21 @@
         "tokens": 0
       },
       "version": "0.3.33"
+    },
+    {
+      "graphs": {
+        "host-uniffi-linux": []
+      },
+      "name": "pkg-config",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.34"
     },
     {
       "graphs": {
@@ -18973,6 +21120,12 @@
           "default",
           "fallback",
           "std"
+        ],
+        "host-runtime-linux": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
         ]
       },
       "name": "portable-atomic",
@@ -18989,6 +21142,24 @@
     {
       "graphs": {
         "halow-headless": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "critical-section",
           "default",
           "fallback",
@@ -19148,6 +21319,22 @@
         "host-c-windows": [
           "simd",
           "std"
+        ],
+        "host-runtime-linux": [
+          "simd",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "simd",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "simd",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "simd",
+          "std"
         ]
       },
       "name": "ppv-lite86",
@@ -19168,7 +21355,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "prns-config",
       "source": "prns-config",
@@ -19533,6 +21724,70 @@
           "std",
           "tokio-host"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
         "identity-bindings-linux": [
           "crypto-precomputed"
         ],
@@ -19627,6 +21882,18 @@
         "host-c-windows": [
           "owned-async-fd"
         ],
+        "host-runtime-linux": [
+          "owned-async-fd"
+        ],
+        "host-uniffi-android": [
+          "owned-async-fd"
+        ],
+        "host-uniffi-ios": [
+          "owned-async-fd"
+        ],
+        "host-uniffi-linux": [
+          "owned-async-fd"
+        ],
         "ios": [
           "default"
         ]
@@ -19634,11 +21901,11 @@
       "name": "prns-ffi",
       "source": "prns-ffi",
       "unsafe": {
-        "blocks": 174,
+        "blocks": 194,
         "externs": 7,
         "functions": 0,
         "impls": 21,
-        "tokens": 234
+        "tokens": 255
       },
       "version": "0.3.8"
     },
@@ -19659,10 +21926,30 @@
     },
     {
       "graphs": {
-        "host-c-linux": [],
-        "host-c-macos": [],
-        "host-c-windows": [],
-        "wasm": []
+        "host-c-linux": [
+          "default"
+        ],
+        "host-c-macos": [
+          "default"
+        ],
+        "host-c-windows": [
+          "default"
+        ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
+        "wasm": [
+          "default"
+        ]
       },
       "name": "prns-host",
       "source": "prns-host/core",
@@ -19684,11 +21971,11 @@
       "name": "prns-host-c",
       "source": "prns-host/abi/c",
       "unsafe": {
-        "blocks": 295,
+        "blocks": 307,
         "externs": 70,
         "functions": 18,
         "impls": 2,
-        "tokens": 385
+        "tokens": 397
       },
       "version": "0.3.8"
     },
@@ -19709,12 +21996,30 @@
     },
     {
       "graphs": {
-        "host-c-linux": [],
-        "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-linux": [
+          "default"
+        ],
+        "host-c-macos": [
+          "default"
+        ],
+        "host-c-windows": [
+          "default"
+        ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ]
       },
-      "name": "prns-host-native",
-      "source": "prns-host/impls/native",
+      "name": "prns-host-runtime",
+      "source": "prns-host/impls/runtime",
       "unsafe": {
         "blocks": 0,
         "externs": 0,
@@ -19728,10 +22033,54 @@
       "graphs": {
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "prns-host-snapshot",
       "source": "prns-host/impls/snapshot",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.8"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ]
+      },
+      "name": "prns-host-uniffi",
+      "source": "prns-host/bindings/uniffi",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.8"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "prns-host-uniffi-image",
+      "source": "prns-host/bindings/uniffi/image",
       "unsafe": {
         "blocks": 0,
         "externs": 0,
@@ -20034,6 +22383,30 @@
           "wifi-auto"
         ],
         "host-c-windows": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "host-runtime-linux": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "host-uniffi-android": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "host-uniffi-ios": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "host-uniffi-linux": [
           "bluetooth-auto",
           "tcp",
           "usb",
@@ -20344,6 +22717,90 @@
           "websocket-server",
           "wifi-auto"
         ],
+        "host-runtime-linux": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-android": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-ios": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "host-uniffi-linux": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
         "ios": [
           "bluetooth-auto",
           "bluetooth-auto-runtime",
@@ -20394,6 +22851,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -20611,6 +23072,38 @@
           "resource-bzip2",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
         "ios": [
           "alloc",
           "movable-frame-forwarding",
@@ -20709,6 +23202,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -20793,6 +23290,26 @@
           "parallel-resource-hash"
         ],
         "host-c-windows": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "host-runtime-linux": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "host-uniffi-android": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "host-uniffi-ios": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "host-uniffi-linux": [
           "interface-discovery",
           "parallel-persistence",
           "parallel-resource-hash"
@@ -21117,6 +23634,22 @@
           "default",
           "proc-macro"
         ],
+        "host-runtime-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "proc-macro"
+        ],
         "identity-bindings-linux": [
           "default",
           "proc-macro"
@@ -21415,6 +23948,22 @@
           "default",
           "proc-macro"
         ],
+        "host-runtime-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "proc-macro"
+        ],
         "identity-bindings-linux": [
           "default",
           "proc-macro"
@@ -21553,6 +24102,42 @@
           "std",
           "std_rng",
           "thread_rng"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
         ]
       },
       "name": "rand",
@@ -21594,6 +24179,18 @@
         ],
         "host-c-windows": [
           "std"
+        ],
+        "host-runtime-linux": [
+          "std"
+        ],
+        "host-uniffi-android": [
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "std"
         ]
       },
       "name": "rand_chacha",
@@ -21630,6 +24227,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -21729,6 +24330,22 @@
           "os_rng",
           "std"
         ],
+        "host-runtime-linux": [
+          "os_rng",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "os_rng",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "os_rng",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "os_rng",
+          "std"
+        ],
         "nrf52840": []
       },
       "name": "rand_core",
@@ -21770,6 +24387,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "rayon",
@@ -21795,6 +24416,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": []
       },
       "name": "rayon-core",
@@ -22027,6 +24652,26 @@
           "alloc",
           "default",
           "dev_urandom_fallback"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
         ]
       },
       "name": "ring",
@@ -22200,7 +24845,11 @@
         ],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "rmp",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -22252,6 +24901,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -22289,6 +24942,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -22341,6 +24998,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -22445,6 +25106,46 @@
           "std",
           "time"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "default",
@@ -22514,6 +25215,22 @@
         "host-c-windows": [
           "ring",
           "std"
+        ],
+        "host-runtime-linux": [
+          "ring",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "ring",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "ring",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "ring",
+          "std"
         ]
       },
       "name": "rustls",
@@ -22534,7 +25251,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "rustls-native-certs",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -22592,6 +25313,26 @@
           "alloc",
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "rustls-pki-types",
@@ -22636,6 +25377,26 @@
           "alloc",
           "ring",
           "std"
+        ],
+        "host-runtime-linux": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "ring",
+          "std"
         ]
       },
       "name": "rustls-webpki",
@@ -22662,6 +25423,7 @@
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-linux": [],
+        "host-runtime-linux": [],
         "nrf-dfu-browser": [],
         "nrf52840": [],
         "wasm": []
@@ -22676,6 +25438,21 @@
         "tokens": 2
       },
       "version": "1.0.22"
+    },
+    {
+      "graphs": {
+        "host-uniffi-linux": []
+      },
+      "name": "rustversion",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 1,
+        "externs": 0,
+        "functions": 1,
+        "impls": 0,
+        "tokens": 2
+      },
+      "version": "1.0.23"
     },
     {
       "graphs": {
@@ -22723,7 +25500,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "same-file",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -22771,7 +25549,11 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "scopeguard",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -23037,6 +25819,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "std"
@@ -23265,6 +26063,34 @@
           "serde_derive",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "derive",
@@ -23313,7 +26139,9 @@
     {
       "graphs": {
         "daemon-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "serde-xml-rs",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -23459,6 +26287,26 @@
           "result",
           "std"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "result",
+          "std"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "result",
@@ -23563,6 +26411,18 @@
         "host-c-windows": [
           "default"
         ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "identity-bindings-linux": [
           "default"
         ],
@@ -23614,6 +26474,14 @@
         "host-c-linux": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "serde_json",
@@ -23656,6 +26524,21 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "serde",
           "std"
@@ -23724,6 +26607,7 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
         "nrf52840": []
       },
       "name": "serial2",
@@ -23736,6 +26620,23 @@
         "tokens": 49
       },
       "version": "0.2.37"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "serial2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 47,
+        "externs": 0,
+        "functions": 2,
+        "impls": 0,
+        "tokens": 49
+      },
+      "version": "0.2.38"
     },
     {
       "graphs": {
@@ -23757,6 +26658,7 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
         "nrf52840": []
       },
       "name": "serial2-tokio",
@@ -23769,6 +26671,23 @@
         "tokens": 11
       },
       "version": "0.1.24"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "serial2-tokio",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 11
+      },
+      "version": "0.1.25"
     },
     {
       "graphs": {
@@ -23797,6 +26716,22 @@
           "std"
         ],
         "host-c-windows": [
+          "default",
+          "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "default",
           "std"
         ]
@@ -23913,6 +26848,18 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "host-runtime-linux": [
+          "zeroize"
+        ],
+        "host-uniffi-android": [
+          "zeroize"
+        ],
+        "host-uniffi-ios": [
+          "zeroize"
+        ],
+        "host-uniffi-linux": [
+          "zeroize"
+        ],
         "identity-bindings-linux": [
           "zeroize"
         ],
@@ -23991,6 +26938,22 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "shlex",
@@ -24041,6 +27004,22 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "shlex",
@@ -24063,7 +27042,11 @@
         "desktop-macos": [],
         "halow-headless": [],
         "host-c-linux": [],
-        "host-c-macos": []
+        "host-c-macos": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "signal-hook-registry",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -24162,6 +27145,22 @@
           "alloc",
           "rand_core"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "rand_core"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "rand_core"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "rand_core"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "rand_core"
+        ],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -24238,6 +27237,18 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "std"
@@ -24339,6 +27350,22 @@
           "default",
           "std"
         ],
+        "host-runtime-linux": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
         "ios": [
           "std"
         ],
@@ -24412,7 +27439,8 @@
         ],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "smallvec",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -24424,6 +27452,23 @@
         "tokens": 72
       },
       "version": "1.15.2"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
+      },
+      "name": "smallvec",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 48,
+        "externs": 0,
+        "functions": 15,
+        "impls": 8,
+        "tokens": 72
+      },
+      "version": "1.16.0"
     },
     {
       "graphs": {
@@ -24679,6 +27724,46 @@
           "socket-tcp",
           "socket-udp"
         ],
+        "host-runtime-linux": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "host-uniffi-android": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "host-uniffi-ios": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "host-uniffi-linux": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
         "ios": [
           "async",
           "medium-ethernet",
@@ -24798,6 +27883,18 @@
           "all"
         ],
         "host-c-windows": [
+          "all"
+        ],
+        "host-runtime-linux": [
+          "all"
+        ],
+        "host-uniffi-android": [
+          "all"
+        ],
+        "host-uniffi-ios": [
+          "all"
+        ],
+        "host-uniffi-linux": [
           "all"
         ]
       },
@@ -24968,6 +28065,18 @@
         "host-c-windows": [
           "alloc"
         ],
+        "host-runtime-linux": [
+          "alloc"
+        ],
+        "host-uniffi-android": [
+          "alloc"
+        ],
+        "host-uniffi-ios": [
+          "alloc"
+        ],
+        "host-uniffi-linux": [
+          "alloc"
+        ],
         "ios": [
           "alloc"
         ],
@@ -25079,6 +28188,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -25111,6 +28224,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -25147,6 +28264,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -25226,6 +28347,18 @@
         "host-c-windows": [
           "default"
         ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "ios": [
           "default"
         ],
@@ -25279,6 +28412,8 @@
         "halow-appliance-manager": [],
         "halow-headless": [],
         "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": [],
         "nrf52840": []
       },
       "name": "strsim",
@@ -25307,6 +28442,18 @@
           "strum_macros"
         ],
         "host-c-linux": [
+          "default",
+          "derive",
+          "std",
+          "strum_macros"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "derive",
+          "std",
+          "strum_macros"
+        ],
+        "host-uniffi-linux": [
           "default",
           "derive",
           "std",
@@ -25374,7 +28521,9 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "strum_macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -25472,6 +28621,18 @@
           "const-generics"
         ],
         "host-c-windows": [
+          "const-generics"
+        ],
+        "host-runtime-linux": [
+          "const-generics"
+        ],
+        "host-uniffi-android": [
+          "const-generics"
+        ],
+        "host-uniffi-ios": [
+          "const-generics"
+        ],
+        "host-uniffi-linux": [
           "const-generics"
         ],
         "identity-bindings-linux": [
@@ -26005,6 +29166,54 @@
           "visit",
           "visit-mut"
         ],
+        "host-runtime-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "host-uniffi-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "host-uniffi-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "host-uniffi-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
         "identity-bindings-linux": [
           "clone-impls",
           "default",
@@ -26112,6 +29321,16 @@
           "printing",
           "proc-macro",
           "visit-mut"
+        ],
+        "host-runtime-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
         ]
       },
       "name": "syn",
@@ -26148,6 +29367,50 @@
         "tokens": 78
       },
       "version": "3.0.4"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
+        "host-uniffi-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
+        "host-uniffi-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ]
+      },
+      "name": "syn",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 39,
+        "externs": 0,
+        "functions": 2,
+        "impls": 3,
+        "tokens": 78
+      },
+      "version": "3.0.5"
     },
     {
       "graphs": {
@@ -26227,6 +29490,14 @@
         "host-c-linux": [
           "default",
           "proc-macro"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "proc-macro"
         ]
       },
       "name": "synstructure",
@@ -26297,6 +29568,22 @@
           "default",
           "getrandom"
         ],
+        "host-runtime-linux": [
+          "default",
+          "getrandom"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "getrandom"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "getrandom"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "getrandom"
+        ],
         "identity-bindings-linux": [
           "default",
           "getrandom"
@@ -26345,7 +29632,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "thiserror",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -26413,6 +29701,10 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "std"
         ]
       },
       "name": "thiserror",
@@ -26429,6 +29721,18 @@
     {
       "graphs": {
         "halow-headless": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "default",
           "std"
         ]
@@ -26468,7 +29772,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "thiserror-impl",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -26506,7 +29811,8 @@
       "graphs": {
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "thiserror-impl",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -26521,7 +29827,10 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "thiserror-impl",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27126,6 +30435,82 @@
           "tokio-macros",
           "windows-sys"
         ],
+        "host-runtime-linux": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "host-uniffi-android": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "host-uniffi-ios": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "host-uniffi-linux": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
         "identity-bindings-linux": [
           "sync"
         ],
@@ -27219,7 +30604,8 @@
       "graphs": {
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": []
       },
       "name": "tokio-macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27234,7 +30620,10 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "tokio-macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27254,7 +30643,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "tokio-rustls",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27318,6 +30711,30 @@
           "tokio-util"
         ],
         "host-c-windows": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "host-uniffi-android": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "host-uniffi-linux": [
           "default",
           "sync",
           "time",
@@ -27407,6 +30824,50 @@
           "rustls-tls-native-roots",
           "stream",
           "tokio-rustls"
+        ],
+        "host-runtime-linux": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "host-uniffi-android": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "host-uniffi-ios": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "host-uniffi-linux": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
         ]
       },
       "name": "tokio-tungstenite",
@@ -27468,6 +30929,18 @@
         ],
         "host-c-windows": [
           "default"
+        ],
+        "host-runtime-linux": [
+          "default"
+        ],
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
         ]
       },
       "name": "tokio-util",
@@ -27483,6 +30956,27 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
         "identity-bindings-linux": [
           "default",
           "display",
@@ -27546,6 +31040,21 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "serde",
+          "std"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "serde",
@@ -27765,6 +31274,18 @@
           "default",
           "std"
         ],
+        "host-uniffi-android": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "std"
+        ],
         "identity-bindings-linux": [
           "alloc",
           "std"
@@ -27796,6 +31317,18 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "host-uniffi-linux": [
           "alloc",
           "std"
         ],
@@ -28428,6 +31961,46 @@
           "rustls",
           "rustls-pki-types",
           "sha1"
+        ],
+        "host-runtime-linux": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "host-uniffi-android": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "host-uniffi-ios": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "host-uniffi-linux": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
         ]
       },
       "name": "tungstenite",
@@ -28518,6 +32091,18 @@
           "const-generics"
         ],
         "host-c-windows": [
+          "const-generics"
+        ],
+        "host-runtime-linux": [
+          "const-generics"
+        ],
+        "host-uniffi-android": [
+          "const-generics"
+        ],
+        "host-uniffi-ios": [
+          "const-generics"
+        ],
+        "host-uniffi-linux": [
           "const-generics"
         ],
         "identity-bindings-linux": [
@@ -28649,6 +32234,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf-dfu-browser": [],
         "nrf52840": [],
@@ -28775,6 +32364,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -28791,6 +32383,15 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "identity-bindings-linux": [
           "default"
         ],
@@ -28811,6 +32412,15 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "identity-bindings-linux": [
           "default"
         ],
@@ -28831,6 +32441,15 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [
+          "default"
+        ],
+        "host-uniffi-ios": [
+          "default"
+        ],
+        "host-uniffi-linux": [
+          "default"
+        ],
         "identity-bindings-linux": [
           "default"
         ],
@@ -28851,6 +32470,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -28867,6 +32489,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -28910,7 +32535,11 @@
         "daemon-windows": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "untrusted",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -29029,7 +32658,11 @@
         "halow-headless": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": []
       },
       "name": "utf-8",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -29252,6 +32885,12 @@
           "rng",
           "std",
           "v4"
+        ],
+        "host-runtime-linux": [
+          "default",
+          "rng",
+          "std",
+          "v4"
         ]
       },
       "name": "uuid",
@@ -29264,6 +32903,38 @@
         "tokens": 15
       },
       "version": "1.24.0"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
+        "host-uniffi-ios": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
+        "host-uniffi-linux": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ]
+      },
+      "name": "uuid",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 13,
+        "externs": 0,
+        "functions": 2,
+        "impls": 0,
+        "tokens": 15
+      },
+      "version": "1.26.0"
     },
     {
       "graphs": {
@@ -29328,6 +32999,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -29369,6 +33044,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": []
       },
@@ -29416,7 +33095,8 @@
     },
     {
       "graphs": {
-        "android": []
+        "android": [],
+        "host-uniffi-android": []
       },
       "name": "walkdir",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -30286,6 +33966,9 @@
     },
     {
       "graphs": {
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -30412,6 +34095,9 @@
           "parser",
           "std"
         ],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": []
       },
@@ -30530,6 +34216,22 @@
           "precomputed-tables",
           "static_secrets"
         ],
+        "host-runtime-linux": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "host-uniffi-android": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "host-uniffi-ios": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "host-uniffi-linux": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
         "identity-bindings-linux": [
           "precomputed-tables",
           "static_secrets"
@@ -30573,7 +34275,8 @@
     {
       "graphs": {
         "daemon-linux": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": []
       },
       "name": "xml",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -30585,6 +34288,21 @@
         "tokens": 0
       },
       "version": "1.3.0"
+    },
+    {
+      "graphs": {
+        "host-uniffi-linux": []
+      },
+      "name": "xml",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "1.4.0"
     },
     {
       "graphs": {
@@ -30887,6 +34605,9 @@
         ],
         "host-c-windows": [
           "simd"
+        ],
+        "host-runtime-linux": [
+          "simd"
         ]
       },
       "name": "zerocopy",
@@ -30899,6 +34620,29 @@
         "tokens": 564
       },
       "version": "0.8.55"
+    },
+    {
+      "graphs": {
+        "host-uniffi-android": [
+          "simd"
+        ],
+        "host-uniffi-ios": [
+          "simd"
+        ],
+        "host-uniffi-linux": [
+          "simd"
+        ]
+      },
+      "name": "zerocopy",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 299,
+        "externs": 1,
+        "functions": 58,
+        "impls": 107,
+        "tokens": 564
+      },
+      "version": "0.8.56"
     },
     {
       "graphs": {
@@ -31130,6 +34874,30 @@
           "derive",
           "zeroize_derive"
         ],
+        "host-runtime-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "host-uniffi-android": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
         "wasm": [
           "alloc",
           "derive",
@@ -31216,6 +34984,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "host-runtime-linux": [],
+        "host-uniffi-android": [],
+        "host-uniffi-ios": [],
+        "host-uniffi-linux": [],
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
@@ -31334,7 +35106,9 @@
         "daemon-macos": [],
         "daemon-windows": [],
         "halow-headless": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "host-runtime-linux": [],
+        "host-uniffi-linux": []
       },
       "name": "zmij",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
