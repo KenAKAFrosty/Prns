@@ -29,6 +29,7 @@ pub(crate) enum Family {
     Catalog(CatalogChange),
     Key,
     RetainedKey,
+    AnnounceState,
 }
 
 /// Why the catalog is being rewritten.

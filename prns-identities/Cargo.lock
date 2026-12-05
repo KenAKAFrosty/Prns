@@ -302,6 +302,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
+name = "pin-project-lite"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+
+[[package]]
 name = "prns-contact-card"
 version = "0.1.0"
 dependencies = [
@@ -340,8 +346,10 @@ dependencies = [
  "prns-core",
  "prns-identities-codec",
  "prns-identities-core",
+ "prns-identities-runtime",
  "prns-storage",
  "rustix",
+ "tokio",
 ]
 
 [[package]]
@@ -356,6 +364,13 @@ name = "prns-identities-core"
 version = "0.1.0"
 dependencies = [
  "prns-core",
+]
+
+[[package]]
+name = "prns-identities-runtime"
+version = "0.1.0"
+dependencies = [
+ "prns-identities-core",
 ]
 
 [[package]]
@@ -465,6 +480,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "tokio"
+version = "1.53.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ce3335fa71841cda333a58d7615b03901380ecf09d59b3296d21f8bbac0dde4e"
+dependencies = [
+ "pin-project-lite",
 ]
 
 [[package]]

@@ -121,8 +121,8 @@ GRAPHS = (
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
-    "identity catalog Linux": ("contact-card",),
-    "identity catalog macOS": ("contact-card",),
+    "identity catalog Linux": ("contact-card", "owner"),
+    "identity catalog macOS": ("contact-card", "owner"),
 }
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),

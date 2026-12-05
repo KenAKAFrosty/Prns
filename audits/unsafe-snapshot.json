@@ -128,7 +128,8 @@
     },
     {
       "features": [
-        "contact-card"
+        "contact-card",
+        "owner"
       ],
       "manifest": "prns-identities/Cargo.toml",
       "name": "identity-catalog-linux",
@@ -136,7 +137,8 @@
     },
     {
       "features": [
-        "contact-card"
+        "contact-card",
+        "owner"
       ],
       "manifest": "prns-identities/Cargo.toml",
       "name": "identity-catalog-macos",
@@ -18377,6 +18379,8 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -19449,11 +19453,13 @@
       "graphs": {
         "identity-catalog-linux": [
           "contact-card",
-          "default"
+          "default",
+          "owner"
         ],
         "identity-catalog-macos": [
           "contact-card",
-          "default"
+          "default",
+          "owner"
         ]
       },
       "name": "prns-identities",
@@ -19494,6 +19500,26 @@
       },
       "name": "prns-identities-core",
       "source": "prns-identities/core",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "identity-catalog-linux": [
+          "default"
+        ],
+        "identity-catalog-macos": [
+          "default"
+        ]
+      },
+      "name": "prns-identities-runtime",
+      "source": "prns-identities/runtime",
       "unsafe": {
         "blocks": 0,
         "externs": 0,
@@ -26529,6 +26555,12 @@
           "time",
           "tokio-macros",
           "windows-sys"
+        ],
+        "identity-catalog-linux": [
+          "sync"
+        ],
+        "identity-catalog-macos": [
+          "sync"
         ],
         "ios": [
           "bytes",

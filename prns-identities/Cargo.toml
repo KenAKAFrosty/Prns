@@ -1,6 +1,6 @@
 [workspace]
-members = ["core", "codec", "."]
-default-members = ["core", "codec"]
+members = ["core", "codec", "runtime", "."]
+default-members = ["core", "codec", "runtime"]
 resolver = "3"
 
 [workspace.package]
@@ -36,6 +36,7 @@ description = "A crash-safe catalog of local Reticulum identities and their key 
 
 [features]
 default = []
+owner = ["dep:tokio"]
 contact-card = ["dep:prns-contact-card"]
 
 [dependencies]
@@ -43,11 +44,17 @@ prns-contact-card = { path = "../prns-contact-card", features = ["prns-identity"
 prns-storage = { path = "../prns-storage" }
 prns-identities-core = { path = "core" }
 prns-identities-codec = { path = "codec" }
+prns-identities-runtime = { path = "runtime" }
 prns-core = { path = "../prns-core", default-features = false, features = ["crypto-precomputed"] }
 getrandom = "0.3"
+tokio = { version = "1", optional = true, default-features = false, features = ["sync"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "android", target_vendor = "apple"))'.dependencies]
 rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
+
+[[test]]
+name = "owned"
+required-features = ["owner"]
 
 [lints]
 workspace = true

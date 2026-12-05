@@ -124,6 +124,7 @@ cargo_manifests = [
     "prns-identities/Cargo.toml",
     "prns-identities/codec/Cargo.toml",
     "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-macros/Cargo.toml",
@@ -163,6 +164,7 @@ format_manifests = [
     "prns-identities/Cargo.toml",
     "prns-identities/codec/Cargo.toml",
     "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-napi/Cargo.toml",
@@ -2431,6 +2433,6 @@ tiers = ["pr", "release", "scheduled"]
 platform = "any"
 toolchain = "stable"
 timeout_seconds = 900
-command = ["cargo", "build", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "-p", "prns-identities-core", "-p", "prns-identities-codec", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
-inputs = ["prns-identities/Cargo.toml", "prns-identities/Cargo.lock", "prns-identities/core", "prns-identities/codec", "prns-core", "prns-macros"]
+command = ["cargo", "build", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "-p", "prns-identities-core", "-p", "prns-identities-codec", "-p", "prns-identities-runtime", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
+inputs = ["prns-identities/Cargo.toml", "prns-identities/Cargo.lock", "prns-identities/core", "prns-identities/codec", "prns-identities/runtime", "prns-core", "prns-macros"]
 artifacts = "validation-artifacts/results/identities-no-std"

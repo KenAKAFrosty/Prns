@@ -6,11 +6,17 @@
 //! durable rename and directory sync are supported.
 #![forbid(unsafe_code)]
 
+pub mod announces;
+#[cfg(feature = "owner")]
+pub mod api;
 #[cfg(feature = "contact-card")]
 pub mod contact_card;
 pub mod creation;
 mod files;
 pub mod keys;
+#[cfg(feature = "owner")]
+pub mod owned;
+mod runtime_authority;
 #[cfg(all(test, unix))]
 mod tests;
 mod vault;
@@ -23,6 +29,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub use prns_core::identity::vault::IdentitySecretKey;
+pub use runtime_authority::CatalogAuthority;
 pub use vault::NewKey;
 
 pub type Result<T> = std::result::Result<T, Error>;

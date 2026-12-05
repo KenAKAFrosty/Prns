@@ -101,8 +101,8 @@ GRAPHS = (
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
-    "identity-catalog-linux": ("contact-card",),
-    "identity-catalog-macos": ("contact-card",),
+    "identity-catalog-linux": ("contact-card", "owner"),
+    "identity-catalog-macos": ("contact-card", "owner"),
 }
 UNSAFE_EXCEPTIONS = {
     "prns-core",

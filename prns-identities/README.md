@@ -47,10 +47,12 @@ interrupted attempt committed.
 | --- | --- | --- |
 | `prns-identities-core` | Lifecycle coordinator over a caller-supplied `Storage` and two caller-owned catalog buffers | `no_std`, no allocation |
 | [`prns-identities-codec`](codec/README.md) | Bounded, versioned catalog encoding | `no_std`, no allocation |
+| [`prns-identities-runtime`](runtime/README.md) | Resource budget, service activation and shutdown, announce scheduling | `no_std`, no allocation |
 | `prns-identities` | Filesystem store and key files; `keys::KeyOwner` for one identity without a catalog | `std`, Unix |
 
-The `contact-card` feature of `prns-identities` signs
-[contact cards](../prns-contact-card/README.md) with a stored identity.
+Features of `prns-identities`: `owner` adds the catalog owner and its async
+client; `contact-card` signs [contact cards](../prns-contact-card/README.md)
+with a stored identity.
 
 ## Example
 
@@ -76,3 +78,15 @@ coordinator then hands out effects (publish a key, initialize a service,
 activate or quiesce an identity's services) that the caller runs and
 acknowledges. A creation that stopped while waiting for its key can be dropped
 with `IdentityStore::abandon_creation`.
+
+## Catalog owner
+
+With the `owner` feature, `owned::Owner` runs the store and coordinator on one
+[`prns-storage`](../prns-storage/README.md) worker thread and serves
+`api::IdentityCatalogClient`, an async client that can be cloned across tasks.
+A `Driver` you supply activates and quiesces each identity's services. Opening
+does not restart identities saved as enabled; call `IdentityClient::recover`
+for each. `Owner::close` has no timeout.
+
+`announces::FileAnnounceScheduler` keeps each identity's announce interval and
+the shared announce cooldown in its own locked directory.

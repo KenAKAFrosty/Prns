@@ -45,8 +45,8 @@ graphs=(
     "flasher-linux-x64|personal-hopspot/flasher/Cargo.toml|x86_64-unknown-linux-gnu"
     "flasher-linux-arm64|personal-hopspot/flasher/Cargo.toml|aarch64-unknown-linux-gnu"
     "flasher-windows-x64|personal-hopspot/flasher/Cargo.toml|x86_64-pc-windows-msvc"
-    "identity-catalog-linux|prns-identities/Cargo.toml|x86_64-unknown-linux-gnu|contact-card"
-    "identity-catalog-macos|prns-identities/Cargo.toml|aarch64-apple-darwin|contact-card"
+    "identity-catalog-linux|prns-identities/Cargo.toml|x86_64-unknown-linux-gnu|contact-card,owner"
+    "identity-catalog-macos|prns-identities/Cargo.toml|aarch64-apple-darwin|contact-card,owner"
 )
 
 for graph in "${graphs[@]}"; do

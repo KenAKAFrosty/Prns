@@ -392,7 +392,7 @@ fn check_root_creation(
                 assert!(!root.partial().exists());
                 open(root.path()).unwrap();
             }
-            (Family::RetainedKey, _) => panic!("{event:?}"),
+            (Family::RetainedKey | Family::AnnounceState, _) => panic!("{event:?}"),
         }
     }
 }
