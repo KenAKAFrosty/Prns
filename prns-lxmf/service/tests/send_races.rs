@@ -1,4 +1,4 @@
-//! Send-slot and queue races, driven step by step through the public API.
+//! Send-slot and send-queue races, driven step by step through the public API.
 
 #![allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
@@ -207,4 +207,222 @@ async fn a_send_whose_caller_left_after_it_settled_frees_its_slot() {
         SendDirectTextOutcome::Delivered { .. }
     ));
     service.stop().await.unwrap();
+}
+
+#[cfg(feature = "redb-mailbox")]
+mod durable {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    use prns_lxmf::{
+        execute_mailbox_request, initialize_mailbox, CancelOutcome, DeliveryLimits,
+        DurableLxmfService, DurableSendOutcome, LocalLxmfIdentity, LocalRecordId, LxmfDelivery,
+        LxmfMessage, MailboxFuture, MailboxLimits, MailboxQuery, MailboxRequest, MailboxSubmitter,
+    };
+    use redb::backends::InMemoryBackend;
+    use redb::Database;
+    use tokio::sync::{watch, Semaphore};
+
+    use super::{announce, identity, text, Network, DELIVERY, WAIT};
+
+    /// The application's database owner. It can hold the send queue's next
+    /// page after reading it, so the test can change the mailbox before the
+    /// queue acts on that page.
+    struct Owner {
+        database: Database,
+        replays: watch::Sender<u32>,
+        hold_next_replay: AtomicBool,
+        replay_held: Semaphore,
+        replay_released: Semaphore,
+    }
+
+    impl Owner {
+        fn new() -> Arc<Self> {
+            let database = Database::builder()
+                .create_with_backend(InMemoryBackend::new())
+                .unwrap();
+            let write = database.begin_write().unwrap();
+            initialize_mailbox(
+                &write,
+                MailboxLimits {
+                    max_outbound_records: 8,
+                    max_inbound_records: 8,
+                    max_unverified_inbound_records: 1,
+                    max_page_rows: 8,
+                },
+            )
+            .unwrap();
+            write.commit().unwrap();
+            Arc::new(Self {
+                database,
+                replays: watch::Sender::new(0),
+                hold_next_replay: AtomicBool::new(false),
+                replay_held: Semaphore::new(0),
+                replay_released: Semaphore::new(0),
+            })
+        }
+    }
+
+    impl MailboxSubmitter for Owner {
+        fn submit(&self, request: MailboxRequest) -> MailboxFuture<'_> {
+            Box::pin(async move {
+                // Requests are opaque outside the crate; only their Debug form names them.
+                let replay = format!("{request:?}").contains("Replay");
+                let reply = execute_mailbox_request(&self.database, request);
+                if replay {
+                    self.replays.send_modify(|count| *count += 1);
+                    if self.hold_next_replay.swap(false, Ordering::SeqCst) {
+                        self.replay_held.add_permits(1);
+                        self.replay_released.acquire().await.unwrap().forget();
+                    }
+                }
+                reply
+            })
+        }
+    }
+
+    struct Harness {
+        owner: Arc<Owner>,
+        network: Arc<Network>,
+        service: DurableLxmfService,
+        peer: LocalLxmfIdentity,
+    }
+
+    impl Harness {
+        /// A started service that knows its peer and has read the empty queue once.
+        async fn start(delivery: DeliveryLimits) -> Self {
+            let owner = Owner::new();
+            let (pending, callbacks) = DurableLxmfService::prepare(identity(1), delivery).unwrap();
+            let network = Arc::new(Network::default());
+            let service = pending.start(network.clone(), owner.clone()).await.unwrap();
+            let peer = identity(2);
+            announce(&callbacks, &peer);
+            tokio::time::timeout(WAIT, async {
+                let mut refresh = service.subscribe();
+                while service.peers().await.is_empty() {
+                    refresh.changed().await.unwrap();
+                }
+                owner
+                    .replays
+                    .subscribe()
+                    .wait_for(|replays| *replays > 0)
+                    .await
+                    .unwrap();
+            })
+            .await
+            .expect("the service learns its peer and reads its queue");
+            Self {
+                owner,
+                network,
+                service,
+                peer,
+            }
+        }
+
+        async fn queue(&self, timestamp_unix_ms: u64) -> LocalRecordId {
+            let outcome = self
+                .service
+                .send_direct_text(text(self.peer.destination(), timestamp_unix_ms))
+                .await;
+            let DurableSendOutcome::Queued { local_record_id } = outcome else {
+                panic!("the message was not queued: {outcome:?}");
+            };
+            local_record_id
+        }
+
+        async fn message(&self, local_record_id: LocalRecordId) -> LxmfMessage {
+            let query = MailboxQuery {
+                direction: None,
+                peer: None,
+                before: None,
+                limit: 8,
+            };
+            let messages = self.service.messages(query).await.unwrap();
+            messages
+                .into_iter()
+                .find(|message| message.local_record_id == local_record_id)
+                .expect("the message is stored")
+        }
+
+        async fn wait_for(&self, local_record_id: LocalRecordId, delivery: LxmfDelivery) {
+            tokio::time::timeout(WAIT, async {
+                let mut refresh = self.service.subscribe();
+                while self.message(local_record_id).await.delivery != delivery {
+                    refresh.changed().await.unwrap();
+                }
+            })
+            .await
+            .expect("the message reaches the expected state");
+        }
+
+        fn packets(&self) -> Vec<Vec<u8>> {
+            self.network.packets.lock().unwrap().clone()
+        }
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_message_cancelled_while_the_queue_reads_it_is_not_sent_afterwards() {
+        let harness = Harness::start(DELIVERY).await;
+        harness.owner.hold_next_replay.store(true, Ordering::SeqCst);
+        let cancelled = harness.queue(1).await;
+        harness.owner.replay_held.acquire().await.unwrap().forget();
+
+        let mut cancel = Box::pin(harness.service.cancel_message(cancelled));
+        let early = tokio::select! {
+            biased;
+            outcome = cancel.as_mut() => Some(outcome),
+            () = std::future::ready(()) => None,
+        };
+        harness.owner.replay_released.add_permits(1);
+        let outcome = match early {
+            Some(outcome) => outcome,
+            None => cancel.await,
+        };
+        let sent_before_the_cancel_returned = harness.packets().len();
+
+        let later = harness.queue(2).await;
+        harness.wait_for(later, LxmfDelivery::Delivered).await;
+        let message = harness.message(cancelled).await;
+        let settled = match outcome {
+            Ok(CancelOutcome::Cancelled) => LxmfDelivery::Cancelled,
+            Ok(CancelOutcome::NotQueued) => LxmfDelivery::Delivered,
+            Ok(CancelOutcome::NotFound) | Err(_) => panic!("the cancel failed: {outcome:?}"),
+        };
+        let sent_afterwards = harness.packets()[sent_before_the_cancel_returned..]
+            .iter()
+            .filter(|packet| **packet == message.exact_wire)
+            .count();
+        assert_eq!((message.delivery, sent_afterwards), (settled, 0));
+        harness.service.stop().await.unwrap();
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn a_message_delivered_while_the_queue_reads_it_is_sent_once() {
+        let harness = Harness::start(DeliveryLimits {
+            max_active_sends: 2,
+            ..DELIVERY
+        })
+        .await;
+        harness.network.hold.store(true, Ordering::SeqCst);
+        let first = harness.queue(1).await;
+        harness.network.wait_for_packets(1).await;
+        harness.owner.hold_next_replay.store(true, Ordering::SeqCst);
+        let second = harness.queue(2).await;
+        harness.owner.replay_held.acquire().await.unwrap().forget();
+
+        harness.network.hold.store(false, Ordering::SeqCst);
+        harness.network.released.add_permits(1);
+        harness.wait_for(first, LxmfDelivery::Delivered).await;
+        harness.owner.replay_released.add_permits(1);
+        harness.wait_for(second, LxmfDelivery::Delivered).await;
+
+        assert_eq!(
+            harness.packets(),
+            [
+                harness.message(first).await.exact_wire,
+                harness.message(second).await.exact_wire,
+            ]
+        );
+        harness.service.stop().await.unwrap();
+    }
 }

@@ -12,12 +12,14 @@ description = "LXMF direct delivery for Prns applications"
 [features]
 default = []
 tokio-host = ["dep:prns-host", "dep:prns-host-runtime", "personal-rns/tokio-host"]
+redb-mailbox = ["dep:redb"]
 
 [dependencies]
 personal-rns = { path = "../../personal-rns", default-features = false }
 prns-host = { path = "../../prns-host/core", optional = true }
 prns-host-runtime = { path = "../../prns-host/impls/runtime", optional = true }
 prns-lxmf-wire = { path = "../wire" }
+redb = { version = "=4.2.0", optional = true }
 thiserror = "2"
 tokio = { version = "1", default-features = false, features = ["macros", "rt", "sync", "time"] }
 

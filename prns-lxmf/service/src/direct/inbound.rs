@@ -21,7 +21,8 @@ use crate::record::{InboundCarrier, InboundReceipt, LxmfTimestamp, LxmfVerificat
 
 const KEY_USE_RETENTION_TIMEOUT: Duration = Duration::from_secs(1);
 
-const INBOUND_WIRE_LIMITS: WireLimits = WireLimits {
+/// Bounds for parsing a received or stored message.
+pub(crate) const WIRE_LIMITS: WireLimits = WireLimits {
     max_wire_bytes: MAX_LINK_PACKET_WIRE_BYTES,
     max_value_bytes: MAX_LINK_PACKET_WIRE_BYTES,
     max_container_items: 128,
@@ -99,7 +100,7 @@ pub(crate) async fn process_inbound(shared: &Shared, job: InboundJob) -> Option<
             payload: &job.packet,
         },
     };
-    let message = match MessageView::parse_ingress(ingress, INBOUND_WIRE_LIMITS) {
+    let message = match MessageView::parse_ingress(ingress, WIRE_LIMITS) {
         Ok(message) => message,
         Err(error) => {
             shared

@@ -535,3 +535,175 @@ async fn service_reuses_one_link_per_peer_and_closes_it_on_stop() {
     sender.stop().await.unwrap();
     receiver.stop().await.unwrap();
 }
+
+#[cfg(feature = "redb-mailbox")]
+mod durable {
+    use std::path::Path;
+    use std::sync::Arc;
+
+    use personal_rns::identity::Zeroizing;
+    use prns_host_runtime::owner::OwnedSession;
+    use prns_host_runtime::ApplicationEventDispatch;
+    use prns_lxmf::{
+        execute_mailbox_request, initialize_mailbox, prepare_local_lxmf_destination,
+        validate_mailbox, DeliveryLimits, DirectNetwork, DirectText, DurableLxmfService,
+        DurableSendOutcome, LxmfDelivery, MailboxFuture, MailboxLimits, MailboxQuery,
+        MailboxRequest, MailboxSubmitter, PrnsDirectNetwork, PYTHON_DELIVERY_ATTEMPTS,
+        PYTHON_LINK_IDLE_TIMEOUT,
+    };
+
+    use super::{config, embedding, interface_pair, wait_for_key, WAIT};
+
+    const MAILBOX: MailboxLimits = MailboxLimits {
+        max_outbound_records: 8,
+        max_inbound_records: 8,
+        max_unverified_inbound_records: 2,
+        max_page_rows: 8,
+    };
+
+    const DELIVERY: DeliveryLimits = DeliveryLimits {
+        max_active_sends: 2,
+        max_open_links: 2,
+        link_idle_timeout: PYTHON_LINK_IDLE_TIMEOUT,
+        delivery_attempts: PYTHON_DELIVERY_ATTEMPTS,
+        delivery_retry_wait: std::time::Duration::from_millis(100),
+    };
+
+    const EVERYTHING: MailboxQuery = MailboxQuery {
+        direction: None,
+        peer: None,
+        before: None,
+        limit: u32::MAX,
+    };
+
+    struct FileMailbox(redb::Database);
+
+    impl MailboxSubmitter for FileMailbox {
+        fn submit(&self, request: MailboxRequest) -> MailboxFuture<'_> {
+            Box::pin(async move { execute_mailbox_request(&self.0, request) })
+        }
+    }
+
+    struct Generation {
+        service: DurableLxmfService,
+        sender: Arc<OwnedSession>,
+        receiver: Arc<OwnedSession>,
+    }
+
+    /// Open the mailbox file and start a durable sender and a plain receiver
+    /// that have heard each other.
+    async fn start(path: &Path) -> (Generation, Arc<FileMailbox>) {
+        let database = redb::Database::create(path).unwrap();
+        let write = database.begin_write().unwrap();
+        if write.list_tables().unwrap().next().is_none() {
+            initialize_mailbox(&write, MAILBOX).unwrap();
+        }
+        write.commit().unwrap();
+        let mailbox = Arc::new(FileMailbox(database));
+        let (local, local_destination) =
+            prepare_local_lxmf_destination(Zeroizing::new([0x81; 64]), "").unwrap();
+        let (remote, remote_destination) =
+            prepare_local_lxmf_destination(Zeroizing::new([0x82; 64]), "Remote").unwrap();
+        let (pending, callbacks) = DurableLxmfService::prepare(local, DELIVERY).unwrap();
+        let (sender_interface, receiver_interface) = interface_pair();
+        let mut sender_embedding = embedding(sender_interface);
+        sender_embedding.application_events = ApplicationEventDispatch::EmbeddingCallback;
+        sender_embedding.accepted_announces =
+            Some(Box::new(callbacks.authenticated_announce_observer()));
+        sender_embedding.on_event = Some(Box::new(move |event| {
+            let _ = callbacks.on_prns_event(&event);
+        }));
+        let sender = OwnedSession::open_with_embedding(
+            config(vec![local_destination], None),
+            sender_embedding,
+        )
+        .await
+        .unwrap();
+        let receiver = OwnedSession::open_with_embedding(
+            config(vec![remote_destination], None),
+            embedding(receiver_interface),
+        )
+        .await
+        .unwrap();
+        let network = Arc::new(PrnsDirectNetwork::new(sender.client()));
+        let service = pending
+            .start(network.clone(), mailbox.clone())
+            .await
+            .unwrap();
+        PrnsDirectNetwork::new(receiver.client())
+            .announce(remote.destination())
+            .await
+            .unwrap();
+        wait_for_key(&network, remote.destination(), remote.public_key()).await;
+        let generation = Generation {
+            service,
+            sender,
+            receiver,
+        };
+        (generation, mailbox)
+    }
+
+    impl Generation {
+        async fn send(&self, timestamp_unix_ms: u64) -> DurableSendOutcome {
+            let destination = self.service.peers().await[0].destination;
+            self.service
+                .send_direct_text(DirectText {
+                    destination,
+                    timestamp_unix_ms,
+                    title: b"",
+                    content: b"durable",
+                })
+                .await
+        }
+
+        async fn wait_until_delivered(&self, count: usize) {
+            tokio::time::timeout(WAIT, async {
+                let mut refresh = self.service.subscribe();
+                loop {
+                    let messages = self.service.messages(EVERYTHING).await.unwrap();
+                    if messages.len() == count
+                        && messages
+                            .iter()
+                            .all(|message| message.delivery == LxmfDelivery::Delivered)
+                    {
+                        return;
+                    }
+                    refresh.changed().await.unwrap();
+                }
+            })
+            .await
+            .expect("real Link proofs settle the durable sends");
+        }
+
+        async fn stop(self) {
+            self.service.stop().await.unwrap();
+            self.sender.stop().await.unwrap();
+            self.receiver.stop().await.unwrap();
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn durable_sends_survive_reopening_the_database_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("mailbox.redb");
+
+        let (first, mailbox) = start(&path).await;
+        assert!(matches!(
+            first.send(1).await,
+            DurableSendOutcome::Queued { local_record_id } if local_record_id.get() == 1
+        ));
+        first.wait_until_delivered(1).await;
+        first.stop().await;
+        assert_eq!(validate_mailbox(&mailbox.0), Ok(MAILBOX));
+        drop(mailbox);
+
+        let (second, mailbox) = start(&path).await;
+        assert!(matches!(
+            second.send(2).await,
+            DurableSendOutcome::Queued { local_record_id } if local_record_id.get() == 2
+        ));
+        second.wait_until_delivered(2).await;
+        second.stop().await;
+        assert_eq!(validate_mailbox(&mailbox.0), Ok(MAILBOX));
+    }
+}

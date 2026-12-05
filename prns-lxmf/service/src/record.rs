@@ -9,7 +9,7 @@ use prns_lxmf_wire::LxmfMessageId;
 const MILLIS_PER_SECOND: f64 = 1_000.0;
 const FIRST_UNREPRESENTABLE_MILLIS: f64 = 18_446_744_073_709_551_616.0;
 
-/// Identifies one record within a service generation. Never reused within it.
+/// Identifies one record. The in-memory history and the mailbox never reuse one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LocalRecordId(u64);
 
@@ -109,12 +109,16 @@ impl DirectSendFailure {
 pub enum LxmfDelivery {
     /// Received from a peer.
     Received(InboundReceipt),
+    /// Stored in the mailbox and waiting for a send slot.
+    Queued,
     /// Waiting for a path, a Link or a delivery proof, possibly between retries.
     Sending,
     /// The recipient proved receipt of the Link packet.
     Delivered,
     /// Every attempt failed; the last failure is kept.
     Failed(DirectSendFailure),
+    /// Cancelled in the mailbox before it was delivered.
+    Cancelled,
 }
 
 /// The sender's timestamp in milliseconds, when it has one.
@@ -166,9 +170,11 @@ impl LxmfMessage {
     pub const fn direction(&self) -> LxmfDirection {
         match self.delivery {
             LxmfDelivery::Received(_) => LxmfDirection::Inbound,
-            LxmfDelivery::Sending | LxmfDelivery::Delivered | LxmfDelivery::Failed(_) => {
-                LxmfDirection::Outbound
-            }
+            LxmfDelivery::Queued
+            | LxmfDelivery::Sending
+            | LxmfDelivery::Delivered
+            | LxmfDelivery::Failed(_)
+            | LxmfDelivery::Cancelled => LxmfDirection::Outbound,
         }
     }
 }

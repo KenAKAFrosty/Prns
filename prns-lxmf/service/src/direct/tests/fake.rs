@@ -17,52 +17,52 @@ use crate::direct::LocalLxmfIdentity;
 use crate::record::DirectSendFailure;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Call {
+pub(crate) enum Call {
     Establish(DestinationHash),
     Send(LinkId, Vec<u8>),
     Close(LinkId),
 }
 
 #[derive(Default)]
-pub(super) struct FakeNetwork {
+pub(crate) struct FakeNetwork {
     keys: Mutex<BTreeMap<[u8; 16], [u8; 64]>>,
     send_results: Mutex<VecDeque<Result<DirectDeliveryReceipt, DirectSendFailure>>>,
     calls: Mutex<Vec<Call>>,
     next_link: AtomicU8,
-    pub(super) hold_sends: AtomicBool,
-    pub(super) released: Notify,
-    pub(super) panic_on_send: AtomicBool,
+    pub(crate) hold_sends: AtomicBool,
+    pub(crate) released: Notify,
+    pub(crate) panic_on_send: AtomicBool,
 }
 
-pub(super) const RECEIPT: DirectDeliveryReceipt = DirectDeliveryReceipt { rtt_millis: 1 };
+pub(crate) const RECEIPT: DirectDeliveryReceipt = DirectDeliveryReceipt { rtt_millis: 1 };
 
 impl FakeNetwork {
-    pub(super) fn learn_key(&self, identity: &LocalLxmfIdentity) {
+    pub(crate) fn learn_key(&self, identity: &LocalLxmfIdentity) {
         self.keys
             .lock()
             .unwrap()
             .insert(*identity.destination().as_bytes(), identity.public_key());
     }
 
-    pub(super) fn learn_foreign_key(&self, destination: DestinationHash, key: [u8; 64]) {
+    pub(crate) fn learn_foreign_key(&self, destination: DestinationHash, key: [u8; 64]) {
         self.keys
             .lock()
             .unwrap()
             .insert(*destination.as_bytes(), key);
     }
 
-    pub(super) fn script_sends(
+    pub(crate) fn script_sends(
         &self,
         results: impl IntoIterator<Item = Result<DirectDeliveryReceipt, DirectSendFailure>>,
     ) {
         self.send_results.lock().unwrap().extend(results);
     }
 
-    pub(super) fn calls(&self) -> Vec<Call> {
+    pub(crate) fn calls(&self) -> Vec<Call> {
         self.calls.lock().unwrap().clone()
     }
 
-    pub(super) fn link(index: u8) -> LinkId {
+    pub(crate) fn link(index: u8) -> LinkId {
         LinkId::new([index; 16])
     }
 

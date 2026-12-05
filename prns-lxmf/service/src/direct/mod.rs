@@ -26,7 +26,6 @@ use tokio::time::Instant;
 use crate::health::{LxmfHealth, LxmfHealthState};
 use crate::record::{DirectSendFailure, LocalRecordId, LxmfDelivery, LxmfDirection, LxmfMessage};
 use history::{History, InboundAdmission, OutboundAdmission};
-use lifecycle::Lifecycle;
 
 pub use callbacks::{
     CallbackOutcome, LxmfCallbacks, DIRECT_JOB_CAPACITY, MAX_ANNOUNCE_APP_DATA_BYTES,
@@ -39,7 +38,10 @@ pub use host::{
     PrnsDirectNetwork,
 };
 pub use identity::LocalLxmfIdentity;
+#[cfg(feature = "redb-mailbox")]
+pub(crate) use inbound::WIRE_LIMITS;
 pub use lifecycle::DirectServiceStopError;
+pub(crate) use lifecycle::Lifecycle;
 pub use limits::{
     DeliveryLimits, DirectLimit, DirectLimits, DirectLimitsError, HistoryLimits,
     PYTHON_DELIVERY_ATTEMPTS, PYTHON_DELIVERY_RETRY_WAIT, PYTHON_LINK_IDLE_TIMEOUT,
@@ -48,6 +50,8 @@ pub use network::{
     DirectDeliveryReceipt, DirectNetwork, DirectNetworkFuture, NetworkAnnounceFailure,
     RouteKnowledge,
 };
+#[cfg(feature = "redb-mailbox")]
+pub(crate) use outbound::deliver;
 pub use peers::{
     LxmfPeer, DISCOVERED_PEER_CAPACITY, DISCOVERED_PEER_MAX_AGE, MAX_DISPLAY_NAME_BYTES,
     RECIPIENT_RESOLUTION_TIMEOUT,
@@ -401,4 +405,4 @@ impl DirectLxmfService {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

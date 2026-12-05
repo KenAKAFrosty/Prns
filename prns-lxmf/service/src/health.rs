@@ -34,6 +34,11 @@ pub enum InboundRejection {
     UnverifiedHistoryFull,
     /// The retained-byte budget is used up.
     RetainedBytesFull,
+    /// The mailbox could not store the message after retrying, or the service
+    /// stopped before it could.
+    MailboxUnavailable,
+    /// Too many received messages were already waiting for the mailbox.
+    MailboxBacklogFull,
 }
 
 /// Health snapshot.

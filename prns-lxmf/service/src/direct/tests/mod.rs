@@ -1,7 +1,7 @@
 //! Service behaviour over a scripted network.
 
 mod discovery;
-mod fake;
+pub(crate) mod fake;
 mod inbound;
 mod lifecycle;
 mod outbound;
@@ -29,8 +29,8 @@ use super::{
 use crate::direct::CallbackOutcome;
 use fake::FakeNetwork;
 
-const WAIT: Duration = Duration::from_secs(5);
-const INTERFACE: InterfaceId = InterfaceId::new([7; 8]);
+pub(crate) const WAIT: Duration = Duration::from_secs(5);
+pub(crate) const INTERFACE: InterfaceId = InterfaceId::new([7; 8]);
 const LOCAL_SECRET: [u8; 64] = [1; 64];
 
 pub(super) const LIMITS: DirectLimits = DirectLimits {
@@ -105,11 +105,14 @@ impl Harness {
     }
 }
 
-fn identity(seed: u8) -> LocalLxmfIdentity {
+pub(crate) fn identity(seed: u8) -> LocalLxmfIdentity {
     LocalLxmfIdentity::from_secret_bytes(&[seed; 64])
 }
 
-fn announce<'a>(peer: &LocalLxmfIdentity, app_data: &'a [u8]) -> AnnounceObservation<'a> {
+pub(crate) fn announce<'a>(
+    peer: &LocalLxmfIdentity,
+    app_data: &'a [u8],
+) -> AnnounceObservation<'a> {
     AnnounceObservation {
         destination: peer.destination(),
         announced_identity: personal_rns::identity::PublicIdentityMaterial::from_bytes(
@@ -124,7 +127,7 @@ fn announce<'a>(peer: &LocalLxmfIdentity, app_data: &'a [u8]) -> AnnounceObserva
     }
 }
 
-fn compose(
+pub(crate) fn compose(
     from: &LocalLxmfIdentity,
     to: DestinationHash,
     timestamp_unix_ms: u64,
@@ -147,7 +150,7 @@ fn compose(
     output[..prepared.wire_len()].to_vec()
 }
 
-fn link_event(local: DestinationHash, packet: &[u8]) -> PrnsEvent<'_> {
+pub(crate) fn link_event(local: DestinationHash, packet: &[u8]) -> PrnsEvent<'_> {
     PrnsEvent::Message(Message::Delivered(Delivery::Link(LinkDelivery {
         link_id: LinkId::new([9; 16]),
         local_destination: Some(local),
@@ -157,7 +160,7 @@ fn link_event(local: DestinationHash, packet: &[u8]) -> PrnsEvent<'_> {
     })))
 }
 
-fn single_event(local: DestinationHash, packet: &[u8]) -> PrnsEvent<'_> {
+pub(crate) fn single_event(local: DestinationHash, packet: &[u8]) -> PrnsEvent<'_> {
     PrnsEvent::Message(Message::Delivered(Delivery::Single(SingleDelivery {
         destination: local,
         context: WireContext::None,

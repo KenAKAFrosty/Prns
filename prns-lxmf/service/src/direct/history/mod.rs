@@ -21,7 +21,8 @@ pub enum DeleteMessageOutcome {
     Deleted,
     /// No record has this ID.
     NotFound,
-    /// The message is still being sent; delete it once it settles.
+    /// The message is queued or being sent; it can be deleted once it settles
+    /// or, in a mailbox, once it is cancelled.
     Sending,
 }
 
@@ -207,8 +208,13 @@ impl History {
     pub(crate) fn delete(&mut self, id: LocalRecordId) -> DeleteMessageOutcome {
         match self.records.get(&id).map(|record| record.delivery) {
             None => DeleteMessageOutcome::NotFound,
-            Some(LxmfDelivery::Sending) => DeleteMessageOutcome::Sending,
-            Some(LxmfDelivery::Received(_) | LxmfDelivery::Delivered | LxmfDelivery::Failed(_)) => {
+            Some(LxmfDelivery::Queued | LxmfDelivery::Sending) => DeleteMessageOutcome::Sending,
+            Some(
+                LxmfDelivery::Received(_)
+                | LxmfDelivery::Delivered
+                | LxmfDelivery::Failed(_)
+                | LxmfDelivery::Cancelled,
+            ) => {
                 self.remove(id);
                 DeleteMessageOutcome::Deleted
             }
@@ -250,7 +256,11 @@ impl History {
                 self.inbound_ids.remove(&record.message_id);
                 self.remember_deleted(record.message_id);
             }
-            LxmfDelivery::Sending | LxmfDelivery::Delivered | LxmfDelivery::Failed(_) => {
+            LxmfDelivery::Queued
+            | LxmfDelivery::Sending
+            | LxmfDelivery::Delivered
+            | LxmfDelivery::Failed(_)
+            | LxmfDelivery::Cancelled => {
                 self.counts.outbound = self.counts.outbound.saturating_sub(1);
             }
         }
