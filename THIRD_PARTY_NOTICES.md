@@ -2,7 +2,7 @@
 
 This checked bundle covers the shipped and qualification Rust, JavaScript, and Android product graphs.
 It was generated with `cargo-about 0.9.1` by `./tools/prns repo notices generate`.
-Notice input fingerprint: `sha256:3e9f4cede61c19680716a5656469397911991d1328a11e313f1e192210bd6f76`.
+Notice input fingerprint: `sha256:872f111440adb6e88c79a81f66e07c14b7c81df20c65b88851a0d82978e2d6b5`.
 Each locked Rust manifest closure is fetched into a fresh isolated Cargo home before cargo-about reads its target-filtered packaged license material offline.
 Entries are deduplicated by SPDX identifier and canonical notice text; line endings, trailing space, and repeated blank lines are normalized without changing legal words.
 

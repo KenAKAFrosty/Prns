@@ -36,6 +36,12 @@ venv = "validation/.venv/rns-interop-rpc-{version}"
 requirements = "validation/interop/requirements.txt"
 version = "1.5.4"
 
+[interpreters.interop_lxmf]
+environment = "LXMF_SMOKE_PYTHON"
+venv = "validation/.venv/rns-interop-lxmf-{version}"
+requirements = "validation/interop/requirements-lxmf.txt"
+version = "1.5.4"
+
 [registry]
 cargo_lock_workspaces = [
     ".",
@@ -170,6 +176,7 @@ cargo_manifests = [
     "prns-groups/bindings/uniffi/Cargo.toml",
     "prns-groups/bindings/uniffi/image/Cargo.toml",
     "prns-lxmf/Cargo.toml",
+    "prns-lxmf/service/Cargo.toml",
     "prns-lxmf/wire/Cargo.toml",
 ]
 format_manifests = [
@@ -1861,6 +1868,19 @@ inputs = [
 artifacts = "validation-artifacts/results/interop-websocket-bergie-lxmf-e2e"
 
 [[suite]]
+id = "interop-lxmf-direct"
+domain = "interop"
+group = "ecosystem"
+tiers = ["scheduled"]
+platform = "any"
+toolchain = "stable"
+interpreter = "interop_lxmf"
+timeout_seconds = 600
+command = ["__RUNNER_PYTHON__", "-m", "validation.interop.cases.lxmf_direct_interop_smoke"]
+inputs = ["validation/interop/cases/lxmf_direct_interop_smoke.py", "validation/interop/harness.py", "validation/interop/peers/rns_lxmf_direct_peer.py", "validation/interop/peers/rns_protocol_evidence.py", "validation/interop/requirements-lxmf.txt", "prns-lxmf"]
+artifacts = "validation-artifacts/results/interop-lxmf-direct"
+
+[[suite]]
 id = "subghz-turbo-evidence"
 domain = "simulation"
 group = "subghz"
@@ -2386,7 +2406,7 @@ platform = "any"
 toolchain = "stable"
 timeout_seconds = 900
 command = ["cargo", "test", "--locked", "--manifest-path", "prns-lxmf/Cargo.toml", "--workspace", "--all-targets", "--all-features"]
-inputs = ["prns-lxmf"]
+inputs = ["prns-lxmf", "personal-rns", "prns-core", "prns-macros", "prns-host/core", "prns-host/impls/runtime", "prns-interfaces", "prns-runtime", "prns-storage"]
 artifacts = "validation-artifacts/results/lxmf-tests"
 
 [[suite]]
@@ -2398,7 +2418,7 @@ platform = "any"
 toolchain = "stable"
 timeout_seconds = 900
 command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-lxmf/Cargo.toml", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"]
-inputs = ["prns-lxmf"]
+inputs = ["prns-lxmf", "personal-rns", "prns-core", "prns-macros", "prns-host/core", "prns-host/impls/runtime", "prns-interfaces", "prns-runtime", "prns-storage"]
 artifacts = "validation-artifacts/results/lxmf-clippy"
 
 [[suite]]

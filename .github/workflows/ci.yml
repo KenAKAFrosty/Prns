@@ -563,6 +563,9 @@ jobs:
           toolchain: 1.96.0
           components: clippy
           targets: thumbv7em-none-eabihf
+      - name: Install Linux native development packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
         with:
           shared-key: standalone-libraries-v1

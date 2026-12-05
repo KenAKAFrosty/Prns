@@ -11,7 +11,7 @@ directions.
 For Prns, a checked item has registered black-box or live evidence against the
 stock RNS release pinned by
 [`validation/manifest.toml`](../validation/manifest.toml). An unchecked item
-marks a gap in Prns's registered evidence, not necessarily missing Prns behavior. Internal unit tests or implementation support alone do not check an item. Prns currently has registered evidence for 31 of these 31 operations. Each linked `[x]` opens the executable case providing the primary evidence for that check; one suite may substantiate several observable operations.
+marks a gap in Prns's registered evidence, not necessarily missing Prns behavior. Internal unit tests or implementation support alone do not check an item. Prns currently has registered evidence for 31 of these 33 operations. Each linked `[x]` opens the executable case providing the primary evidence for that check; one suite may substantiate several observable operations.
 
 ## Identity and destinations
 
@@ -113,11 +113,25 @@ marks a gap in Prns's registered evidence, not necessarily missing Prns behavior
   - Confirm matching credentials exchange traffic while missing or incorrect
     credentials are rejected.
 
+## LXMF applications
+
+These rows exercise [`prns-lxmf`](../prns-lxmf/README.md) against stock Python
+LXMF, the message layer of Sideband, Columba, NomadNet and MeshChat. The case
+runs on the scheduled tier and the rows stay unchecked until it has passed.
+
+- [\[ \]](../validation/interop/cases/lxmf_direct_interop_smoke.py) **LXMF delivery announces**
+  - Each side announces its `lxmf.delivery` destination with a display name, and
+    the other side learns the sender's identity and a route from it.
+- [\[ \]](../validation/interop/cases/lxmf_direct_interop_smoke.py) **LXMF DIRECT messages**
+  - Send one signed message each way over a Link; each receiver verifies the
+    signature and each sender receives the delivery proof.
+
 ## Current scope and evidence
 
 The checklist currently includes common TCP, UDP, shared-instance, and IFAC
 adapter behavior because those boundaries are useful to Prns and to a potential
-shared harness. Hardware-specific adapters, operator utilities, configuration
+shared harness. It also includes LXMF DIRECT delivery, because most Reticulum
+messaging apps use it. Hardware-specific adapters, operator utilities, configuration
 syntax, and SDK API shapes sit outside its current scope. That boundary is a
 testing choice, not a judgment about any implementation's completeness,
 validity, or conformance.

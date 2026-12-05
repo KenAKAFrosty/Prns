@@ -1,5 +1,5 @@
 [workspace]
-members = ["wire"]
+members = ["service", "wire"]
 resolver = "3"
 
 [workspace.package]

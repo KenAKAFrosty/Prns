@@ -1,0 +1,34 @@
+[package]
+name = "prns-lxmf"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+publish = false
+description = "LXMF direct delivery for Prns applications"
+
+[features]
+default = []
+tokio-host = ["dep:prns-host", "dep:prns-host-runtime", "personal-rns/tokio-host"]
+
+[dependencies]
+personal-rns = { path = "../../personal-rns", default-features = false }
+prns-host = { path = "../../prns-host/core", optional = true }
+prns-host-runtime = { path = "../../prns-host/impls/runtime", optional = true }
+prns-lxmf-wire = { path = "../wire" }
+thiserror = "2"
+tokio = { version = "1", default-features = false, features = ["macros", "rt", "sync", "time"] }
+
+[dev-dependencies]
+personal-rns = { path = "../../personal-rns", default-features = false, features = ["tokio-host", "tcp"] }
+tempfile = "3"
+tokio = { version = "1", default-features = false, features = ["macros", "rt-multi-thread", "sync", "time", "test-util"] }
+
+[[example]]
+name = "live_tcp_peer"
+required-features = ["tokio-host"]
+
+[lints]
+workspace = true
