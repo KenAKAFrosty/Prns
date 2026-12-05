@@ -102,9 +102,16 @@ matches nRF boards, whose USB control requests already grant the same way.
 
 Do not leave a board you control connected to a USB host you do not trust.
 
+## Pairing menu on display boards
+
+E290, V3/V3.1, V4/S3R2, V4 R8/S3R8 and T-Beam S3 Supreme expose the shared
+**Pairing** menu. They reuse invitation, confirmation and durable-completion
+state. V3 uses the S3FN8 SRAM runtime and shared pairing UI without PSRAM.
+
 ## Scope and qualification
 
-Separate software, build and physical evidence. Headless ESP targets retain serial setup.
+The [maintainer checklist](remote-control-maintainer-testing.md) separates
+software, build and physical evidence. Headless ESP targets retain serial setup.
 Each board must pass its own firmware resource checks before physical acceptance;
 a successful host test does not establish embedded memory headroom. This setup
 path does not implement nRF menu integration, Tracker V2 support, group delivery

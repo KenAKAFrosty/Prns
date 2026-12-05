@@ -3,20 +3,12 @@ use personal_hopspot_core::display::{
     DisplayDuration, DisplayVisibility, MonotonicMillis, PresentationUrgency,
 };
 #[cfg(feature = "remote-control-pairing")]
-use personal_rns::engine::{OpenRemoteControlPairing, RemoteControlTargetPairingApproval};
+use personal_rns::engine::RemoteControlTargetPairingApproval;
+#[cfg(feature = "remote-control-pairing")]
+use personal_rns::remote_control::RemoteControlPairingPublicAppDataBytes;
 use personal_rns::remote_control::{
     RemoteControlInitialControllerGrants, RemoteControlSelfAnnouncement, RemoteControlService,
 };
-#[cfg(feature = "remote-control-pairing")]
-use personal_rns::remote_control::{
-    RemoteControlPairingAttemptTimeout, RemoteControlPairingExpiresAfter,
-    RemoteControlPairingPublicAppDataBytes,
-};
-
-#[cfg(feature = "remote-control-pairing")]
-const REMOTE_CONTROL_PAIRING_WINDOW_MILLIS: u64 = 120_000;
-#[cfg(feature = "remote-control-pairing")]
-const REMOTE_CONTROL_PAIRING_ATTEMPT_MILLIS: u64 = 60_000;
 
 enum RenderLoopEvent {
     Button(screen::InputEvent),
@@ -1180,25 +1172,10 @@ pub(super) async fn run_core<B: Esp32S3Board>(
                                     let _ = update_remote_control_state(
                                         screen::RemoteControlTargetPairingState::begin_opening,
                                     );
-                                    let open = OpenRemoteControlPairing {
-                                        target: AnnounceTarget::AllInterfaces,
-                                        expires_after: RemoteControlPairingExpiresAfter::try_from(
-                                            personal_rns::units::DurationMillis(
-                                                REMOTE_CONTROL_PAIRING_WINDOW_MILLIS,
-                                            ),
-                                        )
-                                        .expect("the pairing window is valid"),
-                                        attempt_timeout:
-                                            RemoteControlPairingAttemptTimeout::try_from(
-                                                personal_rns::units::DurationMillis(
-                                                    REMOTE_CONTROL_PAIRING_ATTEMPT_MILLIS,
-                                                ),
-                                            )
-                                            .expect("the pairing attempt timeout is valid"),
-                                        permissions: remote_control_pairing_permissions.clone(),
-                                        public_app_data:
-                                            remote_control_pairing_public_app_data.clone(),
-                                    };
+                                    let open = crate::remote_control_composition::pairing_invitation(
+                                        remote_control_pairing_permissions.clone(),
+                                        remote_control_pairing_public_app_data.clone(),
+                                    );
                                     match handle.open_remote_control_pairing(open).await {
                                         Ok(opened) => {
                                             log::info!(

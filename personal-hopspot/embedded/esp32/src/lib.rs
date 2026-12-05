@@ -143,3 +143,7 @@ mod station_security;
 mod storage;
 #[cfg(any(test, all(target_arch = "xtensa", not(feature = "esp32s3fn8"))))]
 mod wifi_data_path_recovery;
+
+#[cfg(all(test, feature = "heltec-v3"))]
+#[path = "s3fn8/ui.rs"]
+mod heltec_v3_ui;
