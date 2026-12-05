@@ -17,8 +17,8 @@ use prns_core::interfaces::bluetooth_auto::{
     role_for, ConnectionPolicy, PolicyAction, PolicyInput,
 };
 use prns_core::interfaces::bluetooth_auto::{
-    AdvertisingMode, BleBackend, BleEvent, BleLink, BleSource, DialOutcome, Origin, RadioMode,
-    ScanningMode,
+    AdvertisingMode, BleBackend, BleEvent, BleLink, BleLinkParts, BleSource, DialOutcome, Origin,
+    RadioMode, ScanningMode,
 };
 use prns_core::interfaces::{
     BitrateBps, ConnectionState, DiscoveryGroupApplyOutcome, InterfaceId, InterfaceKind,
@@ -1639,7 +1639,7 @@ async fn apply_settled<
                     if !matches!(lane, L2capPlan::None) {
                         let _ = link.upgrade(&lane).await;
                     }
-                    let (source, sink) = link.into_data();
+                    let BleLinkParts { source, sink, .. } = link.into_parts();
                     let id = InterfaceId::from_channel_tag(
                         InterfaceKind::BluetoothPeer,
                         identity.as_bytes(),
@@ -1682,7 +1682,7 @@ mod tests {
 
     use embassy_futures::select::{select, Either};
     use embassy_futures::{block_on, join::join};
-    use prns_core::interfaces::bluetooth_auto::{Endpoint, Nrf52Host};
+    use prns_core::interfaces::bluetooth_auto::{Endpoint, NoBleControl, Nrf52Host};
 
     use super::*;
 
@@ -1770,6 +1770,7 @@ mod tests {
         type Error = MockError;
         type Source = MockSource;
         type Sink = MockSink;
+        type Control = NoBleControl<MockError>;
 
         fn peer_protocol(&self) -> PeerProtocol {
             self.protocol
@@ -1802,8 +1803,12 @@ mod tests {
             Ok(())
         }
 
-        fn into_data(self) -> (MockSource, MockSink) {
-            (MockSource::Pending, MockSink)
+        fn into_parts(self) -> BleLinkParts<MockSource, MockSink, NoBleControl<MockError>> {
+            BleLinkParts {
+                source: MockSource::Pending,
+                sink: MockSink,
+                control: None,
+            }
         }
     }
 

@@ -4,7 +4,9 @@ use prns_core::interfaces::bluetooth_auto::{
     fragments_of, BleAddress, BleIdentity, Control, Fragment, L2capPlan, PeerProtocol, Reassembler,
     BLE_HW_MTU, CONTROL_MAX_LEN, FRAGMENT_HEADER_LEN,
 };
-use prns_core::interfaces::bluetooth_auto::{BleLink, BleSink, BleSource};
+use prns_core::interfaces::bluetooth_auto::{
+    BleLink, BleLinkParts, BleSink, BleSource, NoBleControl,
+};
 use tokio::sync::{mpsc as tokio_mpsc, watch};
 use windows::Devices::Bluetooth::GenericAttributeProfile::{
     GattCharacteristic, GattDeviceService, GattLocalCharacteristic, GattSession,
@@ -91,6 +93,7 @@ impl BleLink for WinGattLink {
     type Error = WindowsBleError;
     type Source = WinGattSource;
     type Sink = WinGattSink;
+    type Control = NoBleControl<WindowsBleError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -168,7 +171,7 @@ impl BleLink for WinGattLink {
         Ok(())
     }
 
-    fn into_data(self) -> (WinGattSource, WinGattSink) {
+    fn into_parts(self) -> BleLinkParts<WinGattSource, WinGattSink, NoBleControl<WindowsBleError>> {
         let (merged_tx, merged_rx) = tokio_mpsc::channel::<Box<[u8]>>(16);
         if let Some(mut inbound_rx) = self.data_rx {
             tokio::spawn(async move {
@@ -230,14 +233,15 @@ impl BleLink for WinGattLink {
                 },
             ),
         };
-        (
-            WinGattSource {
+        BleLinkParts {
+            source: WinGattSource {
                 inbound: merged_rx,
                 closed: self.closed,
                 _keepalive: keepalive,
             },
-            WinGattSink { plane: sink_plane },
-        )
+            sink: WinGattSink { plane: sink_plane },
+            control: None,
+        }
     }
 }
 

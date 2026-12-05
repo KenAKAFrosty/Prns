@@ -9,7 +9,9 @@ use prns_core::interfaces::bluetooth_auto::{
     fragments_of, BleAddress, BleIdentity, Control, L2capPlan, PeerProtocol, BLE_HW_MTU,
     CONTROL_MAX_LEN, FRAGMENT_HEADER_LEN,
 };
-use prns_core::interfaces::bluetooth_auto::{BleLink, BleSink, BleSource};
+use prns_core::interfaces::bluetooth_auto::{
+    BleLink, BleLinkParts, BleSink, BleSource, NoBleControl,
+};
 
 use super::data_plane::DataPlane;
 use super::gatt_write::{GattWriteMode, GattWriteRequest, GattWriteTarget};
@@ -296,6 +298,7 @@ impl BleLink for GattLink {
     type Error = MacosBleError;
     type Source = GattSource;
     type Sink = GattSink;
+    type Control = NoBleControl<MacosBleError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -427,7 +430,7 @@ impl BleLink for GattLink {
         }
     }
 
-    fn into_data(self) -> (GattSource, GattSink) {
+    fn into_parts(self) -> BleLinkParts<GattSource, GattSink, NoBleControl<MacosBleError>> {
         let (merged_tx, merged_rx) = tokio_mpsc::channel::<Box<[u8]>>(16);
         let l2cap_failure_policy = self.control.l2cap_failure_policy();
 
@@ -443,17 +446,18 @@ impl BleLink for GattLink {
         };
 
         drop(merged_tx);
-        (
-            GattSource {
+        BleLinkParts {
+            source: GattSource {
                 inbound: merged_rx,
                 l2cap_end,
             },
-            GattSink {
+            sink: GattSink {
                 gatt: gatt_writer(&self.control),
                 l2cap: None,
                 l2cap_pending,
             },
-        )
+            control: None,
+        }
     }
 }
 

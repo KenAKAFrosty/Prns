@@ -9,7 +9,9 @@ use prns_core::interfaces::bluetooth_auto::{
     PeerProtocol, Reassembler, StreamDeframer, BLE_HW_MTU, CONTROL_MAX_LEN, FRAGMENT_HEADER_LEN,
     STREAM_FRAME_PREFIX_LEN,
 };
-use prns_core::interfaces::bluetooth_auto::{BleLink, BleSink, BleSource};
+use prns_core::interfaces::bluetooth_auto::{
+    BleLink, BleLinkParts, BleSink, BleSource, NoBleControl,
+};
 
 use super::bridge::{LinkSignal, WorkSignal};
 use super::outbound::{BoundedByteQueue, BoundedMessageQueue, OutboundQueueError};
@@ -40,6 +42,7 @@ impl BleLink for AndroidBleLink {
     type Error = AndroidBleError;
     type Source = AndroidBleSource;
     type Sink = AndroidBleSink;
+    type Control = NoBleControl<AndroidBleError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -112,7 +115,9 @@ impl BleLink for AndroidBleLink {
         Ok(())
     }
 
-    fn into_data(self) -> (AndroidBleSource, AndroidBleSink) {
+    fn into_parts(
+        self,
+    ) -> BleLinkParts<AndroidBleSource, AndroidBleSink, NoBleControl<AndroidBleError>> {
         let (merged_tx, merged_rx) = channel::<Vec<u8>>(MERGED_IN_DEPTH);
 
         if let Some(mut data_in) = self.data_in {
@@ -150,15 +155,16 @@ impl BleLink for AndroidBleLink {
         }
 
         drop(merged_tx);
-        (
-            AndroidBleSource { inbound: merged_rx },
-            AndroidBleSink {
+        BleLinkParts {
+            source: AndroidBleSource { inbound: merged_rx },
+            sink: AndroidBleSink {
                 l2cap_out: self.l2cap_out,
                 gatt_out: self.data_out,
                 l2cap_up: self.l2cap_up,
                 work: self.work,
             },
-        )
+            control: None,
+        }
     }
 }
 

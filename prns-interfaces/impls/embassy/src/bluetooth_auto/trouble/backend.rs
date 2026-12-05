@@ -481,6 +481,7 @@ impl BleLink for EmbeddedBleLink {
     type Error = Closed;
     type Source = EmbeddedBleSource;
     type Sink = EmbeddedBleSink;
+    type Control = NoBleControl<Closed>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -523,23 +524,24 @@ impl BleLink for EmbeddedBleLink {
         Ok(())
     }
 
-    fn into_data(self) -> (EmbeddedBleSource, EmbeddedBleSink) {
+    fn into_parts(self) -> BleLinkParts<EmbeddedBleSource, EmbeddedBleSink, NoBleControl<Closed>> {
         self.data_plane.signal(self.plan);
         let ConnectionSlotDataOwners {
             source: source_slot,
             sink: sink_slot,
         } = self.slot.into_data();
-        (
-            EmbeddedBleSource {
+        BleLinkParts {
+            source: EmbeddedBleSource {
                 data_in: self.data_in,
                 slot: source_slot,
             },
-            EmbeddedBleSink {
+            sink: EmbeddedBleSink {
                 data_out: self.data_out,
                 frames: self.outbound_frames,
                 slot: sink_slot,
             },
-        )
+            control: None,
+        }
     }
 }
 

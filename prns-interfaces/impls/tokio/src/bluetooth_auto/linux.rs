@@ -34,8 +34,8 @@ use prns_core::interfaces::bluetooth_auto::{
     FRAGMENT_HEADER_LEN, NATIVE_CONTROL_UUID, NATIVE_DATA_UUID, STREAM_FRAME_PREFIX_LEN,
 };
 use prns_core::interfaces::bluetooth_auto::{
-    AdvertisingMode, BleBackend, BleEvent, BleLink, BleSink, BleSource, DialOutcome, Origin,
-    RadioMode, ScanningMode,
+    AdvertisingMode, BleBackend, BleEvent, BleLink, BleLinkParts, BleSink, BleSource, DialOutcome,
+    NoBleControl, Origin, RadioMode, ScanningMode,
 };
 
 const L2CAP_SDU_LEN: usize = STREAM_FRAME_PREFIX_LEN + BLE_HW_MTU;
@@ -1828,6 +1828,7 @@ impl BleLink for BluerLink {
     type Error = BluerError;
     type Source = BluerSource;
     type Sink = BluerSink;
+    type Control = NoBleControl<BluerError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         match self {
@@ -1878,10 +1879,10 @@ impl BleLink for BluerLink {
         }
     }
 
-    fn into_data(self) -> (BluerSource, BluerSink) {
+    fn into_parts(self) -> BleLinkParts<BluerSource, BluerSink, NoBleControl<BluerError>> {
         match self {
-            BluerLink::Dialed(link) => link.into_data(),
-            BluerLink::Accepted(link) => link.into_data(),
+            BluerLink::Dialed(link) => link.into_parts(),
+            BluerLink::Accepted(link) => link.into_parts(),
         }
     }
 }
@@ -1903,6 +1904,7 @@ impl BleLink for DialedLink {
     type Error = BluerError;
     type Source = BluerSource;
     type Sink = BluerSink;
+    type Control = NoBleControl<BluerError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -2024,8 +2026,8 @@ impl BleLink for DialedLink {
         }
     }
 
-    fn into_data(self) -> (BluerSource, BluerSink) {
-        match self.socket {
+    fn into_parts(self) -> BleLinkParts<BluerSource, BluerSink, NoBleControl<BluerError>> {
+        let (source, sink) = match self.socket {
             Some(socket) => (
                 BluerSource::L2cap(Box::new(L2capSource {
                     socket: Some(socket.clone()),
@@ -2057,6 +2059,11 @@ impl BleLink for DialedLink {
                     BluerSink::Gatt(GattSink::new(tx)),
                 )
             }
+        };
+        BleLinkParts {
+            source,
+            sink,
+            control: None,
         }
     }
 }
@@ -2075,6 +2082,7 @@ impl BleLink for AcceptedLink {
     type Error = BluerError;
     type Source = BluerSource;
     type Sink = BluerSink;
+    type Control = NoBleControl<BluerError>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -2179,7 +2187,7 @@ impl BleLink for AcceptedLink {
         }
     }
 
-    fn into_data(self) -> (BluerSource, BluerSink) {
+    fn into_parts(self) -> BleLinkParts<BluerSource, BluerSink, NoBleControl<BluerError>> {
         let Self {
             reader,
             writer,
@@ -2188,7 +2196,7 @@ impl BleLink for AcceptedLink {
             data,
             ..
         } = self;
-        match socket {
+        let (source, sink) = match socket {
             Some(socket) => (
                 BluerSource::L2cap(Box::new(L2capSource {
                     socket: Some(socket.clone()),
@@ -2225,6 +2233,11 @@ impl BleLink for AcceptedLink {
                     BluerSink::Gatt(GattSink::new(tx)),
                 )
             }
+        };
+        BleLinkParts {
+            source,
+            sink,
+            control: None,
         }
     }
 }

@@ -33,8 +33,8 @@ use personal_rns::interfaces::bluetooth_auto::{
     CONTROL_MAX_LEN, FRAGMENT_HEADER_LEN, STREAM_FRAME_PREFIX_LEN,
 };
 use personal_rns::interfaces::bluetooth_auto::{
-    AdvertisingMode, BleBackend, BleEvent, BleLink, BleSink, BleSource, DialOutcome, Origin,
-    RadioMode, ScanningMode,
+    AdvertisingMode, BleBackend, BleEvent, BleLink, BleLinkParts, BleSink, BleSource, DialOutcome,
+    NoBleControl, Origin, RadioMode, ScanningMode,
 };
 use personal_rns::interfaces::{InterfaceId, InterfaceKind};
 
@@ -806,6 +806,7 @@ impl BleLink for NrfBleLink {
     type Error = Closed;
     type Source = NrfBleSource;
     type Sink = NrfBleSink;
+    type Control = NoBleControl<Closed>;
 
     fn peer_protocol(&self) -> PeerProtocol {
         self.peer_protocol
@@ -864,22 +865,23 @@ impl BleLink for NrfBleLink {
         Ok(())
     }
 
-    fn into_data(self) -> (NrfBleSource, NrfBleSink) {
+    fn into_parts(self) -> BleLinkParts<NrfBleSource, NrfBleSink, NoBleControl<Closed>> {
         self.data_plane.signal(self.plan);
         let ConnectionSlotDataOwners {
             source: source_slot,
             sink: sink_slot,
         } = self.slot.into_data();
-        (
-            NrfBleSource {
+        BleLinkParts {
+            source: NrfBleSource {
                 data_in: self.data_in,
                 slot: source_slot,
             },
-            NrfBleSink {
+            sink: NrfBleSink {
                 data_out: self.data_out,
                 slot: sink_slot,
             },
-        )
+            control: None,
+        }
     }
 }
 

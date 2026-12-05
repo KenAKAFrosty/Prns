@@ -19,8 +19,8 @@ use prns_core::interfaces::bluetooth_auto::{
     role_for, ConnectionPolicy, PolicyAction, PolicyInput,
 };
 use prns_core::interfaces::bluetooth_auto::{
-    AdvertisingMode, BleBackend, BleEvent, BleLink, BleSink, BleSource, Origin, RadioMode,
-    ScanningMode,
+    AdvertisingMode, BleBackend, BleEvent, BleLink, BleLinkParts, BleSink, BleSource, Origin,
+    RadioMode, ScanningMode,
 };
 use prns_core::interfaces::bluetooth_auto::{Endpoint, L2capPlan};
 
@@ -959,7 +959,7 @@ async fn apply_settle<B, const MAX_PEERS: usize>(
             } => {
                 if let Some(mut held) = link.take() {
                     arm_fast_lane(&mut held, &lane).await;
-                    let (source, sink) = held.into_data();
+                    let BleLinkParts { source, sink, .. } = held.into_parts();
                     let member = BluetoothPeer::with_policy(identity, source, sink, policy)
                         .report_close_to(address, closed.clone());
                     let status = member.status();
@@ -1077,7 +1077,7 @@ mod tests {
     use super::*;
     use prns_core::interfaces::bluetooth_auto::{
         is_keeper, l2cap_arrangement, l2cap_plan, AndroidHost, AppleHost, BleAddress, BlueZHost,
-        Control, PeerProtocol, Psm,
+        Control, NoBleControl, PeerProtocol, Psm,
     };
     use prns_runtime::manifold::driver::{tokio_grant_lane, TokioGrantConsumer};
 
@@ -1212,6 +1212,7 @@ mod tests {
         type Error = Closed;
         type Source = LoopbackSource;
         type Sink = LoopbackSink;
+        type Control = NoBleControl<Closed>;
 
         fn peer_protocol(&self) -> PeerProtocol {
             PeerProtocol::Columba
@@ -1242,9 +1243,13 @@ mod tests {
             Ok(())
         }
 
-        fn into_data(self) -> (LoopbackSource, LoopbackSink) {
+        fn into_parts(self) -> BleLinkParts<LoopbackSource, LoopbackSink, NoBleControl<Closed>> {
             let (data_tx, data_rx) = mpsc::channel(1);
-            (LoopbackSource { data_rx }, LoopbackSink { data_tx })
+            BleLinkParts {
+                source: LoopbackSource { data_rx },
+                sink: LoopbackSink { data_tx },
+                control: None,
+            }
         }
     }
 
@@ -1252,6 +1257,7 @@ mod tests {
         type Error = Closed;
         type Source = LoopbackSource;
         type Sink = LoopbackSink;
+        type Control = NoBleControl<Closed>;
 
         fn peer_protocol(&self) -> PeerProtocol {
             PeerProtocol::Native
@@ -1273,15 +1279,16 @@ mod tests {
             Ok(())
         }
 
-        fn into_data(self) -> (LoopbackSource, LoopbackSink) {
-            (
-                LoopbackSource {
+        fn into_parts(self) -> BleLinkParts<LoopbackSource, LoopbackSink, NoBleControl<Closed>> {
+            BleLinkParts {
+                source: LoopbackSource {
                     data_rx: self.data_rx,
                 },
-                LoopbackSink {
+                sink: LoopbackSink {
                     data_tx: self.data_tx,
                 },
-            )
+                control: None,
+            }
         }
     }
 
@@ -1615,8 +1622,16 @@ mod tests {
         assert_eq!(established_b.identity, local_a.identity);
         assert_eq!(endpoint_b, local_a.endpoint);
 
-        let (source_a, sink_a) = link_a.into_data();
-        let (source_b, sink_b) = link_b.into_data();
+        let BleLinkParts {
+            source: source_a,
+            sink: sink_a,
+            ..
+        } = link_a.into_parts();
+        let BleLinkParts {
+            source: source_b,
+            sink: sink_b,
+            ..
+        } = link_b.into_parts();
         let member_a = BluetoothPeer::new(established_a.identity, source_a, sink_a);
         let member_b = BluetoothPeer::new(established_b.identity, source_b, sink_b);
 
@@ -1718,7 +1733,7 @@ mod tests {
     fn configured_policy_reaches_a_bluetooth_auto_peer_descriptor() {
         let identity = BleIdentity::new([0x44; 16]);
         let (link, _peer) = link_pair(BleAddress::new([0x11; 6]), BleAddress::new([0x22; 6]));
-        let (source, sink) = link.into_data();
+        let BleLinkParts { source, sink, .. } = link.into_parts();
         let policy = contract::defaults_for_bitrate(contract::BLE_BITRATE_GUESS_BPS).configured(
             ConfiguredInterfacePolicy {
                 mode: Some(prns_core::interfaces::InterfaceMode::AccessPoint),
@@ -1938,7 +1953,7 @@ mod tests {
     async fn a_dying_member_fires_its_close_signal() {
         let addr = BleAddress::new([0x11; 6]);
         let (link_a, link_b) = link_pair(addr, BleAddress::new([0x22; 6]));
-        let (source, sink) = link_a.into_data();
+        let BleLinkParts { source, sink, .. } = link_a.into_parts();
         drop(link_b);
 
         let identity = BleIdentity::new([1u8; 16]);
@@ -1988,7 +2003,7 @@ mod tests {
     async fn a_torn_down_member_does_not_fire_its_close_signal() {
         let addr = BleAddress::new([0x11; 6]);
         let (link_a, link_b) = link_pair(addr, BleAddress::new([0x22; 6]));
-        let (source, sink) = link_a.into_data();
+        let BleLinkParts { source, sink, .. } = link_a.into_parts();
         let _keep_peer_alive = link_b;
 
         let (closed_tx, mut closed_rx) = mpsc::unbounded_channel::<PeerClosed>();

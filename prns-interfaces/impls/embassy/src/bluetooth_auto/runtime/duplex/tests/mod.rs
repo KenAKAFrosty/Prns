@@ -10,7 +10,7 @@ use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use embassy_sync::signal::Signal;
 use prns_core::interfaces::bluetooth_auto::{
-    BleAddress, BleIdentity, BleSource, Control, L2capPlan,
+    BleAddress, BleIdentity, BleLinkParts, BleSource, Control, L2capPlan, NoBleControl,
 };
 use prns_core::interfaces::InterfaceStatus;
 use prns_runtime::manifold::driver::InterfaceLifecycle;
@@ -99,6 +99,7 @@ impl BleLink for Link {
     type Error = Closed;
     type Source = Source;
     type Sink = Sink;
+    type Control = NoBleControl<Closed>;
 
     fn peer_protocol(&self) -> prns_core::interfaces::bluetooth_auto::PeerProtocol {
         match *self {}
@@ -116,7 +117,7 @@ impl BleLink for Link {
     async fn upgrade(&mut self, _: &L2capPlan) -> Result<(), Closed> {
         match *self {}
     }
-    fn into_data(self) -> (Source, Sink) {
+    fn into_parts(self) -> BleLinkParts<Source, Sink, NoBleControl<Closed>> {
         match self {}
     }
 }

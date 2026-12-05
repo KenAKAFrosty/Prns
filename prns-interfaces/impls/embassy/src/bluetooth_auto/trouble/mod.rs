@@ -29,8 +29,8 @@ use prns_core::interfaces::bluetooth_auto::{
     CONTROL_MAX_LEN, FRAGMENT_HEADER_LEN, STREAM_FRAME_PREFIX_LEN,
 };
 use prns_core::interfaces::bluetooth_auto::{
-    AdvertisingMode, BleBackend, BleEvent, BleLink, BleSink, BleSource, DialOutcome, Origin,
-    RadioMode, ScanningMode,
+    AdvertisingMode, BleBackend, BleEvent, BleLink, BleLinkParts, BleSink, BleSource, DialOutcome,
+    NoBleControl, Origin, RadioMode, ScanningMode,
 };
 
 use super::connection_slots::{
