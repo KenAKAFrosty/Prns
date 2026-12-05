@@ -257,6 +257,8 @@ pub(super) async fn run_core<B: Esp32S3Board>(
         remote_control_bootstrap.expect("RemoteControl identity bootstrap failed");
     let (remote_control_identity_secrets, _remote_control_identity_origins) =
         remote_control_bootstrap.into_parts();
+    let enrollment =
+        crate::controller_enrollment::serial_enrollment(&remote_control_identity_secrets);
     let mut runtime_wifi_station = None;
     match loaded_wifi_configuration {
         Ok(loaded) => {
@@ -600,17 +602,20 @@ pub(super) async fn run_core<B: Esp32S3Board>(
     });
     boot_stage(BootPhase::CoreOneStartReady);
 
+    spawner.spawn(controller_enrollment_task().expect("controller enrollment task fits"));
     let usb_seam = usb_lane.into_seam(NOTIFY.sender(), entropy);
     match usb {
         S3UsbHardware::SerialJtag(usb_device) => {
             let (usb_rx, usb_tx) = UsbSerialJtag::new(usb_device).into_async().split();
             spawner.spawn(
-                usb_device_task(usb_rx, usb_tx, usb_seam, usb_status).expect("usb task fits"),
+                usb_device_task(usb_rx, usb_tx, usb_seam, usb_status, enrollment)
+                    .expect("usb task fits"),
             );
         }
         S3UsbHardware::Uart { rx, tx } => {
             spawner.spawn(
-                usb_uart_device_task(rx, tx, usb_seam, usb_status).expect("USB UART task fits"),
+                usb_uart_device_task(rx, tx, usb_seam, usb_status, enrollment)
+                    .expect("USB UART task fits"),
             );
         }
     }

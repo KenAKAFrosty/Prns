@@ -122,6 +122,8 @@ pub mod bluetooth_auto;
     not(feature = "wifi-auto")
 ))]
 pub mod c6;
+#[cfg(any(test, target_arch = "riscv32", target_arch = "xtensa"))]
+mod controller_enrollment;
 #[cfg(any(target_arch = "riscv32", target_arch = "xtensa"))]
 mod flash;
 #[cfg(any(target_arch = "riscv32", target_arch = "xtensa"))]

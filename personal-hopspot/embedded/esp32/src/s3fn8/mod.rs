@@ -199,15 +199,30 @@ async fn manifold_task(
 }
 
 #[embassy_executor::task]
-async fn usb_device_task(rx: UartRx<'static, Async>, tx: UartTx<'static, Async>, seam: UsbSeam) {
+async fn usb_device_task(
+    rx: UartRx<'static, Async>,
+    tx: UartTx<'static, Async>,
+    seam: UsbSeam,
+    enrollment: personal_rns::usb_auto::UsbAutoControllerEnrollment,
+) {
     let device = UsbAutoDevice::new(UsbAutoDeviceInput {
         rx,
         tx,
         status: &USB_STATUS,
         bitrate: USB_UART_PAYLOAD_BITRATE_BPS,
         host_presence: ProtocolHostPresence::new(),
-    });
+    })
+    .with_controller_enrollment(enrollment);
     device.run(seam).await
+}
+
+#[embassy_executor::task]
+async fn controller_enrollment_task() {
+    crate::controller_enrollment::run(personal_rns::runtime::PrnsNodeHandle::new(
+        COMMANDS.sender(),
+        &COMPLETION,
+    ))
+    .await
 }
 
 fn ble_config() -> esp_radio::ble::Config {

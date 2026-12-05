@@ -1160,6 +1160,8 @@ inputs = [
   "personal-hopspot/sdk/hopspot/web-component.js",
   "personal-hopspot/sdk/hopspot/web-component.d.ts",
   "personal-hopspot/sdk/hopspot/test",
+  "personal-hopspot/sdk/hopspot/remote-control.d.ts",
+  "personal-hopspot/sdk/hopspot/remote-control.js",
 ]
 artifacts = "validation-artifacts/results/hopspot-javascript-package"
 
