@@ -31,6 +31,7 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "audits" / "unsafe-snapshot.json"
 BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
+HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("host-c-linux", "prns-host/abi/c/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -101,6 +102,10 @@ GRAPHS = (
     ("identity-catalog-macos", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
     ("identity-bindings-linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("identity-bindings-macos", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
+    ("host-runtime-linux", "prns-host/impls/runtime/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("host-uniffi-linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("host-uniffi-android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("host-uniffi-ios", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
