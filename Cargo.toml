@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "personal-rns",
+    "prns-contact-card",
     "prns-core",
     "prns-macros",
     "prns-host/core",

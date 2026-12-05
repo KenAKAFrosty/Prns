@@ -457,6 +457,46 @@ jobs:
       - name: Release critical-path preflight
         run: python3 validation/run.py run --suite release-contracts --expected-sha "$GITHUB_SHA"
 
+  standalone-libraries:
+    name: Standalone libraries (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            suites: >-
+              --suite contact-card-tests
+              --suite contact-card-clippy
+              --suite contact-card-no-std
+              --suite contact-card-example
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: 1.96.0
+          components: clippy
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: standalone-libraries-v1
+      - name: Run registered validation suites
+        run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standalone-libraries-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
   msrv:
     # The declared MSRV (workspace `rust-version`) must actually build. Pinned to the
     # declared workspace floor (1.96); catches a feature or a dependency bump that
@@ -1037,6 +1077,7 @@ jobs:
       - integration-capstones
       - flasher-contracts
       - release-workflow-contracts
+      - standalone-libraries
       - msrv
       - embedded-resource-selection
       - no-std-embedded
@@ -1061,6 +1102,7 @@ jobs:
       INTEGRATION_CAPSTONES_RESULT: ${{ needs.integration-capstones.result }}
       FLASHER_RESULT: ${{ needs.flasher-contracts.result }}
       WORKFLOWS_RESULT: ${{ needs.release-workflow-contracts.result }}
+      STANDALONE_LIBRARIES_RESULT: ${{ needs.standalone-libraries.result }}
       MSRV_RESULT: ${{ needs.msrv.result }}
       EMBEDDED_SELECTION_RESULT: ${{ needs.embedded-resource-selection.result }}
       EMBEDDED_REQUIRED: ${{ needs.embedded-resource-selection.outputs.required }}
@@ -1091,6 +1133,7 @@ jobs:
             "$INTEGRATION_CAPSTONES_RESULT" \
             "$FLASHER_RESULT" \
             "$WORKFLOWS_RESULT" \
+            "$STANDALONE_LIBRARIES_RESULT" \
             "$MSRV_RESULT" \
             "$EMBEDDED_SELECTION_RESULT" \
             "$ANDROID_RESULT" \

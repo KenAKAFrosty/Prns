@@ -3328,6 +3328,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "prns-contact-card"
+version = "0.1.0"
+dependencies = [
+ "curve25519-dalek",
+ "ed25519-dalek",
+ "hex",
+ "prns-core",
+ "serde_json",
+ "sha2 0.11.0",
+]
+
+[[package]]
 name = "prns-core"
 version = "0.3.8"
 dependencies = [

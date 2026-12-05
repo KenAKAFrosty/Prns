@@ -23,6 +23,32 @@ class PrePushCiParityTests(unittest.TestCase):
     def gate_names(self, paths: set[str]) -> set[str]:
         return {gate.name for gate in parity.plan_for_paths(paths).gates}
 
+    def standalone_suites(self, paths: set[str], system: str) -> set[str]:
+        with mock.patch.object(parity.host_platform, "system", return_value=system):
+            gates = parity.plan_for_paths(paths).gates
+        selected = [gate for gate in gates if gate.name == "standalone library suites"]
+        if not selected:
+            return set()
+        return set(selected[0].command[4::2])
+
+    def test_contact_card_change_selects_its_suites_on_every_host(self) -> None:
+        expected = {
+            "contact-card-tests",
+            "contact-card-clippy",
+            "contact-card-no-std",
+            "contact-card-example",
+        }
+        for system in ("Linux", "Darwin", "Windows"):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.standalone_suites({"prns-contact-card/src/lib.rs"}, system),
+                    expected,
+                )
+        self.assertIn("root Clippy", self.gate_names({"prns-contact-card/src/lib.rs"}))
+
+    def test_unrelated_change_selects_no_standalone_suites(self) -> None:
+        self.assertEqual(self.standalone_suites({"docs/index.md"}, "Linux"), set())
+
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})
 
