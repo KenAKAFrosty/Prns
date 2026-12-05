@@ -21,6 +21,8 @@ OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 ABOUT = ROOT / "about.toml"
 BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
+GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
+GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -125,6 +127,16 @@ GRAPHS = (
     ("UniFFI host Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("UniFFI host Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
     ("UniFFI host iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("UniFFI host connections Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host connections Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host connections iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Group libraries", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group headless peer", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group MLS adapter", "prns-groups/security/mls-rs/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer Linux", GROUP_LOCAL_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer macOS", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
+    ("Group native bindings Linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group native bindings macOS", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
@@ -132,6 +144,10 @@ GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
     "identity catalog macOS": ("contact-card", "owner"),
     "identity bindings Linux": ("catalog", "contact-card"),
     "identity bindings macOS": ("catalog", "contact-card"),
+    "UniFFI host connections Linux": ("connections",),
+    "UniFFI host connections Android": ("connections",),
+    "UniFFI host connections iOS": ("connections",),
+    "Group headless peer": ("headless",),
 }
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),

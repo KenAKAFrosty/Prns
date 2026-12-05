@@ -53,6 +53,18 @@ graphs=(
     "host-uniffi-linux|prns-host/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
     "host-uniffi-android|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-linux-android"
     "host-uniffi-ios|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios"
+    "storage-redb|prns-storage/Cargo.toml|x86_64-unknown-linux-gnu|redb"
+    "host-runtime-connections-linux|prns-host/impls/runtime/Cargo.toml|x86_64-unknown-linux-gnu|connections"
+    "host-uniffi-connections-linux|prns-host/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu|connections"
+    "host-uniffi-connections-android|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-linux-android|connections"
+    "host-uniffi-connections-ios|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios|connections"
+    "group-libraries|prns-groups/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-headless-peer|prns-groups/Cargo.toml|x86_64-unknown-linux-gnu|headless"
+    "group-mls-adapter|prns-groups/security/mls-rs/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-local-linux|prns-groups/tests/fixtures/local-consumer/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-local-macos|prns-groups/tests/fixtures/local-consumer/Cargo.toml|aarch64-apple-darwin"
+    "group-native-bindings-linux|prns-groups/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-bindings-macos|prns-groups/bindings/uniffi/image/Cargo.toml|aarch64-apple-darwin"
 )
 
 for graph in "${graphs[@]}"; do

@@ -120,6 +120,18 @@ jobs:
       - name: Prepare embedded targets
         if: matrix.group == 'embedded' || matrix.group == 'esp' || matrix.group == 'embedded-isa' || matrix.group == 'embedded-platform'
         run: rustup target add --toolchain 1.96.0 riscv32imac-unknown-none-elf thumbv7em-none-eabihf
+      - name: Prepare portable MLS adapter targets
+        if: startsWith(matrix.id, 'group-mls-adapter-portable-')
+        run: rustup target add --toolchain 1.96.0 thumbv7em-none-eabihf riscv32imac-unknown-none-elf
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9
+        if: matrix.id == 'group-native-bindings-kotlin'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        if: matrix.id == 'group-native-bindings-kotlin'
+        with:
+          gradle-version: "9.3.1"
       - name: Prepare embedded object inspection tools
         if: matrix.group == 'embedded' || matrix.group == 'esp' || matrix.group == 'embedded-isa' || matrix.group == 'embedded-platform'
         run: rustup component add --toolchain 1.96.0 llvm-tools-preview

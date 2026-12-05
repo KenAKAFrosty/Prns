@@ -23,13 +23,19 @@ class PrePushCiParityTests(unittest.TestCase):
     def gate_names(self, paths: set[str]) -> set[str]:
         return {gate.name for gate in parity.plan_for_paths(paths).gates}
 
-    def standalone_suites(self, paths: set[str], system: str) -> set[str]:
+    def library_suites(self, paths: set[str], system: str, gate: str) -> set[str]:
         with mock.patch.object(parity.host_platform, "system", return_value=system):
             gates = parity.plan_for_paths(paths).gates
-        selected = [gate for gate in gates if gate.name == "standalone library suites"]
+        selected = [candidate for candidate in gates if candidate.name == gate]
         if not selected:
             return set()
         return set(selected[0].command[4::2])
+
+    def standalone_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "standalone library suites")
+
+    def group_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "group library suites")
 
     def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
         contact_card = {
@@ -86,6 +92,46 @@ class PrePushCiParityTests(unittest.TestCase):
 
     def test_unrelated_change_selects_no_standalone_suites(self) -> None:
         self.assertEqual(self.standalone_suites({"docs/index.md"}, "Linux"), set())
+
+    def test_group_change_selects_the_group_suites_for_its_platform(self) -> None:
+        portable = {
+            "group-communication-tests",
+            "group-communication-clippy",
+            "group-headless-process",
+            "group-local-consumer",
+            "group-mls-adapter-tests",
+            "group-mls-adapter-clippy",
+            "group-mls-adapter-portable-thumb",
+            "group-mls-adapter-portable-riscv",
+            "group-native-bindings",
+        }
+        foreign = {"group-native-bindings-swift", "group-native-bindings-kotlin"}
+        for system, expected in (
+            ("Linux", portable),
+            ("Darwin", portable | foreign),
+            ("Windows", portable),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.group_suites({"prns-groups/store/src/lib.rs"}, system), expected
+                )
+        self.assertEqual(self.standalone_suites({"prns-groups/store/src/lib.rs"}, "Linux"), set())
+
+    def test_dependency_change_selects_only_the_group_suites_that_link_it(self) -> None:
+        self.assertEqual(
+            self.group_suites({"prns-contact-card/src/lib.rs"}, "Linux"),
+            {
+                "group-communication-tests",
+                "group-communication-clippy",
+                "group-headless-process",
+                "group-native-bindings",
+            },
+        )
+        self.assertEqual(
+            self.group_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {"group-native-bindings-swift", "group-native-bindings-kotlin"},
+        )
+        self.assertEqual(self.group_suites({"docs/index.md"}, "Darwin"), set())
 
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})
