@@ -17,6 +17,7 @@ path = "src/bin/uniffi_bindgen.rs"
 required-features = ["uniffi-bindgen"]
 
 [features]
+connections = ["prns-host-uniffi/connections"]
 uniffi-bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
 
 [dependencies]

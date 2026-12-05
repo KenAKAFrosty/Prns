@@ -73,6 +73,13 @@ pub struct HostSession {
     owner: Arc<OwnedSession>,
 }
 
+#[cfg(feature = "connections")]
+impl HostSession {
+    pub(crate) fn owner(&self) -> &OwnedSession {
+        &self.owner
+    }
+}
+
 #[uniffi::export]
 pub async fn open_host(config: value::HostConfig) -> Result<Arc<HostSession>, BindingError> {
     let owner = OwnedSession::open(config.try_into()?)

@@ -1262,6 +1262,10 @@ path = "tools/uniffi/tooling.py"
 reason = "Pinned UniFFI 0.31.2 generation, Kotlin checksum backport and Swift consumer compilation shared by the uniffi tasks and their tests."
 
 [[internal]]
+path = "tools/repo/host_contract/connections.py"
+reason = "Saved-connection UniFFI records and clients generated from the host runtime's connection declarations."
+
+[[internal]]
 path = "tools/repo/host_contract/remote_control.py"
 reason = "Schema-owned typed RemoteControl extension transport generation."
 

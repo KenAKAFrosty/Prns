@@ -1871,6 +1871,7 @@ name = "prns-host"
 version = "0.3.8"
 dependencies = [
  "prns-runtime",
+ "serde",
 ]
 
 [[package]]
@@ -1878,10 +1879,15 @@ name = "prns-host-runtime"
 version = "0.3.8"
 dependencies = [
  "dbus",
+ "getrandom 0.2.17",
  "personal-rns",
  "prns-ffi",
  "prns-host",
  "prns-host-snapshot",
+ "prns-storage",
+ "redb",
+ "serde",
+ "serde_json",
  "tokio",
 ]
 
@@ -1901,6 +1907,7 @@ dependencies = [
  "prns-core",
  "prns-host",
  "prns-host-runtime",
+ "prns-storage",
  "thiserror 2.0.20",
  "uniffi",
  "zeroize",
@@ -1995,6 +2002,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "prns-storage"
+version = "0.1.0"
+dependencies = [
+ "redb",
+ "rustix",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2086,6 +2101,15 @@ checksum = "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91"
 dependencies = [
  "crossbeam-deque",
  "crossbeam-utils",
+]
+
+[[package]]
+name = "redb"
+version = "4.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de6c3b63e007e90ce536ec2ae4690826136a20ec8dbbbb400daef1bb999d2e36"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

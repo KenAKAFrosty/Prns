@@ -18,10 +18,17 @@ path = "src/lib.rs"
 default = []
 # Opt-in, payload-free link handshake observers (see `HostEmbedding::link_diagnostics`).
 link-diagnostics = ["personal-rns/link-diagnostics"]
+# Saved connection profiles in a private redb store (the `connections` module).
+connections = ["dep:prns-storage", "dep:redb", "dep:serde", "dep:serde_json", "dep:getrandom", "prns-host/serde"]
 android-platform = ["dep:prns-ffi"]
 apple-platform = ["personal-rns/wifi-auto-apple"]
 
 [dependencies]
+prns-storage = { path = "../../../prns-storage", optional = true, features = ["redb"] }
+redb = { version = "=4.2.0", optional = true }
+serde = { version = "1", optional = true, features = ["derive"] }
+serde_json = { version = "1", optional = true }
+getrandom = { version = "0.2", optional = true }
 prns-ffi = { path = "../../../prns-ffi", optional = true, default-features = false }
 
 personal-rns = { path = "../../../personal-rns", default-features = false, features = [

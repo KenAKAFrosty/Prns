@@ -12,8 +12,11 @@ crate-type = ["rlib"]
 
 [features]
 default = []
+# Saved connection profiles (prns-host-runtime's `connections` feature).
+connections = ["prns-host-runtime/connections", "dep:prns-storage"]
 
 [dependencies]
+prns-storage = { path = "../../../prns-storage", optional = true }
 personal-rns = { path = "../../../personal-rns", default-features = false }
 prns-core = { path = "../../../prns-core", default-features = false }
 prns-host = { path = "../../core" }

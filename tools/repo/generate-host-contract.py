@@ -11,6 +11,7 @@ try:
     from host_contract.formatting import format_rust
     from host_contract.extensions import load as native_extensions, documentation as native_extensions_documentation, DOCUMENT_PATH as NATIVE_EXTENSIONS_DOCUMENT_PATH
     from host_contract.remote_control import outputs as remote_control_outputs
+    from host_contract.connections import outputs as connection_outputs
     from host_contract.uniffi import generate_rust as uniffi_output, coverage as uniffi_coverage
     from host_contract.uniffi import generate_typescript as uniffi_typescript, uniffi_config
 except ModuleNotFoundError:
@@ -18,6 +19,7 @@ except ModuleNotFoundError:
     from tools.repo.host_contract.formatting import format_rust
     from tools.repo.host_contract.extensions import load as native_extensions, documentation as native_extensions_documentation, DOCUMENT_PATH as NATIVE_EXTENSIONS_DOCUMENT_PATH
     from tools.repo.host_contract.remote_control import outputs as remote_control_outputs
+    from tools.repo.host_contract.connections import outputs as connection_outputs
     from tools.repo.host_contract.uniffi import generate_rust as uniffi_output, coverage as uniffi_coverage
     from tools.repo.host_contract.uniffi import generate_typescript as uniffi_typescript, uniffi_config
 
@@ -2339,6 +2341,7 @@ def main():
     extensions = native_extensions(ROOT)
     outputs = {
         **remote_control_outputs(ROOT),
+        **connection_outputs(ROOT),
         RUST_PATH: rust_output(schema),
         TS_PATH: ts_output(schema),
         C_PATH: c_output(schema),

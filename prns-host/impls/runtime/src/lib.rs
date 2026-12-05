@@ -78,6 +78,8 @@ pub use embedding::{
     HostEmbedding, HostPreparedAttachment, HostServiceClient,
 };
 pub mod attachment_scope;
+#[cfg(feature = "connections")]
+pub mod connections;
 pub mod owner;
 pub mod platform;
 mod readiness;

@@ -21,3 +21,10 @@ pub use platform::*;
 mod remote_operations;
 pub use remote_operations::RemoteControlOperations;
 
+#[cfg(feature = "connections")]
+mod connections;
+#[cfg(feature = "connections")]
+#[path = "connections.generated.rs"]
+pub mod connections_value;
+#[cfg(feature = "connections")]
+pub use connections::*;
