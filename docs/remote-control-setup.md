@@ -102,6 +102,12 @@ matches nRF boards, whose USB control requests already grant the same way.
 
 Do not leave a board you control connected to a USB host you do not trust.
 
+## Runtime serial logging
+
+Normal ESP runtime serial logs are disabled because log writes can interrupt
+USB-Auto frames. Explicit diagnostic logging builds are not qualified for
+simultaneous serial enrollment. Boot diagnostics remain available.
+
 ## Pairing menu on display boards
 
 E290, V3/V3.1, V4/S3R2, V4 R8/S3R8 and T-Beam S3 Supreme expose the shared
