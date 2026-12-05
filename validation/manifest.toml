@@ -66,6 +66,8 @@ cargo_lock_workspaces = [
     "validation/fuzz",
     "validation/integration",
     "validation/oracles",
+    "prns-host/bindings/uniffi",
+    "prns-host/bindings/uniffi/image",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -148,6 +150,8 @@ cargo_manifests = [
     "validation/integration/Cargo.toml",
     "validation/oracles/Cargo.toml",
     "validation/simulation/Cargo.toml",
+    "prns-host/bindings/uniffi/Cargo.toml",
+    "prns-host/bindings/uniffi/image/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -219,29 +223,7 @@ platform = "any"
 toolchain = "python"
 timeout_seconds = 60
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-contract.check"]
-inputs = [
-  "tools/repo/generate-host-contract.py",
-  "prns-host/schema/host-contract-v1.json",
-  "prns-host/core/src/generated.rs",
-  "prns-host/abi/c/include/prns_host.h",
-  "prns-host/bindings/dotnet/src/PersonalRns/Generated/HostContract.g.cs",
-  "prns-host/bindings/go/convenience.go",
-  "prns-host/bindings/go/contract_generated.go",
-  "prns-host/bindings/julia/src/HostContract.generated.jl",
-  "prns-host/bindings/julia/src/PersonalRns.jl",
-  "prns-host/bindings/julia/src/command.jl",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Command.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Events.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/HostContract.generated.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Host.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/ResourceUpload.kt",
-  "prns-host/bindings/python/src/personal_rns/generated.py",
-  "prns-host/bindings/swift/Sources/CPrnsHost/include/prns_host.h",
-  "prns-host/bindings/swift/Sources/PersonalRns/HostContract.generated.swift",
-  "prns-host/bindings/swift/Sources/PersonalRns/Host.swift",
-  "prns-host/conformance/host-contract-v1.json",
-  "prns-js/src/contract.generated.ts",
-]
+inputs = ["tools/repo/generate-host-contract.py", "tools/repo/host_contract", "prns-host", "prns-core", "prns-runtime", "prns-js/package.json", "prns-js/src/contract.generated.ts", "prns-js/src/remote-control.generated.ts"]
 artifacts = "validation-artifacts/results/host-contract-generated"
 
 [[suite]]
@@ -2525,3 +2507,14 @@ timeout_seconds = 1800
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog", "--contact-card"]
 inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
 artifacts = "validation-artifacts/results/identity-bindings-swift-catalog-card"
+
+[[suite]]
+id = "host-contract-generator-tests"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 120
+command = ["__RUNNER_PYTHON__", "-m", "unittest", "tools.tests.test_generate_host_contract"]
+inputs = ["tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/tests/test_generate_host_contract.py", "prns-host", "prns-core", "prns-runtime/core"]
+artifacts = "validation-artifacts/results/host-contract-generator-tests"

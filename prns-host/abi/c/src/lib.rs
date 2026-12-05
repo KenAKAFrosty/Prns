@@ -4,19 +4,17 @@
 mod readiness;
 mod supplied_pipe;
 
-use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 use std::slice;
 use std::str;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use prns_host_core::{
     verify_host_contract, ApplicationEvent, ApplicationEventKind as AbiApplicationEventKind,
-    BackendKind as AbiBackendKind, Bitrate, BitrateKind as AbiBitrateKind, BoundedHostQueue,
+    BackendKind as AbiBackendKind, Bitrate, BitrateKind as AbiBitrateKind,
     Capability as AbiCapability, Capability, CommandFailure,
     CommandFailureKind as AbiCommandFailureKind, CommandOutcome,
     CommandOutcomeKind as AbiCommandOutcomeKind, ConsumerLane, DeliveryEvidence,
@@ -25,7 +23,7 @@ use prns_host_core::{
     DestinationIdentityConfigKind as AbiDestinationIdentityConfigKind, DestinationName,
     DiagnosticEvent, DiagnosticEventKind as AbiDiagnosticEventKind,
     DiscoveryScope as AbiDiscoveryScope, DiscoveryScope, EventField as AbiEventField, HostCommand,
-    HostConfig, HostFailure, HostRole as AbiHostRole, HostRole, HostSnapshot as CoreHostSnapshot,
+    HostConfig, HostRole as AbiHostRole, HostRole, HostSnapshot as CoreHostSnapshot,
     IdentityConfig, IdentityConfigKind as AbiIdentityConfigKind, IdentityHash, IdentitySecret,
     InterfaceConfig, InterfaceHealth, InterfaceId, InterfaceKind as AbiInterfaceKind,
     InterfaceKind, InterfaceMode, InterfaceRoutingPolicy, LifecyclePhase as AbiLifecyclePhase,
@@ -35,7 +33,7 @@ use prns_host_core::{
     PersistenceFlushCause as AbiPersistenceFlushCause, PersistenceFlushCause,
     PersistenceFlushTarget as AbiPersistenceFlushTarget, PersistenceFlushTarget,
     PrnsLimits as CoreLimits, RNodeRadioConfig, RequestHandlerConfig, RequestId, RequestPathHash,
-    RequestPolicy as AbiRequestPolicy, RequestPolicy, ResourceAvailable, ResourceCompression,
+    RequestPolicy as AbiRequestPolicy, RequestPolicy, ResourceCompression,
     ResourceCompressionKind as AbiResourceCompressionKind, ResourceStrategy,
     ResourceStrategyKind as AbiResourceStrategyKind, ResponseTimeout,
     ResponseTimeoutKind as AbiResponseTimeoutKind, SerialDataBits as AbiSerialDataBits,
@@ -45,9 +43,15 @@ use prns_host_core::{
     HOST_SCHEMA_VERSION, SAFE_INT_MAX, SAFE_INT_MIN, SAFE_UINT_MAX,
 };
 use prns_host_runtime::{
-    CommandHandle, CommandWait, IdentityStartError, NativeEventSink, NativeHost,
-    NativeSnapshotError, NativeStartError, NativeSubmitError, NativeUpload, PersistenceStartError,
-    UploadWriteError,
+    CommandHandle, CommandWait, HostRuntime, HostRuntimeUpload, HostSnapshotError, HostStartError,
+    HostSubmitError, IdentityStartError, PersistenceStartError, UploadWriteError,
+};
+use prns_host_runtime::{
+    HostRuntimeEventStream, HostRuntimeEventValue as EventValue, HostRuntimeStreamError,
+    HostSessionEvents,
+};
+pub use prns_host_runtime::{
+    HostRuntimeResourceStream as PrnsResourceStream, HostSessionEvents as HostPublisher,
 };
 use readiness::{Readiness, ReadinessCallback, RegisteredReadiness};
 
@@ -267,59 +271,76 @@ pub struct PrnsMultiRNodeMemberConfig {
     pub outgoing: u8,
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct PrnsInterfaceConfig {
-    pub struct_size: usize,
-    pub kind: u32,
-    pub has_group_id: u8,
-    pub group_id: PrnsStringView,
-    pub has_discovery_scope: u8,
-    pub discovery_scope: u32,
-    pub has_discovery_port: u8,
-    pub discovery_port: u16,
-    pub has_data_port: u8,
-    pub data_port: u16,
-    pub devices: *const PrnsStringView,
-    pub device_count: usize,
-    pub ignored_devices: *const PrnsStringView,
-    pub ignored_device_count: usize,
-    pub has_multicast_address_type: u8,
-    pub multicast_address_type: u32,
-    pub target: PrnsStringView,
-    pub bind: PrnsStringView,
-    pub local: PrnsStringView,
-    pub peer: PrnsStringView,
-    pub bitrate_kind: u32,
-    pub bitrate_bps: u64,
-    pub port: PrnsStringView,
-    pub line: PrnsSerialLineConfig,
-    pub flow_control: u8,
-    pub preamble_millis: u32,
-    pub transmit_tail_millis: u32,
-    pub persistence: u8,
-    pub slot_time_millis: u32,
-    pub has_station_callsign: u8,
-    pub station_callsign: PrnsStringView,
-    pub has_station_interval_seconds: u8,
-    pub station_interval_seconds: u64,
-    pub callsign: PrnsStringView,
-    pub ssid: u8,
-    pub radio: PrnsRNodeRadioConfig,
-    pub has_airtime_limit_short_centi_percent: u8,
-    pub airtime_limit_short_centi_percent: u16,
-    pub has_airtime_limit_long_centi_percent: u8,
-    pub airtime_limit_long_centi_percent: u16,
-    pub members: *const PrnsMultiRNodeMemberConfig,
-    pub member_count: usize,
-    pub command: *const PrnsStringView,
-    pub command_count: usize,
-    pub respawn_delay_millis: u64,
-    pub peers: *const PrnsStringView,
-    pub peer_count: usize,
-    pub connectable: u8,
-    pub url: PrnsStringView,
-    pub websocket_framing_selection: u32,
+// Embed the fields directly in each layout. On 32-bit targets an appended pointer can
+// occupy the legacy layout's trailing padding, so nesting the prefix would change its offset.
+macro_rules! interface_config_layout {
+    ($($name:ident: $ty:ty,)+) => {
+        #[repr(C)]
+        struct PrnsInterfaceConfigPrefix {
+            $($name: $ty,)+
+        }
+
+        #[repr(C)]
+        #[derive(Clone, Copy)]
+        pub struct PrnsInterfaceConfig {
+            $(pub $name: $ty,)+
+            pub discovery_groups: *const PrnsStringView,
+            pub discovery_group_count: usize,
+        }
+    };
+}
+
+interface_config_layout! {
+    struct_size: usize,
+    kind: u32,
+    has_group_id: u8,
+    group_id: PrnsStringView,
+    has_discovery_scope: u8,
+    discovery_scope: u32,
+    has_discovery_port: u8,
+    discovery_port: u16,
+    has_data_port: u8,
+    data_port: u16,
+    devices: *const PrnsStringView,
+    device_count: usize,
+    ignored_devices: *const PrnsStringView,
+    ignored_device_count: usize,
+    has_multicast_address_type: u8,
+    multicast_address_type: u32,
+    target: PrnsStringView,
+    bind: PrnsStringView,
+    local: PrnsStringView,
+    peer: PrnsStringView,
+    bitrate_kind: u32,
+    bitrate_bps: u64,
+    port: PrnsStringView,
+    line: PrnsSerialLineConfig,
+    flow_control: u8,
+    preamble_millis: u32,
+    transmit_tail_millis: u32,
+    persistence: u8,
+    slot_time_millis: u32,
+    has_station_callsign: u8,
+    station_callsign: PrnsStringView,
+    has_station_interval_seconds: u8,
+    station_interval_seconds: u64,
+    callsign: PrnsStringView,
+    ssid: u8,
+    radio: PrnsRNodeRadioConfig,
+    has_airtime_limit_short_centi_percent: u8,
+    airtime_limit_short_centi_percent: u16,
+    has_airtime_limit_long_centi_percent: u8,
+    airtime_limit_long_centi_percent: u16,
+    members: *const PrnsMultiRNodeMemberConfig,
+    member_count: usize,
+    command: *const PrnsStringView,
+    command_count: usize,
+    respawn_delay_millis: u64,
+    peers: *const PrnsStringView,
+    peer_count: usize,
+    connectable: u8,
+    url: PrnsStringView,
+    websocket_framing_selection: u32,
 }
 
 #[repr(C)]
@@ -403,196 +424,9 @@ pub struct PrnsCommandResult {
     pub detail: PrnsStringView,
 }
 
-struct Shared {
-    queue: Mutex<BoundedHostQueue<()>>,
-    resources: Mutex<BTreeMap<u64, PrnsResourceStream>>,
-    ready: Condvar,
-    application_readiness: Arc<Readiness>,
-    diagnostic_readiness: Arc<Readiness>,
-    stop_requested: AtomicBool,
-}
-
-impl Shared {
-    fn readiness(&self, lane: ConsumerLane) -> &Arc<Readiness> {
-        match lane {
-            ConsumerLane::ApplicationEvents => &self.application_readiness,
-            ConsumerLane::Diagnostics => &self.diagnostic_readiness,
-        }
-    }
-
-    fn notify_lane(&self, lane: ConsumerLane) {
-        self.ready.notify_all();
-        self.readiness(lane).notify();
-    }
-
-    fn notify_all(&self) {
-        self.ready.notify_all();
-        self.application_readiness.notify();
-        self.diagnostic_readiness.notify();
-    }
-}
-
-pub struct HostPublisher {
-    shared: Arc<Shared>,
-}
-
-impl Clone for HostPublisher {
-    fn clone(&self) -> Self {
-        Self {
-            shared: Arc::clone(&self.shared),
-        }
-    }
-}
-
-impl HostPublisher {
-    pub fn publish_application(&self, event: ApplicationEvent) -> Result<(), ApplicationEvent> {
-        let mut queue = lock(&self.shared.queue);
-        if matches!(
-            queue.lifecycle().state,
-            LifecycleState::Stopping | LifecycleState::Stopped(_) | LifecycleState::Failed(_)
-        ) {
-            return Err(event);
-        }
-        match queue.push_application_event(event) {
-            Ok(()) => {
-                drop(queue);
-                self.shared.notify_lane(ConsumerLane::ApplicationEvents);
-                Ok(())
-            }
-            Err(rejected) => {
-                drop(queue);
-                self.shared.notify_all();
-                Err(*rejected.event)
-            }
-        }
-    }
-
-    pub fn publish_resource(
-        &self,
-        event: ResourceAvailable,
-        body: Vec<u8>,
-    ) -> Result<(), ResourceAvailable> {
-        if u64::try_from(body.len()) != Ok(event.total_bytes) {
-            return Err(event);
-        }
-        let stream_id = event.stream_id.get();
-        let mut chunks = std::collections::VecDeque::new();
-        chunks.push_back(body);
-        let rejected_event = event.clone();
-        lock(&self.shared.resources).insert(
-            stream_id,
-            PrnsResourceStream {
-                state: Mutex::new(ResourceState {
-                    chunks,
-                    active: None,
-                    offset: 0,
-                }),
-            },
-        );
-        match self.publish_application(ApplicationEvent::ResourceAvailable(event)) {
-            Ok(()) => Ok(()),
-            Err(ApplicationEvent::ResourceAvailable(event)) => {
-                lock(&self.shared.resources).remove(&stream_id);
-                Err(event)
-            }
-            Err(_) => {
-                lock(&self.shared.resources).remove(&stream_id);
-                Err(rejected_event)
-            }
-        }
-    }
-
-    pub fn publish_diagnostic(&self, event: DiagnosticEvent) {
-        lock(&self.shared.queue).push_diagnostic(event);
-        self.shared.notify_lane(ConsumerLane::Diagnostics);
-    }
-
-    pub fn backend_exited(&self) {
-        self.finish_stop();
-    }
-
-    fn transition_running(&self) {
-        let mut queue = lock(&self.shared.queue);
-        if matches!(queue.lifecycle().state, LifecycleState::Starting) {
-            let _ = queue.transition(LifecycleState::Running);
-        }
-        drop(queue);
-        self.shared.notify_all();
-    }
-
-    fn request_stop(&self) {
-        self.shared.stop_requested.store(true, Ordering::Release);
-        let mut queue = lock(&self.shared.queue);
-        if matches!(
-            queue.lifecycle().state,
-            LifecycleState::Starting | LifecycleState::Running
-        ) {
-            let _ = queue.transition(LifecycleState::Stopping);
-        }
-        drop(queue);
-        self.shared.notify_all();
-    }
-
-    fn finish_stop(&self) {
-        let mut queue = lock(&self.shared.queue);
-        let state = queue.lifecycle().state;
-        if matches!(state, LifecycleState::Starting | LifecycleState::Running) {
-            let _ = queue.transition(LifecycleState::Stopping);
-        }
-        if matches!(queue.lifecycle().state, LifecycleState::Stopping) {
-            let reason = if self.shared.stop_requested.load(Ordering::Acquire) {
-                StopReason::Requested
-            } else {
-                StopReason::BackendExited
-            };
-            let _ = queue.transition(LifecycleState::Stopped(reason));
-        }
-        drop(queue);
-        self.shared.notify_all();
-    }
-
-    fn fail(&self, detail: String) {
-        let mut queue = lock(&self.shared.queue);
-        if !queue.lifecycle().state.is_terminal() {
-            let _ = queue.transition(LifecycleState::Failed(HostFailure::BackendFailed {
-                component: "native".to_string(),
-                detail,
-            }));
-        }
-        drop(queue);
-        self.shared.notify_all();
-    }
-}
-
-impl NativeEventSink for HostPublisher {
-    fn running(&self) {
-        self.transition_running();
-    }
-
-    fn publish_application(&self, event: ApplicationEvent) -> bool {
-        HostPublisher::publish_application(self, event).is_ok()
-    }
-
-    fn publish_resource(&self, event: ResourceAvailable, body: Vec<u8>) -> bool {
-        HostPublisher::publish_resource(self, event, body).is_ok()
-    }
-
-    fn publish_diagnostic(&self, event: DiagnosticEvent) {
-        HostPublisher::publish_diagnostic(self, event);
-    }
-
-    fn stopped(&self) {
-        self.finish_stop();
-    }
-
-    fn failed(&self, detail: String) {
-        self.fail(detail);
-    }
-}
-
 pub struct PrnsHost {
-    shared: Arc<Shared>,
-    native: Mutex<Option<NativeHost>>,
+    shared: HostSessionEvents,
+    native: Mutex<Option<HostRuntime>>,
     identity_hash: IdentityHash,
     destination_hashes: Vec<DestinationHash>,
 }
@@ -605,10 +439,7 @@ pub struct PrnsHostInspection {
 }
 
 pub struct PrnsEventStream {
-    shared: Arc<Shared>,
-    lane: ConsumerLane,
-    pending_diagnostics_gap: Mutex<u128>,
-    interrupted: AtomicBool,
+    inner: HostRuntimeEventStream,
     readiness_registration: Mutex<Option<Arc<RegisteredReadiness>>>,
 }
 
@@ -616,10 +447,8 @@ impl Drop for PrnsEventStream {
     fn drop(&mut self) {
         let registration = lock(&self.readiness_registration).take();
         if let Some(registration) = registration {
-            self.shared.readiness(self.lane).unregister(&registration);
+            self.inner.readiness().unregister(&registration);
         }
-        lock(&self.shared.queue).release_consumer(self.lane);
-        self.shared.notify_all();
     }
 }
 
@@ -634,23 +463,13 @@ impl Drop for PrnsReadinessRegistration {
     }
 }
 
-enum EventValue {
-    Application(ApplicationEvent),
-    Diagnostic(DiagnosticEvent),
-    DiagnosticsDropped(u128),
-}
-
 pub struct PrnsEvent {
     value: EventValue,
     resource: Mutex<Option<PrnsResourceStream>>,
 }
 
-pub struct PrnsResourceStream {
-    state: Mutex<ResourceState>,
-}
-
 pub struct PrnsResourceUpload {
-    upload: NativeUpload,
+    upload: HostRuntimeUpload,
     readiness: Arc<Readiness>,
 }
 
@@ -679,37 +498,20 @@ struct CachedCommandResult {
     detail: String,
 }
 
-struct ResourceState {
-    chunks: std::collections::VecDeque<Vec<u8>>,
-    active: Option<Vec<u8>>,
-    offset: usize,
-}
-
 pub fn host_capsule(limits: CoreLimits) -> (PrnsHost, HostPublisher) {
     host_capsule_with_phase(limits, true)
 }
 
 fn host_capsule_with_phase(limits: CoreLimits, running: bool) -> (PrnsHost, HostPublisher) {
-    let mut queue = BoundedHostQueue::new(limits);
-    if running {
-        let _ = queue.transition(LifecycleState::Running);
-    }
-    let shared = Arc::new(Shared {
-        queue: Mutex::new(queue),
-        resources: Mutex::new(BTreeMap::new()),
-        ready: Condvar::new(),
-        application_readiness: Arc::new(Readiness::new()),
-        diagnostic_readiness: Arc::new(Readiness::new()),
-        stop_requested: AtomicBool::new(false),
-    });
+    let shared = HostSessionEvents::new(limits, running);
     (
         PrnsHost {
-            shared: Arc::clone(&shared),
+            shared: shared.clone(),
             native: Mutex::new(None),
             identity_hash: IdentityHash::new([0; 16]),
             destination_hashes: Vec::new(),
         },
-        HostPublisher { shared },
+        shared,
     )
 }
 
@@ -916,22 +718,12 @@ unsafe fn parse_destination(value: &PrnsDestinationConfig) -> Result<Destination
                         Ok(RequestHandlerConfig { path, policy })
                     })
                     .collect::<Result<Vec<_>, u32>>()?;
-            Ok(DestinationConfig::Single(
-                prns_host_core::SingleDestinationConfig {
-                    name,
-                    identity,
-                    announce_app_data: unsafe { read_bytes(value.announce_app_data) }?.to_vec(),
-                    maximum_request_bytes: optional_safe_uint(
-                        value.has_maximum_request_bytes,
-                        value.maximum_request_bytes,
-                    )?,
-                    proof: prns_host_core::DestinationProofStrategy::ProveAll,
-                    link_requests: prns_host_core::DestinationLinkRequestPolicy::AcceptAll,
-                    ratchet: prns_host_core::DestinationRatchetPolicy::NoRatchets,
-                    resource_strategy: prns_host_core::ResourceStrategy::Refuse,
-                    request_handlers,
-                },
-            ))
+            let mut single = prns_host_core::SingleDestinationConfig::new(name, identity);
+            single.announce_app_data = unsafe { read_bytes(value.announce_app_data) }?.to_vec();
+            single.maximum_request_bytes =
+                optional_safe_uint(value.has_maximum_request_bytes, value.maximum_request_bytes)?;
+            single.request_handlers = request_handlers;
+            Ok(DestinationConfig::Single(single))
         }
     }
 }
@@ -1040,10 +832,16 @@ fn parse_rnode_radio(value: &PrnsRNodeRadioConfig) -> Result<RNodeRadioConfig, u
     })
 }
 
-unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<InterfaceConfig, u32> {
-    validate_size(value.struct_size, size_of::<PrnsInterfaceConfig>())?;
-    let kind =
-        AbiInterfaceKind::try_from(value.kind).map_err(|_| status(AbiStatus::InvalidArgument))?;
+unsafe fn parse_interface_config(
+    config: *const PrnsInterfaceConfig,
+) -> Result<InterfaceConfig, u32> {
+    use prns_host_core::InterfaceConfigKind as Kind;
+
+    let size = *unsafe { required_ref(config.cast::<usize>()) }?;
+    validate_size(size, size_of::<PrnsInterfaceConfigPrefix>())?;
+    // Only borrow the original layout until the caller's size permits reading the new tail.
+    let value = unsafe { &*config.cast::<PrnsInterfaceConfigPrefix>() };
+    let kind = Kind::try_from(value.kind).map_err(|_| status(AbiStatus::InvalidArgument))?;
     let optional_scope = || {
         if value.has_discovery_scope == 0 {
             Ok(None)
@@ -1063,7 +861,7 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
     let optional_interval =
         || (value.has_station_interval_seconds != 0).then_some(value.station_interval_seconds);
     match kind {
-        AbiInterfaceKind::AutoLan => Ok(InterfaceConfig::AutoLan {
+        Kind::AutoLan => Ok(InterfaceConfig::AutoLan {
             group_id: unsafe { optional_string(value.has_group_id, value.group_id) }?,
             discovery_scope: optional_scope()?,
             discovery_port: (value.has_discovery_port != 0).then_some(value.discovery_port),
@@ -1074,24 +872,24 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
             }?,
             multicast_address_type: optional_multicast()?,
         }),
-        AbiInterfaceKind::TcpClient => Ok(InterfaceConfig::TcpClient {
+        Kind::TcpClient => Ok(InterfaceConfig::TcpClient {
             target: unsafe { read_string(value.target) }?.to_string(),
             bitrate: parse_bitrate(value.bitrate_kind, value.bitrate_bps)?,
         }),
-        AbiInterfaceKind::TcpServer => Ok(InterfaceConfig::TcpServer {
+        Kind::TcpServer => Ok(InterfaceConfig::TcpServer {
             bind: unsafe { read_string(value.bind) }?.to_string(),
             bitrate: parse_bitrate(value.bitrate_kind, value.bitrate_bps)?,
         }),
-        AbiInterfaceKind::Udp => Ok(InterfaceConfig::Udp {
+        Kind::Udp => Ok(InterfaceConfig::Udp {
             local: unsafe { read_string(value.local) }?.to_string(),
             peer: unsafe { read_string(value.peer) }?.to_string(),
             bitrate: parse_bitrate(value.bitrate_kind, value.bitrate_bps)?,
         }),
-        AbiInterfaceKind::Serial => Ok(InterfaceConfig::Serial {
+        Kind::Serial => Ok(InterfaceConfig::Serial {
             port: unsafe { read_string(value.port) }?.to_string(),
             line: parse_serial_line(&value.line)?,
         }),
-        AbiInterfaceKind::Kiss => Ok(InterfaceConfig::Kiss {
+        Kind::Kiss => Ok(InterfaceConfig::Kiss {
             port: unsafe { read_string(value.port) }?.to_string(),
             line: parse_serial_line(&value.line)?,
             flow_control: value.flow_control != 0,
@@ -1102,7 +900,7 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
             station_callsign: optional_station()?,
             station_interval_seconds: optional_interval(),
         }),
-        AbiInterfaceKind::Ax25Kiss => Ok(InterfaceConfig::Ax25Kiss {
+        Kind::Ax25Kiss => Ok(InterfaceConfig::Ax25Kiss {
             port: unsafe { read_string(value.port) }?.to_string(),
             line: parse_serial_line(&value.line)?,
             flow_control: value.flow_control != 0,
@@ -1113,7 +911,7 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
             callsign: unsafe { read_string(value.callsign) }?.to_string(),
             ssid: value.ssid,
         }),
-        AbiInterfaceKind::RNode => Ok(InterfaceConfig::RNode {
+        Kind::RNode => Ok(InterfaceConfig::RNode {
             port: unsafe { read_string(value.port) }?.to_string(),
             radio: parse_rnode_radio(&value.radio)?,
             flow_control: value.flow_control != 0,
@@ -1124,7 +922,7 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
             airtime_limit_long_centi_percent: (value.has_airtime_limit_long_centi_percent != 0)
                 .then_some(value.airtime_limit_long_centi_percent),
         }),
-        AbiInterfaceKind::MultiRNode => {
+        Kind::MultiRNode => {
             let members = unsafe { read_array(value.members, value.member_count) }?
                 .iter()
                 .map(|member| {
@@ -1145,36 +943,45 @@ unsafe fn parse_interface_config(value: &PrnsInterfaceConfig) -> Result<Interfac
                 members,
             })
         }
-        AbiInterfaceKind::Pipe => Ok(InterfaceConfig::Pipe {
+        Kind::Pipe => Ok(InterfaceConfig::Pipe {
             command: unsafe { read_strings(value.command, value.command_count) }?,
             respawn_delay_millis: value.respawn_delay_millis,
         }),
-        AbiInterfaceKind::BackboneClient => Ok(InterfaceConfig::BackboneClient {
+        Kind::BackboneClient => Ok(InterfaceConfig::BackboneClient {
             target: unsafe { read_string(value.target) }?.to_string(),
             bitrate: parse_bitrate(value.bitrate_kind, value.bitrate_bps)?,
         }),
-        AbiInterfaceKind::BackboneServer => Ok(InterfaceConfig::BackboneServer {
+        Kind::BackboneServer => Ok(InterfaceConfig::BackboneServer {
             bind: unsafe { read_string(value.bind) }?.to_string(),
             bitrate: parse_bitrate(value.bitrate_kind, value.bitrate_bps)?,
         }),
-        AbiInterfaceKind::I2p => Ok(InterfaceConfig::I2p {
+        Kind::I2p => Ok(InterfaceConfig::I2p {
             peers: unsafe { read_strings(value.peers, value.peer_count) }?,
             connectable: value.connectable != 0,
         }),
-        AbiInterfaceKind::Weave => Ok(InterfaceConfig::Weave {
+        Kind::Weave => Ok(InterfaceConfig::Weave {
             port: unsafe { read_string(value.port) }?.to_string(),
         }),
-        AbiInterfaceKind::AutomaticUsb => Ok(InterfaceConfig::AutomaticUsb),
-        AbiInterfaceKind::AutomaticBluetoothLe => Ok(InterfaceConfig::AutomaticBluetoothLe),
-        AbiInterfaceKind::WebSocketClient => Ok(InterfaceConfig::WebSocketClient {
+        Kind::AutomaticUsb => Ok(InterfaceConfig::AutomaticUsb),
+        Kind::AutomaticBluetoothLe => Ok(InterfaceConfig::AutomaticBluetoothLe),
+        Kind::ConfiguredBluetoothLe => {
+            validate_size(size, size_of::<PrnsInterfaceConfig>())?;
+            let extended = unsafe { &*config };
+            Ok(InterfaceConfig::ConfiguredBluetoothLe {
+                discovery_groups: unsafe {
+                    read_strings(extended.discovery_groups, extended.discovery_group_count)
+                }?,
+            })
+        }
+        Kind::WebSocketClient => Ok(InterfaceConfig::WebSocketClient {
             target: unsafe { read_string(value.target) }?.to_string(),
             framing: parse_websocket_framing_selection(value.websocket_framing_selection)?,
         }),
-        AbiInterfaceKind::WebSocketServer => Ok(InterfaceConfig::WebSocketServer {
+        Kind::WebSocketServer => Ok(InterfaceConfig::WebSocketServer {
             bind: unsafe { read_string(value.bind) }?.to_string(),
             framing: parse_websocket_framing_selection(value.websocket_framing_selection)?,
         }),
-        AbiInterfaceKind::BrowserRendezvous => Ok(InterfaceConfig::BrowserRendezvous {
+        Kind::BrowserRendezvous => Ok(InterfaceConfig::BrowserRendezvous {
             url: unsafe { read_string(value.url) }?.to_string(),
         }),
     }
@@ -1366,7 +1173,7 @@ pub unsafe extern "C" fn prns_host_create(
             Err(error) => return error,
         };
         let (mut host, publisher) = host_capsule_with_phase(limits, false);
-        let native = match NativeHost::start(
+        let native = match HostRuntime::start(
             HostConfig {
                 identity,
                 persistence,
@@ -1388,28 +1195,28 @@ pub unsafe extern "C" fn prns_host_create(
     })
 }
 
-fn native_start_status(error: NativeStartError) -> u32 {
+fn native_start_status(error: HostStartError) -> u32 {
     match error {
-        NativeStartError::MissingCapabilities(_) => status(AbiStatus::Unsupported),
-        NativeStartError::Identity(IdentityStartError::PermissionDenied { .. })
-        | NativeStartError::Persistence(PersistenceStartError::PermissionDenied { .. }) => {
+        HostStartError::MissingCapabilities(_) => status(AbiStatus::Unsupported),
+        HostStartError::Identity(IdentityStartError::PermissionDenied { .. })
+        | HostStartError::Persistence(PersistenceStartError::PermissionDenied { .. }) => {
             status(AbiStatus::PermissionDenied)
         }
-        NativeStartError::Identity(IdentityStartError::Unavailable { .. })
-        | NativeStartError::Persistence(PersistenceStartError::Unavailable { .. }) => {
+        HostStartError::Identity(IdentityStartError::Unavailable { .. })
+        | HostStartError::Persistence(PersistenceStartError::Unavailable { .. }) => {
             status(AbiStatus::Unavailable)
         }
-        NativeStartError::Identity(
+        HostStartError::Identity(
             IdentityStartError::Malformed { .. } | IdentityStartError::InvalidMaterial,
         )
-        | NativeStartError::Destination(_)
-        | NativeStartError::Persistence(PersistenceStartError::NotDirectory { .. }) => {
+        | HostStartError::Destination(_)
+        | HostStartError::Persistence(PersistenceStartError::NotDirectory { .. }) => {
             status(AbiStatus::InvalidArgument)
         }
-        NativeStartError::TimedOut => status(AbiStatus::TimedOut),
-        NativeStartError::Identity(IdentityStartError::EntropyUnavailable)
-        | NativeStartError::Runtime(_)
-        | NativeStartError::Thread(_) => status(AbiStatus::BackendFailed),
+        HostStartError::TimedOut => status(AbiStatus::TimedOut),
+        HostStartError::Identity(IdentityStartError::EntropyUnavailable)
+        | HostStartError::Runtime(_)
+        | HostStartError::Thread(_) => status(AbiStatus::BackendFailed),
     }
 }
 
@@ -1439,7 +1246,7 @@ pub unsafe extern "C" fn prns_host_lifecycle(
         if let Err(error) = validate_size(out.struct_size, size_of::<PrnsLifecycle>()) {
             return error;
         }
-        let lifecycle = lock(&host.shared.queue).lifecycle();
+        let lifecycle = host.shared.lifecycle();
         out.revision = lifecycle.revision;
         out.reason = 0;
         match lifecycle.state {
@@ -1646,10 +1453,10 @@ pub unsafe extern "C" fn prns_host_snapshot(
         };
         let snapshot = match native.snapshot(timeout) {
             Ok(snapshot) => snapshot,
-            Err(NativeSnapshotError::Busy) => return status(AbiStatus::QueueFull),
-            Err(NativeSnapshotError::Stopped) => return status(AbiStatus::Stopped),
-            Err(NativeSnapshotError::TimedOut) => return status(AbiStatus::TimedOut),
-            Err(NativeSnapshotError::Unavailable) => return status(AbiStatus::Unavailable),
+            Err(HostSnapshotError::Busy) => return status(AbiStatus::QueueFull),
+            Err(HostSnapshotError::Stopped) => return status(AbiStatus::Stopped),
+            Err(HostSnapshotError::TimedOut) => return status(AbiStatus::TimedOut),
+            Err(HostSnapshotError::Unavailable) => return status(AbiStatus::Unavailable),
         };
         *out = Box::into_raw(PrnsHostInspection::new(snapshot));
         status(AbiStatus::Ok)
@@ -1762,8 +1569,8 @@ unsafe fn submit_host_command(
     });
     let handle = match native.submit_with_readiness(command, Some(command_readiness)) {
         Ok(handle) => handle,
-        Err(NativeSubmitError::Busy) => return status(AbiStatus::QueueFull),
-        Err(NativeSubmitError::Stopped) => return status(AbiStatus::Stopped),
+        Err(HostSubmitError::Busy) => return status(AbiStatus::QueueFull),
+        Err(HostSubmitError::Stopped) => return status(AbiStatus::Stopped),
     };
     *out = issued_command(handle, readiness);
     status(AbiStatus::Ok)
@@ -1952,10 +1759,6 @@ pub unsafe extern "C" fn prns_host_attach_interface(
     out_command: *mut *mut PrnsIssuedCommand,
 ) -> u32 {
     catch_status(|| {
-        let config = match unsafe { required_ref(config) } {
-            Ok(config) => config,
-            Err(error) => return error,
-        };
         let config = match unsafe { parse_interface_config(config) } {
             Ok(config) => config,
             Err(error) => return error,
@@ -2270,8 +2073,8 @@ pub unsafe extern "C" fn prns_host_begin_resource_upload(
             Some(command_readiness),
         ) {
             Ok(upload) => upload,
-            Err(NativeSubmitError::Busy) => return status(AbiStatus::QueueFull),
-            Err(NativeSubmitError::Stopped) => return status(AbiStatus::Stopped),
+            Err(HostSubmitError::Busy) => return status(AbiStatus::QueueFull),
+            Err(HostSubmitError::Stopped) => return status(AbiStatus::Stopped),
         };
         *out = Box::into_raw(Box::new(PrnsResourceUpload { upload, readiness }));
         status(AbiStatus::Ok)
@@ -2514,12 +2317,7 @@ pub unsafe extern "C" fn prns_host_stop(host: *mut PrnsHost) -> u32 {
             Ok(host) => host,
             Err(error) => return error,
         };
-        if lock(&host.shared.queue).lifecycle().state.is_terminal() {
-            return status(AbiStatus::Ok);
-        }
-        let publisher = HostPublisher {
-            shared: Arc::clone(&host.shared),
-        };
+        let publisher = host.shared.clone();
         publisher.request_stop();
         if let Some(native) = lock(&host.native).as_ref() {
             native.stop();
@@ -2834,7 +2632,7 @@ pub unsafe extern "C" fn prns_command_register_readiness(
             return status(AbiStatus::InvalidArgument);
         };
         let readiness = Arc::clone(&command.readiness);
-        let registered = match readiness.register(callback, context) {
+        let registered = match readiness.register(readiness::callback_signal(callback, context)) {
             Ok(registered) => registered,
             Err(_) => return status(AbiStatus::AlreadyClaimed),
         };
@@ -2870,14 +2668,12 @@ unsafe fn claim_stream(
         Err(error) => return error,
     };
     *out = ptr::null_mut();
-    if lock(&host.shared.queue).claim_consumer(lane).is_err() {
-        return status(AbiStatus::AlreadyClaimed);
-    }
+    let inner = match host.shared.claim_stream(lane) {
+        Ok(inner) => inner,
+        Err(_) => return status(AbiStatus::AlreadyClaimed),
+    };
     *out = Box::into_raw(Box::new(PrnsEventStream {
-        shared: Arc::clone(&host.shared),
-        lane,
-        pending_diagnostics_gap: Mutex::new(0),
-        interrupted: AtomicBool::new(false),
+        inner,
         readiness_registration: Mutex::new(None),
     }));
     status(AbiStatus::Ok)
@@ -2911,8 +2707,7 @@ pub unsafe extern "C" fn prns_event_stream_release(stream: *mut PrnsEventStream)
 #[no_mangle]
 pub unsafe extern "C" fn prns_event_stream_interrupt_wait(stream: *mut PrnsEventStream) {
     if let Ok(Some(stream)) = catch_unwind(AssertUnwindSafe(|| unsafe { stream.as_ref() })) {
-        stream.interrupted.store(true, Ordering::Release);
-        stream.shared.notify_lane(stream.lane);
+        stream.inner.interrupt_wait();
     }
 }
 
@@ -2936,8 +2731,8 @@ pub unsafe extern "C" fn prns_event_stream_register_readiness(
         let Some(callback) = callback else {
             return status(AbiStatus::InvalidArgument);
         };
-        let readiness = Arc::clone(stream.shared.readiness(stream.lane));
-        let registered = match readiness.register(callback, context) {
+        let readiness = Arc::clone(stream.inner.readiness());
+        let registered = match readiness.register(readiness::callback_signal(callback, context)) {
             Ok(registered) => registered,
             Err(_) => return status(AbiStatus::AlreadyClaimed),
         };
@@ -2961,48 +2756,6 @@ pub unsafe extern "C" fn prns_readiness_registration_release(
     }
 }
 
-fn pop_event(stream: &PrnsEventStream, queue: &mut BoundedHostQueue<()>) -> Option<PrnsEvent> {
-    let mut pending_gap = lock(&stream.pending_diagnostics_gap);
-    if *pending_gap > 0 {
-        let dropped = std::mem::take(&mut *pending_gap);
-        return Some(PrnsEvent {
-            value: EventValue::DiagnosticsDropped(dropped),
-            resource: Mutex::new(None),
-        });
-    }
-    match stream.lane {
-        ConsumerLane::ApplicationEvents => queue.pop_application_event().map(|event| {
-            let resource = match &event {
-                ApplicationEvent::ResourceAvailable(value) => {
-                    lock(&stream.shared.resources).remove(&value.stream_id.get())
-                }
-                _ => None,
-            };
-            PrnsEvent {
-                value: EventValue::Application(event),
-                resource: Mutex::new(resource),
-            }
-        }),
-        ConsumerLane::Diagnostics => {
-            let mut batch = queue.drain_diagnostics(1);
-            if let Some(event) = batch.events.pop() {
-                *pending_gap = batch.dropped_newest;
-                Some(PrnsEvent {
-                    value: EventValue::Diagnostic(event),
-                    resource: Mutex::new(None),
-                })
-            } else if batch.dropped_newest > 0 {
-                Some(PrnsEvent {
-                    value: EventValue::DiagnosticsDropped(batch.dropped_newest),
-                    resource: Mutex::new(None),
-                })
-            } else {
-                None
-            }
-        }
-    }
-}
-
 #[no_mangle]
 pub unsafe extern "C" fn prns_event_stream_next(
     stream: *mut PrnsEventStream,
@@ -3019,50 +2772,25 @@ pub unsafe extern "C" fn prns_event_stream_next(
             Err(error) => return error,
         };
         *out = ptr::null_mut();
-        let deadline = if timeout_millis == NEVER_TIMEOUT {
-            None
-        } else {
-            Instant::now().checked_add(Duration::from_millis(u64::from(timeout_millis)))
-        };
-        let mut queue = lock(&stream.shared.queue);
-        loop {
-            if stream.interrupted.swap(false, Ordering::AcqRel) {
-                return status(AbiStatus::Interrupted);
-            }
-            if let Some(event) = pop_event(stream, &mut queue) {
-                *out = Box::into_raw(Box::new(event));
-                return status(AbiStatus::Ok);
-            }
-            if queue.lifecycle().state.is_terminal() {
-                return status(AbiStatus::Stopped);
-            }
-            if timeout_millis == 0 {
-                return status(AbiStatus::WouldBlock);
-            }
-            match deadline {
-                None => {
-                    queue = stream
-                        .shared
-                        .ready
-                        .wait(queue)
-                        .unwrap_or_else(PoisonError::into_inner);
+        let timeout = (timeout_millis != NEVER_TIMEOUT)
+            .then(|| Duration::from_millis(u64::from(timeout_millis)));
+        match stream.inner.next(timeout) {
+            Ok(event) => {
+                // RemoteControl is an explicitly negotiated native extension;
+                // this C capsule has no configuration or transport for it.
+                if matches!(event.value, EventValue::RemoteControl(_)) {
+                    return status(AbiStatus::Unsupported);
                 }
-                Some(deadline) => {
-                    let remaining = deadline.saturating_duration_since(Instant::now());
-                    if remaining.is_zero() {
-                        return status(AbiStatus::TimedOut);
-                    }
-                    let waited = stream
-                        .shared
-                        .ready
-                        .wait_timeout(queue, remaining)
-                        .unwrap_or_else(PoisonError::into_inner);
-                    if waited.1.timed_out() {
-                        return status(AbiStatus::TimedOut);
-                    }
-                    queue = waited.0;
-                }
+                *out = Box::into_raw(Box::new(PrnsEvent {
+                    value: event.value,
+                    resource: Mutex::new(event.resource),
+                }));
+                status(AbiStatus::Ok)
             }
+            Err(HostRuntimeStreamError::WouldBlock) => status(AbiStatus::WouldBlock),
+            Err(HostRuntimeStreamError::TimedOut) => status(AbiStatus::TimedOut),
+            Err(HostRuntimeStreamError::Interrupted) => status(AbiStatus::Interrupted),
+            Err(HostRuntimeStreamError::Stopped) => status(AbiStatus::Stopped),
         }
     })
 }
@@ -3143,6 +2871,7 @@ pub unsafe extern "C" fn prns_event_kind(event: *const PrnsEvent) -> u32 {
         let event = unsafe { event.as_ref() }?;
         Some(match &event.value {
             EventValue::Application(event) => application_kind(event),
+            EventValue::RemoteControl(_) => return None,
             EventValue::Diagnostic(event) => diagnostic_kind(event),
             EventValue::DiagnosticsDropped(_) => AbiDiagnosticEventKind::DiagnosticsDropped as u32,
         })
@@ -3170,6 +2899,13 @@ fn event_bytes(event: &PrnsEvent, field: AbiEventField) -> Option<&[u8]> {
         (EventValue::Application(ApplicationEvent::LinkDelivery(value)), AbiEventField::LinkId) => {
             Some(value.link_id.as_bytes())
         }
+        (
+            EventValue::Application(ApplicationEvent::LinkDelivery(value)),
+            AbiEventField::LocalDestination,
+        ) => value
+            .local_destination
+            .as_ref()
+            .map(|destination| destination.as_bytes().as_slice()),
         (
             EventValue::Application(ApplicationEvent::LinkDelivery(value)),
             AbiEventField::SourceInterface,
@@ -3477,6 +3213,10 @@ fn persistence_target(target: PersistenceFlushTarget) -> u64 {
 fn event_u64(event: &PrnsEvent, field: AbiEventField) -> Option<u64> {
     match (&event.value, field) {
         (
+            EventValue::Application(ApplicationEvent::LinkDelivery(value)),
+            AbiEventField::ArrivedAtMillis,
+        ) => Some(value.arrived_at_millis),
+        (
             EventValue::Application(ApplicationEvent::ChannelMessage(value)),
             AbiEventField::MessageType,
         ) => Some(u64::from(value.message_type)),
@@ -3724,33 +3464,10 @@ pub unsafe extern "C" fn prns_resource_stream_next(
         if maximum_bytes == 0 {
             return status(AbiStatus::InvalidArgument);
         }
-        let mut state = lock(&stream.state);
-        loop {
-            let exhausted = state
-                .active
-                .as_ref()
-                .is_none_or(|active| state.offset >= active.len());
-            if exhausted {
-                state.active = state.chunks.pop_front();
-                state.offset = 0;
-            }
-            let Some(active) = state.active.as_ref() else {
-                *chunk = bytes_view(&[]);
-                *finished = 1;
-                break;
-            };
-            if active.is_empty() {
-                state.active = None;
-                continue;
-            }
-            let start = state.offset;
-            let end = start.saturating_add(maximum_bytes).min(active.len());
-            state.offset = end;
-            let active = state.active.as_deref().unwrap_or(&[]);
-            *chunk = bytes_view(&active[start..end]);
-            *finished = 0;
-            break;
-        }
+        stream.with_next_chunk(maximum_bytes, |next| {
+            *chunk = bytes_view(next.unwrap_or(&[]));
+            *finished = u8::from(next.is_none());
+        });
         status(AbiStatus::Ok)
     })
 }
@@ -3758,11 +3475,56 @@ pub unsafe extern "C" fn prns_resource_stream_next(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use prns_host_core::ResourceAvailable;
     use prns_host_core::{
         DestinationHash, InterfaceId, LinkDelivery, LinkId, ResourceHash, ResourceStreamId,
         SingleDelivery,
     };
-    use std::sync::atomic::AtomicUsize;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn configured_bluetooth_reads_its_groups_and_preserves_the_original_abi_prefix(
+    ) -> Result<(), u32> {
+        use prns_host_core::InterfaceConfigKind;
+
+        let mut legacy: PrnsInterfaceConfigPrefix = unsafe { std::mem::zeroed() };
+        legacy.struct_size = size_of::<PrnsInterfaceConfigPrefix>();
+        legacy.kind = InterfaceConfigKind::AutomaticBluetoothLe as u32;
+        assert_eq!(
+            unsafe { parse_interface_config(ptr::from_ref(&legacy).cast()) },
+            Ok(InterfaceConfig::AutomaticBluetoothLe)
+        );
+        legacy.kind = InterfaceConfigKind::ConfiguredBluetoothLe as u32;
+        assert_eq!(
+            unsafe { parse_interface_config(ptr::from_ref(&legacy).cast()) },
+            Err(status(AbiStatus::InvalidArgument))
+        );
+
+        let groups = [string_view("work"), string_view("reticulum")];
+        let mut configured: PrnsInterfaceConfig = unsafe { std::mem::zeroed() };
+        configured.struct_size = size_of::<PrnsInterfaceConfig>();
+        configured.kind = InterfaceConfigKind::ConfiguredBluetoothLe as u32;
+        configured.discovery_groups = groups.as_ptr();
+        configured.discovery_group_count = groups.len();
+        let decoded = unsafe { parse_interface_config(&configured) }?;
+        assert_eq!(
+            decoded,
+            InterfaceConfig::ConfiguredBluetoothLe {
+                discovery_groups: vec!["work".into(), "reticulum".into()]
+            }
+        );
+        assert!(decoded.validate().is_ok());
+        configured.discovery_groups = ptr::null();
+        assert_eq!(
+            unsafe { parse_interface_config(&configured) },
+            Err(status(AbiStatus::InvalidArgument))
+        );
+        configured.discovery_group_count = 0;
+        assert!(unsafe { parse_interface_config(&configured) }?
+            .validate()
+            .is_err());
+        Ok(())
+    }
 
     #[test]
     fn response_too_large_preserves_its_failure_kind() {
@@ -4030,6 +3792,8 @@ mod tests {
         assert!(publisher
             .publish_application(ApplicationEvent::LinkDelivery(LinkDelivery {
                 link_id,
+                local_destination: Some(DestinationHash::new([9; 16])),
+                arrived_at_millis: 12345,
                 source_interface,
                 plaintext: plaintext.clone(),
             }))
@@ -4043,7 +3807,12 @@ mod tests {
             unsafe { prns_event_kind(event) },
             AbiApplicationEventKind::LinkDelivery as u32
         );
+        let local_destination = DestinationHash::new([9; 16]);
         for (field, expected) in [
+            (
+                AbiEventField::LocalDestination,
+                local_destination.as_bytes().as_slice(),
+            ),
             (AbiEventField::LinkId, link_id.as_bytes().as_slice()),
             (
                 AbiEventField::SourceInterface,
@@ -4064,6 +3833,12 @@ mod tests {
                 expected
             );
         }
+        let mut timestamp = 0;
+        assert_eq!(
+            unsafe { prns_event_u64(event, AbiEventField::ArrivedAtMillis as u32, &mut timestamp) },
+            status(AbiStatus::Ok)
+        );
+        assert_eq!(timestamp, 12345);
         unsafe {
             prns_event_release(event);
             prns_event_stream_release(stream);
@@ -4430,6 +4205,14 @@ mod tests {
             unsafe { prns_host_create(&options, &mut host) },
             status(AbiStatus::ContractMismatch)
         );
+        // Schema 1 lacks the required link-delivery arrival field. Reject its
+        // caller before constructing a host while retaining the stable ABI 1.
+        options.required_schema_version = 1;
+        assert_eq!(
+            unsafe { prns_host_create(&options, &mut host) },
+            status(AbiStatus::ContractMismatch)
+        );
+        assert!(host.is_null());
         options.required_schema_version = HOST_CONTRACT.schema_version;
         let incompatible_version = b"0.0.0";
         options.required_product_version = PrnsStringView {
@@ -4563,7 +4346,7 @@ mod tests {
 
         let mut generic: PrnsInterfaceConfig = unsafe { std::mem::zeroed() };
         generic.struct_size = size_of::<PrnsInterfaceConfig>();
-        generic.kind = AbiInterfaceKind::BrowserRendezvous as u32;
+        generic.kind = prns_host_core::InterfaceConfigKind::BrowserRendezvous as u32;
         generic.url = string_view("ws://127.0.0.1:4242");
         let mut routing = PrnsInterfaceRoutingPolicy {
             struct_size: size_of::<PrnsInterfaceRoutingPolicy>(),

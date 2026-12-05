@@ -19,8 +19,8 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::{
-    engine_bitrate, host_interface, Attachment, CommandHandle, CommandReadiness, NativeCommand,
-    NativeControl, NativeHost, NativeSubmitError, ReadinessSignal,
+    engine_bitrate, host_interface, Attachment, CommandHandle, CommandReadiness, HostRuntime,
+    HostSubmitError, ReadinessSignal, RuntimeCommand, RuntimeControl,
 };
 
 const CHANNEL_NAMESPACE: &[u8] = b"host-supplied-pipe:";
@@ -134,14 +134,14 @@ pub enum SuppliedPipeRequestWait {
     Stopped,
 }
 
-pub struct NativeSuppliedPipe {
+pub struct HostSuppliedPipe {
     broker: Arc<SuppliedPipeBroker>,
     attachment: Mutex<Option<CommandHandle>>,
-    controls: mpsc::UnboundedSender<NativeControl>,
+    controls: mpsc::UnboundedSender<RuntimeControl>,
     closed: AtomicBool,
 }
 
-impl NativeSuppliedPipe {
+impl HostSuppliedPipe {
     pub fn claim_attachment(&self) -> Option<CommandHandle> {
         lock(&self.attachment).take()
     }
@@ -162,11 +162,11 @@ impl NativeSuppliedPipe {
         self.broker.close();
         let _ = self
             .controls
-            .send(NativeControl::DetachSuppliedPipe(Arc::clone(&self.broker)));
+            .send(RuntimeControl::DetachSuppliedPipe(Arc::clone(&self.broker)));
     }
 }
 
-impl Drop for NativeSuppliedPipe {
+impl Drop for HostSuppliedPipe {
     fn drop(&mut self) {
         self.close();
     }
@@ -192,20 +192,23 @@ impl Drop for SuppliedPipeLifetime {
     }
 }
 
-impl NativeHost {
+impl HostRuntime {
     pub fn begin_supplied_pipe(
         &self,
         config: SuppliedPipeConfig,
         attachment_readiness: Option<CommandReadiness>,
         request_readiness: Option<ReadinessSignal>,
-    ) -> Result<NativeSuppliedPipe, NativeSubmitError> {
+    ) -> Result<HostSuppliedPipe, HostSubmitError> {
         let broker = Arc::new(SuppliedPipeBroker::new(request_readiness));
         let attachment = self.submit_native(
-            NativeCommand::AttachSuppliedPipe(SuppliedPipeAttach::new(config, Arc::clone(&broker))),
+            RuntimeCommand::AttachSuppliedPipe(SuppliedPipeAttach::new(
+                config,
+                Arc::clone(&broker),
+            )),
             attachment_readiness,
         );
         match attachment {
-            Ok(attachment) => Ok(NativeSuppliedPipe {
+            Ok(attachment) => Ok(HostSuppliedPipe {
                 broker,
                 attachment: Mutex::new(Some(attachment)),
                 controls: self.controls.clone(),
@@ -411,10 +414,11 @@ pub(super) fn attach(
         let attached = handle.add_interface(pipe);
         attachments.insert(
             interface,
-            Attachment::SuppliedPipe {
+            crate::AttachmentResource::SuppliedPipe {
                 attachment: attached,
                 lifetime: SuppliedPipeLifetime::new(Arc::clone(&attach.broker)),
-            },
+            }
+            .into(),
         );
         attach.mark_attached();
         Ok(CommandOutcome::InterfaceAttached { interface })
@@ -430,17 +434,22 @@ pub(super) async fn detach(
     attachments: &mut BTreeMap<InterfaceId, Attachment>,
     broker: Arc<SuppliedPipeBroker>,
 ) {
-    let interface = attachments
-        .iter()
-        .find_map(|(interface, attachment)| match attachment {
-            Attachment::SuppliedPipe { lifetime, .. } if lifetime.belongs_to(&broker) => {
-                Some(*interface)
-            }
-            _ => None,
-        });
+    let interface =
+        attachments
+            .iter()
+            .find_map(|(interface, attachment)| match &attachment.resource {
+                crate::AttachmentResource::SuppliedPipe { lifetime, .. }
+                    if lifetime.belongs_to(&broker) =>
+                {
+                    Some(*interface)
+                }
+                _ => None,
+            });
     if let Some(interface) = interface {
-        if let Some(attachment) = attachments.remove(&interface) {
-            attachment.teardown(handle).await;
+        if let Some(attachment) = attachments.get_mut(&interface) {
+            if attachment.teardown(handle).await.is_ok() {
+                attachments.remove(&interface);
+            }
         }
     }
 }

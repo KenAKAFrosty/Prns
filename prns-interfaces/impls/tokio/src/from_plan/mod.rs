@@ -243,6 +243,11 @@ impl PlanRuntimeContext {
         }
     }
 
+    /// Public identity used by a prepared native Bluetooth transport attachment.
+    pub const fn ble_identity(&self) -> Option<BleIdentity> {
+        self.ble_identity
+    }
+
     pub fn with_ble_identity(mut self, identity: BleIdentity) -> Self {
         self.ble_identity = Some(identity);
         self

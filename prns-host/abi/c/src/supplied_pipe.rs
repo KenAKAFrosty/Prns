@@ -20,7 +20,7 @@ use prns_host_core::{Status as AbiStatus, SAFE_UINT_MAX};
 
 pub struct PrnsSuppliedPipe {
     #[cfg(unix)]
-    native: prns_host_runtime::NativeSuppliedPipe,
+    native: prns_host_runtime::HostSuppliedPipe,
     // Only the unix attach path constructs this struct and only unix code reads the field; it
     // stays unconditional so the struct's shape does not vary by platform.
     #[cfg_attr(not(unix), allow(dead_code))]
@@ -101,10 +101,10 @@ pub unsafe extern "C" fn prns_host_attach_supplied_pipe(
                 Some(request_signal),
             ) {
                 Ok(supplied) => supplied,
-                Err(prns_host_runtime::NativeSubmitError::Busy) => {
+                Err(prns_host_runtime::HostSubmitError::Busy) => {
                     return status(AbiStatus::QueueFull)
                 }
-                Err(prns_host_runtime::NativeSubmitError::Stopped) => {
+                Err(prns_host_runtime::HostSubmitError::Stopped) => {
                     return status(AbiStatus::Stopped)
                 }
             };
@@ -228,10 +228,11 @@ pub unsafe extern "C" fn prns_supplied_pipe_register_readiness(
             return status(AbiStatus::InvalidArgument);
         };
         let readiness = Arc::clone(&supplied_pipe.request_readiness);
-        let registered = match readiness.register(callback, context) {
-            Ok(registered) => registered,
-            Err(_) => return status(AbiStatus::AlreadyClaimed),
-        };
+        let registered =
+            match readiness.register(crate::readiness::callback_signal(callback, context)) {
+                Ok(registered) => registered,
+                Err(_) => return status(AbiStatus::AlreadyClaimed),
+            };
         *lock(&supplied_pipe.readiness_registration) = Some(Arc::clone(&registered));
         *out = Box::into_raw(Box::new(PrnsReadinessRegistration {
             readiness,
@@ -371,8 +372,8 @@ mod tests {
 
     use crate::{
         prns_command_release, prns_command_wait, prns_readiness_registration_release,
-        AbiBitrateKind, AbiCommandOutcomeKind, CoreLimits, HostConfig, HostRole, IdentityConfig,
-        NativeHost, PersistenceConfig, PrnsCommandResult,
+        AbiBitrateKind, AbiCommandOutcomeKind, CoreLimits, HostConfig, HostRole, HostRuntime,
+        IdentityConfig, PersistenceConfig, PrnsCommandResult,
     };
 
     unsafe extern "C" fn count_readiness(context: *mut c_void) {
@@ -383,7 +384,7 @@ mod tests {
 
     fn native_host() -> Result<crate::PrnsHost, String> {
         let (host, publisher) = crate::host_capsule(CoreLimits::balanced());
-        let native = NativeHost::start(
+        let native = HostRuntime::start(
             HostConfig {
                 identity: IdentityConfig::GenerateEphemeral,
                 persistence: PersistenceConfig::Ephemeral,

@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+pub mod service_scope;
+
 use std::collections::BTreeMap;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -28,6 +30,7 @@ use personal_rns::engine::{
 use personal_rns::interfaces::bluetooth_auto::BleIdentity;
 use personal_rns::interfaces::BitrateBps;
 use personal_rns::manifold::reconnect::ReconnectPolicy;
+use personal_rns::persistence::{FileStore, FileStoreError};
 use personal_rns::routing::delivery::Delivery;
 use personal_rns::routing::links::channel::MessageType;
 use personal_rns::routing::links::resources::table::ApplyHashmapUpdateError;
@@ -65,22 +68,54 @@ use prns_host::{
     WebSocketFramingSelection, SAFE_INT_MAX, SAFE_INT_MIN, SAFE_UINT_MAX,
 };
 use tokio::io::{AsyncRead, ReadBuf};
-use tokio::sync::{mpsc, oneshot, watch};
+use tokio::sync::{mpsc, oneshot, watch, Semaphore};
+
+pub mod embedding;
+#[cfg(feature = "link-diagnostics")]
+pub use embedding::HostLinkDiagnostics;
+pub use embedding::{
+    ApplicationEventDispatch, AuthenticatedAnnounce, HostAttachmentCleanup, HostAutoLanFactory,
+    HostEmbedding, HostPreparedAttachment, HostServiceClient,
+};
+pub mod attachment_scope;
+pub mod owner;
+pub mod platform;
+mod readiness;
+pub mod remote_control;
+mod remote_control_discovery;
+pub mod remote_control_service;
+pub mod service_registration;
+pub use remote_control::HostRemoteControlError;
+mod session;
+pub use readiness::{Readiness, ReadinessAlreadyRegistered, RegisteredReadiness};
+pub use session::{
+    HostRuntimeEvent, HostRuntimeEventStream, HostRuntimeEventValue, HostRuntimeResourceStream,
+    HostRuntimeStreamError, HostSessionEvents, HostSessionObserver,
+};
 
 #[cfg(unix)]
 mod supplied_pipe;
 pub use prns_host_snapshot::{
-    assemble_host_snapshot, HostInterfaceAttachment, HostSnapshotAssemblyError,
+    assemble_host_snapshot, detailed_interface_topology, HostConnectionRole,
+    HostConnectionSnapshot, HostInterfaceAttachment, HostSnapshotAssemblyError,
 };
+
+/// One native inspection capture, before logical fleet folding discards member rows.
+/// Native compositions can project physical interfaces without a second, racing capture.
+pub struct HostInspectionSnapshot {
+    pub host: HostSnapshot,
+    pub engine_time_millis: u64,
+    pub physical_interfaces: Vec<HostConnectionSnapshot>,
+    pub interfaces: Vec<personal_rns::node_introspection::InterfaceInventoryEntry>,
+}
 #[cfg(unix)]
 pub use supplied_pipe::{
-    NativeSuppliedPipe, SuppliedPipeConfig, SuppliedPipeOpenRequest, SuppliedPipeRequestWait,
+    HostSuppliedPipe, SuppliedPipeConfig, SuppliedPipeOpenRequest, SuppliedPipeRequestWait,
 };
 #[cfg(unix)]
 use supplied_pipe::{SuppliedPipeAttach, SuppliedPipeBroker, SuppliedPipeLifetime};
 
 const START_TIMEOUT: Duration = Duration::from_secs(5);
-const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 const AUTO_BITRATE_BPS: u64 = 65_000_000;
 const UPLOAD_CHUNK_CAPACITY: usize = 4;
 const MAX_UPLOAD_CHUNK_BYTES: usize = 256 * 1024;
@@ -92,7 +127,14 @@ fn is_optional_safe_uint(value: Option<u64>) -> bool {
 static THREAD_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 static RESOURCE_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
-pub trait NativeEventSink: Send + Sync + 'static {
+pub trait HostRuntimeEventSink: Send + Sync + 'static {
+    fn publish_remote_control(
+        &self,
+        _event: remote_control_service::HostRemoteControlEvent,
+    ) -> bool {
+        false
+    }
+
     fn running(&self);
     fn publish_application(&self, event: ApplicationEvent) -> bool;
     fn publish_resource(&self, event: ResourceAvailable, body: Vec<u8>) -> bool;
@@ -102,7 +144,7 @@ pub trait NativeEventSink: Send + Sync + 'static {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum NativeStartError {
+pub enum HostStartError {
     MissingCapabilities(Vec<Capability>),
     Identity(IdentityStartError),
     Destination(String),
@@ -129,13 +171,21 @@ pub enum PersistenceStartError {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NativeSubmitError {
+pub enum HostSubmitError {
     Busy,
     Stopped,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NativeSnapshotError {
+pub enum HostStopError {
+    WorkerPanicked,
+    NodeFailed(personal_rns::runtime::NodeRunError),
+    EventBackpressure,
+    InterfaceCleanupFailed,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostSnapshotError {
     Busy,
     Stopped,
     TimedOut,
@@ -161,6 +211,7 @@ struct CommandCompletion {
     state: Mutex<CompletionState>,
     ready: Condvar,
     readiness: Option<CommandReadiness>,
+    changed: watch::Sender<()>,
 }
 
 impl CommandCompletion {
@@ -172,6 +223,7 @@ impl CommandCompletion {
             }),
             ready: Condvar::new(),
             readiness,
+            changed: watch::channel(()).0,
         }
     }
 
@@ -183,6 +235,7 @@ impl CommandCompletion {
         state.result = Some(result);
         drop(state);
         self.ready.notify_all();
+        self.changed.send_replace(());
         if let Some(readiness) = &self.readiness {
             readiness();
         }
@@ -203,6 +256,9 @@ impl CommandHandle {
         }
         if state.interrupted {
             return CommandWait::Interrupted;
+        }
+        if timeout == Some(Duration::ZERO) {
+            return CommandWait::TimedOut;
         }
         match timeout {
             None => {
@@ -235,33 +291,53 @@ impl CommandHandle {
         }
     }
 
+    /// Runtime-independent wait. Dropping this future never cancels the admitted command.
+    pub async fn wait_async(&self) -> CommandWait {
+        let mut changed = self.completion.changed.subscribe();
+        loop {
+            match self.wait(Some(Duration::ZERO)) {
+                CommandWait::TimedOut => {}
+                value => return value,
+            }
+            if changed.changed().await.is_err() {
+                return CommandWait::Interrupted;
+            }
+        }
+    }
+
     pub fn interrupt_wait(&self) {
         lock(&self.completion.state).interrupted = true;
         self.completion.ready.notify_all();
+        self.completion.changed.send_replace(());
         if let Some(readiness) = &self.completion.readiness {
             readiness();
         }
     }
 }
 
-enum NativeCommand {
-    Contract(HostCommand),
+enum RuntimeCommand {
+    Contract {
+        command: HostCommand,
+        claim: Option<Arc<attachment_scope::Claim>>,
+        retirement: Option<attachment_scope::RetirementEvidence>,
+    },
     #[cfg(unix)]
     AttachSuppliedPipe(SuppliedPipeAttach),
 }
 
-enum NativeControl {
+enum RuntimeControl {
+    CloseAttachments(attachment_scope::Cleanup),
     #[cfg(unix)]
     DetachSuppliedPipe(Arc<SuppliedPipeBroker>),
 }
 
 struct CommandJob {
-    command: NativeCommand,
+    command: RuntimeCommand,
     completion: Arc<CommandCompletion>,
 }
 
-pub type NativePreviewFuture = Pin<Box<dyn Future<Output = ()> + Send>>;
-pub type NativePreviewJob = Box<dyn FnOnce(PrnsNodeHandle) -> NativePreviewFuture + Send>;
+pub type HostPreviewFuture = Pin<Box<dyn Future<Output = ()> + Send>>;
+pub type HostPreviewJob = Box<dyn FnOnce(PrnsNodeHandle) -> HostPreviewFuture + Send>;
 
 impl Drop for CommandJob {
     fn drop(&mut self) {
@@ -269,38 +345,72 @@ impl Drop for CommandJob {
     }
 }
 
-pub struct NativeHost {
+struct StopState {
+    join: Option<std::thread::JoinHandle<Result<(), HostStopError>>>,
+    result: Option<Result<(), HostStopError>>,
+    directory_lock: Option<std::fs::File>,
+}
+
+pub struct HostRuntime {
     commands: mpsc::Sender<CommandJob>,
-    // Every current `NativeControl` variant is unix-only, so on other targets the enum is
-    // uninhabited and this sender can never be used. The channel stays platform-neutral so a
-    // future non-unix control needs no re-plumbing.
-    #[cfg_attr(not(unix), allow(dead_code))]
-    controls: mpsc::UnboundedSender<NativeControl>,
+    // Owner cleanup uses a separate control lane, even when ordinary admission is full.
+    controls: mpsc::UnboundedSender<RuntimeControl>,
     uploads: mpsc::Sender<UploadJob>,
     snapshots: mpsc::Sender<SnapshotJob>,
-    preview: mpsc::Sender<NativePreviewJob>,
+    preview: mpsc::Sender<HostPreviewJob>,
+    preview_slots: Arc<Semaphore>,
     shutdown: watch::Sender<bool>,
-    join: Mutex<Option<std::thread::JoinHandle<()>>>,
+    stop: Mutex<StopState>,
     stopped: AtomicBool,
     identity_hash: IdentityHash,
     destination_hashes: Vec<DestinationHash>,
     handle: PrnsNodeHandle,
+    clock: personal_rns::manifold::tokio::TokioClock,
+    pairing_discovery: Arc<Mutex<remote_control_discovery::Discovery>>,
 }
 
-impl NativeHost {
+impl HostRuntime {
     pub fn start(
         config: HostConfig,
-        sink: Arc<dyn NativeEventSink>,
-    ) -> Result<Self, NativeStartError> {
+        sink: Arc<dyn HostRuntimeEventSink>,
+    ) -> Result<Self, HostStartError> {
+        Self::start_with_embedding(config, sink, HostEmbedding::default())
+    }
+
+    pub fn start_with_embedding(
+        config: HostConfig,
+        sink: Arc<dyn HostRuntimeEventSink>,
+        embedding: HostEmbedding,
+    ) -> Result<Self, HostStartError> {
+        if embedding.application_events == ApplicationEventDispatch::EmbeddingCallback
+            && embedding.on_event.is_none()
+        {
+            return Err(HostStartError::Runtime(
+                "native application dispatch requires a callback".into(),
+            ));
+        }
+        if embedding.application_events == ApplicationEventDispatch::Queue
+            && embedding.on_event.is_some()
+        {
+            return Err(HostStartError::Runtime(
+                "an owning native event callback requires native application dispatch".into(),
+            ));
+        }
+        if embedding.remote_control_config.is_some() && embedding.remote_control.is_available() {
+            return Err(HostStartError::Runtime(
+                "remote-control service has two configuration owners".into(),
+            ));
+        }
         let missing: Vec<Capability> = config
             .required_capabilities
             .iter()
             .copied()
-            .filter(|capability| !native_capabilities().contains(capability))
+            .filter(|capability| !runtime_capabilities().contains(capability))
             .collect();
         if !missing.is_empty() {
-            return Err(NativeStartError::MissingCapabilities(missing));
+            return Err(HostStartError::MissingCapabilities(missing));
         }
+        let directory_lock = lock_persistence_directory(&config.persistence)?;
         let pending_commands = config.limits.pending_commands();
         let (command_tx, command_rx) = mpsc::channel(pending_commands);
         let (control_tx, control_rx) = mpsc::unbounded_channel();
@@ -318,48 +428,74 @@ impl NativeHost {
         let join = std::thread::Builder::new()
             .name(format!("prns-host-{sequence}"))
             .spawn(move || {
-                worker(
-                    config,
-                    sink,
-                    WorkerInputs {
-                        commands: command_rx,
-                        controls: control_rx,
-                        uploads: upload_rx,
-                        snapshots: snapshot_rx,
-                        preview: preview_rx,
-                        shutdown: shutdown_rx,
-                        persistence: worker_persistence,
-                    },
-                    ready_tx,
-                )
+                let failure_sink = Arc::clone(&sink);
+                let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    worker(
+                        config,
+                        sink,
+                        embedding,
+                        WorkerInputs {
+                            commands: command_rx,
+                            controls: control_rx,
+                            uploads: upload_rx,
+                            snapshots: snapshot_rx,
+                            preview: preview_rx,
+                            shutdown: shutdown_rx,
+                            persistence: worker_persistence,
+                        },
+                        ready_tx,
+                    )
+                }));
+                match outcome {
+                    Ok(result) => result,
+                    Err(panic) => {
+                        failure_sink.failed("native host worker panicked".into());
+                        std::panic::resume_unwind(panic);
+                    }
+                }
             })
-            .map_err(|error| NativeStartError::Thread(error.to_string()))?;
+            .map_err(|error| HostStartError::Thread(error.to_string()))?;
         let ready = match ready_rx.recv_timeout(START_TIMEOUT) {
             Ok(ready) => ready,
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                 let _ = shutdown_tx.send(true);
                 let _ = join.join();
-                return Err(NativeStartError::TimedOut);
+                return Err(HostStartError::TimedOut);
             }
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
                 let _ = join.join();
-                return Err(NativeStartError::Runtime(
+                return Err(HostStartError::Runtime(
                     "native host exited during startup".to_string(),
                 ));
             }
-        }?;
+        };
+        let ready = match ready {
+            Ok(ready) => ready,
+            Err(error) => {
+                let _ = shutdown_tx.send(true);
+                let _ = join.join();
+                return Err(error);
+            }
+        };
         Ok(Self {
             commands: command_tx,
             controls: control_tx,
             uploads: upload_tx,
             snapshots: snapshot_tx,
             preview: preview_tx,
+            preview_slots: Arc::new(Semaphore::new(pending_commands)),
             shutdown: shutdown_tx,
-            join: Mutex::new(Some(join)),
+            stop: Mutex::new(StopState {
+                join: Some(join),
+                result: None,
+                directory_lock,
+            }),
             stopped: AtomicBool::new(false),
             identity_hash: ready.identity_hash,
             destination_hashes: ready.destination_hashes,
             handle: ready.handle,
+            clock: ready.clock,
+            pairing_discovery: ready.pairing_discovery,
         })
     }
 
@@ -373,38 +509,71 @@ impl NativeHost {
         &self.destination_hashes
     }
 
-    pub fn preview_handle(&self) -> Result<PrnsNodeHandle, NativeSubmitError> {
+    /// A borrowed native service view; host lifecycle stays with the owning session.
+    pub fn service_client(&self) -> Result<HostServiceClient, HostSubmitError> {
         if self.stopped.load(Ordering::Acquire) {
-            Err(NativeSubmitError::Stopped)
+            return Err(HostSubmitError::Stopped);
+        }
+        Ok(HostServiceClient {
+            handle: self.handle.clone(),
+            clock: self.clock.clone(),
+        })
+    }
+
+    pub fn preview_handle(&self) -> Result<PrnsNodeHandle, HostSubmitError> {
+        if self.stopped.load(Ordering::Acquire) {
+            Err(HostSubmitError::Stopped)
         } else {
             Ok(self.handle.clone())
         }
     }
 
-    pub async fn on_preview_runtime<T, F, Fut>(&self, run: F) -> Result<T, NativeSubmitError>
+    pub async fn on_preview_runtime<T, F, Fut>(&self, run: F) -> Result<T, HostSubmitError>
+    where
+        T: Send + 'static,
+        F: FnOnce(PrnsNodeHandle) -> Fut + Send + 'static,
+        Fut: Future<Output = T> + Send + 'static,
+    {
+        self.begin_preview_operation(run)?
+            .await
+            .map_err(|_| HostSubmitError::Stopped)
+    }
+
+    // Separate synchronous admission from observation so a borrowed client's
+    // fence covers the actual queue insertion, never an entire asynchronous job.
+    fn begin_preview_operation<T, F, Fut>(
+        &self,
+        run: F,
+    ) -> Result<oneshot::Receiver<T>, HostSubmitError>
     where
         T: Send + 'static,
         F: FnOnce(PrnsNodeHandle) -> Fut + Send + 'static,
         Fut: Future<Output = T> + Send + 'static,
     {
         if self.stopped.load(Ordering::Acquire) {
-            return Err(NativeSubmitError::Stopped);
+            return Err(HostSubmitError::Stopped);
         }
+        // One permit covers both queued and executing jobs. Dropping the foreign
+        // waiter leaves the admitted task and permit with the native owner.
+        let permit = Arc::clone(&self.preview_slots)
+            .try_acquire_owned()
+            .map_err(|_| HostSubmitError::Busy)?;
         let (result_tx, result_rx) = oneshot::channel();
-        let job: NativePreviewJob = Box::new(move |handle| {
+        let job: HostPreviewJob = Box::new(move |handle| {
             Box::pin(async move {
                 let value = run(handle).await;
                 let _ = result_tx.send(value);
+                drop(permit);
             })
         });
         self.preview.try_send(job).map_err(|error| match error {
-            mpsc::error::TrySendError::Full(_) => NativeSubmitError::Busy,
-            mpsc::error::TrySendError::Closed(_) => NativeSubmitError::Stopped,
+            mpsc::error::TrySendError::Full(_) => HostSubmitError::Busy,
+            mpsc::error::TrySendError::Closed(_) => HostSubmitError::Stopped,
         })?;
-        result_rx.await.map_err(|_| NativeSubmitError::Stopped)
+        Ok(result_rx)
     }
 
-    pub fn submit(&self, command: HostCommand) -> Result<CommandHandle, NativeSubmitError> {
+    pub fn submit(&self, command: HostCommand) -> Result<CommandHandle, HostSubmitError> {
         self.submit_with_readiness(command, None)
     }
 
@@ -412,17 +581,24 @@ impl NativeHost {
         &self,
         command: HostCommand,
         readiness: Option<CommandReadiness>,
-    ) -> Result<CommandHandle, NativeSubmitError> {
-        self.submit_native(NativeCommand::Contract(command), readiness)
+    ) -> Result<CommandHandle, HostSubmitError> {
+        self.submit_native(
+            RuntimeCommand::Contract {
+                command,
+                claim: None,
+                retirement: None,
+            },
+            readiness,
+        )
     }
 
     fn submit_native(
         &self,
-        command: NativeCommand,
+        command: RuntimeCommand,
         readiness: Option<CommandReadiness>,
-    ) -> Result<CommandHandle, NativeSubmitError> {
+    ) -> Result<CommandHandle, HostSubmitError> {
         if self.stopped.load(Ordering::Acquire) {
-            return Err(NativeSubmitError::Stopped);
+            return Err(HostSubmitError::Stopped);
         }
         let completion = Arc::new(CommandCompletion::new(readiness));
         let job = CommandJob {
@@ -430,8 +606,8 @@ impl NativeHost {
             completion: Arc::clone(&completion),
         };
         self.commands.try_send(job).map_err(|error| match error {
-            mpsc::error::TrySendError::Full(_) => NativeSubmitError::Busy,
-            mpsc::error::TrySendError::Closed(_) => NativeSubmitError::Stopped,
+            mpsc::error::TrySendError::Full(_) => HostSubmitError::Busy,
+            mpsc::error::TrySendError::Closed(_) => HostSubmitError::Stopped,
         })?;
         Ok(CommandHandle { completion })
     }
@@ -442,7 +618,7 @@ impl NativeHost {
         declared_length: u64,
         packed_metadata: Option<Vec<u8>>,
         compression: ResourceCompression,
-    ) -> Result<NativeUpload, NativeSubmitError> {
+    ) -> Result<HostRuntimeUpload, HostSubmitError> {
         self.begin_resource_upload_with_readiness(
             link_id,
             declared_length,
@@ -459,9 +635,9 @@ impl NativeHost {
         packed_metadata: Option<Vec<u8>>,
         compression: ResourceCompression,
         readiness: Option<CommandReadiness>,
-    ) -> Result<NativeUpload, NativeSubmitError> {
+    ) -> Result<HostRuntimeUpload, HostSubmitError> {
         if self.stopped.load(Ordering::Acquire) {
-            return Err(NativeSubmitError::Stopped);
+            return Err(HostSubmitError::Stopped);
         }
         let completion = Arc::new(CommandCompletion::new(readiness));
         let cancelled = Arc::new(AtomicBool::new(false));
@@ -477,48 +653,98 @@ impl NativeHost {
                 cancelled: Arc::clone(&cancelled),
             })
             .map_err(|error| match error {
-                mpsc::error::TrySendError::Full(_) => NativeSubmitError::Busy,
-                mpsc::error::TrySendError::Closed(_) => NativeSubmitError::Stopped,
+                mpsc::error::TrySendError::Full(_) => HostSubmitError::Busy,
+                mpsc::error::TrySendError::Closed(_) => HostSubmitError::Stopped,
             })?;
-        Ok(NativeUpload {
+        Ok(HostRuntimeUpload {
             chunks: Mutex::new(Some(chunks)),
             completion,
             cancelled,
             declared_length,
             written: AtomicU64::new(0),
             finished: AtomicBool::new(false),
+            changed: watch::channel(()).0,
         })
     }
 
-    pub fn snapshot(&self, timeout: Option<Duration>) -> Result<HostSnapshot, NativeSnapshotError> {
+    pub fn snapshot(&self, timeout: Option<Duration>) -> Result<HostSnapshot, HostSnapshotError> {
         if self.stopped.load(Ordering::Acquire) {
-            return Err(NativeSnapshotError::Stopped);
+            return Err(HostSnapshotError::Stopped);
         }
         let (reply, result) = std::sync::mpsc::sync_channel(1);
         self.snapshots
-            .try_send(SnapshotJob { reply })
+            .try_send(SnapshotJob {
+                reply: SnapshotReply::Blocking(reply),
+            })
             .map_err(|error| match error {
-                mpsc::error::TrySendError::Full(_) => NativeSnapshotError::Busy,
-                mpsc::error::TrySendError::Closed(_) => NativeSnapshotError::Stopped,
+                mpsc::error::TrySendError::Full(_) => HostSnapshotError::Busy,
+                mpsc::error::TrySendError::Closed(_) => HostSnapshotError::Stopped,
             })?;
         match timeout {
             Some(timeout) => result.recv_timeout(timeout).map_err(|error| match error {
-                std::sync::mpsc::RecvTimeoutError::Timeout => NativeSnapshotError::TimedOut,
-                std::sync::mpsc::RecvTimeoutError::Disconnected => NativeSnapshotError::Stopped,
+                std::sync::mpsc::RecvTimeoutError::Timeout => HostSnapshotError::TimedOut,
+                std::sync::mpsc::RecvTimeoutError::Disconnected => HostSnapshotError::Stopped,
             }),
-            None => result.recv().map_err(|_| NativeSnapshotError::Stopped),
+            None => result.recv().map_err(|_| HostSnapshotError::Stopped),
         }?
     }
 
+    /// No caller runtime is required: the host executes the request and wakes this future.
+    pub async fn snapshot_async(&self) -> Result<HostSnapshot, HostSnapshotError> {
+        if self.stopped.load(Ordering::Acquire) {
+            return Err(HostSnapshotError::Stopped);
+        }
+        let (reply, result) = oneshot::channel();
+        self.snapshots
+            .try_send(SnapshotJob {
+                reply: SnapshotReply::Async(reply),
+            })
+            .map_err(|error| match error {
+                mpsc::error::TrySendError::Full(_) => HostSnapshotError::Busy,
+                mpsc::error::TrySendError::Closed(_) => HostSnapshotError::Stopped,
+            })?;
+        result.await.map_err(|_| HostSnapshotError::Stopped)?
+    }
+
+    pub async fn inspection_async(&self) -> Result<HostInspectionSnapshot, HostSnapshotError> {
+        if self.stopped.load(Ordering::Acquire) {
+            return Err(HostSnapshotError::Stopped);
+        }
+        let (reply, result) = oneshot::channel();
+        self.snapshots
+            .try_send(SnapshotJob {
+                reply: SnapshotReply::Inspection(reply),
+            })
+            .map_err(|error| match error {
+                mpsc::error::TrySendError::Full(_) => HostSnapshotError::Busy,
+                mpsc::error::TrySendError::Closed(_) => HostSnapshotError::Stopped,
+            })?;
+        result.await.map_err(|_| HostSnapshotError::Stopped)?
+    }
+
     pub fn stop(&self) {
-        if self.stopped.swap(true, Ordering::AcqRel) {
-            return;
-        }
+        let _ = self.stop_result();
+    }
+
+    /// Blocking native-owner operation. Every caller observes the same joined outcome.
+    /// Foreign leases must schedule this on the lifecycle executor, never from GC/drop.
+    pub fn stop_result(&self) -> Result<(), HostStopError> {
+        self.stopped.store(true, Ordering::Release);
         let _ = self.shutdown.send(true);
-        let join = lock(&self.join).take();
-        if let Some(join) = join {
-            let _ = join.join();
+        let mut stop = lock(&self.stop);
+        if let Some(result) = stop.result {
+            return result;
         }
+        let result = match stop.join.take() {
+            Some(join) => join
+                .join()
+                .map_err(|_| HostStopError::WorkerPanicked)
+                .and_then(|result| result),
+            None => Ok(()),
+        };
+        stop.directory_lock.take();
+        stop.result = Some(result);
+        result
     }
 }
 
@@ -531,16 +757,17 @@ pub enum UploadWriteError {
     Stopped,
 }
 
-pub struct NativeUpload {
+pub struct HostRuntimeUpload {
     chunks: Mutex<Option<mpsc::Sender<Vec<u8>>>>,
     completion: Arc<CommandCompletion>,
     cancelled: Arc<AtomicBool>,
     declared_length: u64,
     written: AtomicU64,
     finished: AtomicBool,
+    changed: watch::Sender<()>,
 }
 
-impl NativeUpload {
+impl HostRuntimeUpload {
     pub fn write(&self, chunk: &[u8]) -> Result<(), UploadWriteError> {
         if self.finished.load(Ordering::Acquire) {
             return Err(UploadWriteError::Finished);
@@ -550,9 +777,13 @@ impl NativeUpload {
         }
         let length = u64::try_from(chunk.len()).map_err(|_| UploadWriteError::LengthOverrun)?;
         let mut chunks = lock(&self.chunks);
+        if self.finished.load(Ordering::Acquire) {
+            return Err(UploadWriteError::Finished);
+        }
         let written = self.written.load(Ordering::Acquire);
         if written.saturating_add(length) > self.declared_length {
             self.finished.store(true, Ordering::Release);
+            self.changed.send_replace(());
             self.cancelled.store(true, Ordering::Release);
             self.completion
                 .finish(Err(CommandFailure::ResourceLengthOverrun));
@@ -570,6 +801,45 @@ impl NativeUpload {
         Ok(())
     }
 
+    /// Waits for channel capacity without reserving bytes or mutating the upload until
+    /// admission. Cancelling the future before admission leaves the upload unchanged.
+    pub async fn write_async(&self, chunk: Vec<u8>) -> Result<(), UploadWriteError> {
+        if chunk.len() > MAX_UPLOAD_CHUNK_BYTES {
+            return Err(UploadWriteError::ChunkTooLarge);
+        }
+        let length = u64::try_from(chunk.len()).map_err(|_| UploadWriteError::LengthOverrun)?;
+        let mut changed = self.changed.subscribe();
+        let sender = {
+            let chunks = lock(&self.chunks);
+            if self.finished.load(Ordering::Acquire) {
+                return Err(UploadWriteError::Finished);
+            }
+            chunks.as_ref().cloned().ok_or(UploadWriteError::Finished)?
+        };
+        let permit = tokio::select! {
+            biased;
+            _ = changed.changed() => return Err(UploadWriteError::Finished),
+            permit = sender.reserve_owned() => permit.map_err(|_| UploadWriteError::Stopped)?,
+        };
+        let mut chunks = lock(&self.chunks);
+        if self.finished.load(Ordering::Acquire) {
+            return Err(UploadWriteError::Finished);
+        }
+        let written = self.written.load(Ordering::Acquire);
+        if written.saturating_add(length) > self.declared_length {
+            self.finished.store(true, Ordering::Release);
+            self.changed.send_replace(());
+            self.cancelled.store(true, Ordering::Release);
+            self.completion
+                .finish(Err(CommandFailure::ResourceLengthOverrun));
+            chunks.take();
+            return Err(UploadWriteError::LengthOverrun);
+        }
+        permit.send(chunk);
+        self.written.store(written + length, Ordering::Release);
+        Ok(())
+    }
+
     #[must_use]
     pub fn is_writable(&self) -> bool {
         lock(&self.chunks)
@@ -579,6 +849,7 @@ impl NativeUpload {
 
     pub fn finish(&self) -> CommandHandle {
         if !self.finished.swap(true, Ordering::AcqRel) {
+            self.changed.send_replace(());
             lock(&self.chunks).take();
             let written = self.written.load(Ordering::Acquire);
             if written != self.declared_length {
@@ -594,6 +865,7 @@ impl NativeUpload {
 
     pub fn abort(&self) {
         if !self.finished.swap(true, Ordering::AcqRel) {
+            self.changed.send_replace(());
             self.cancelled.store(true, Ordering::Release);
             lock(&self.chunks).take();
             self.completion
@@ -602,7 +874,7 @@ impl NativeUpload {
     }
 }
 
-impl Drop for NativeUpload {
+impl Drop for HostRuntimeUpload {
     fn drop(&mut self) {
         self.abort();
     }
@@ -619,7 +891,29 @@ struct UploadJob {
 }
 
 struct SnapshotJob {
-    reply: std::sync::mpsc::SyncSender<Result<HostSnapshot, NativeSnapshotError>>,
+    reply: SnapshotReply,
+}
+
+enum SnapshotReply {
+    Blocking(std::sync::mpsc::SyncSender<Result<HostSnapshot, HostSnapshotError>>),
+    Async(oneshot::Sender<Result<HostSnapshot, HostSnapshotError>>),
+    Inspection(oneshot::Sender<Result<HostInspectionSnapshot, HostSnapshotError>>),
+}
+
+impl SnapshotReply {
+    fn send(self, snapshot: Result<HostInspectionSnapshot, HostSnapshotError>) {
+        match self {
+            Self::Blocking(reply) => {
+                let _ = reply.send(snapshot.map(|snapshot| snapshot.host));
+            }
+            Self::Async(reply) => {
+                let _ = reply.send(snapshot.map(|snapshot| snapshot.host));
+            }
+            Self::Inspection(reply) => {
+                let _ = reply.send(snapshot);
+            }
+        }
+    }
 }
 
 struct PendingCompletion(Arc<CommandCompletion>);
@@ -678,24 +972,34 @@ impl AsyncRead for UploadSource {
     }
 }
 
-impl Drop for NativeHost {
+impl Drop for HostRuntime {
     fn drop(&mut self) {
         self.stop();
     }
 }
 
 #[must_use]
-pub fn native_capabilities() -> &'static [Capability] {
+pub fn runtime_capabilities() -> &'static [Capability] {
     &[
         Capability::TcpClient,
         Capability::TcpServer,
         Capability::Udp,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         Capability::Serial,
+        #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
         Capability::Usb,
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "windows",
+            all(target_os = "android", feature = "android-platform")
+        ))]
         Capability::Bluetooth,
         Capability::Wifi,
         Capability::WebSocket,
         Capability::I2p,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         Capability::Weave,
         #[cfg(unix)]
         Capability::SuppliedPipe,
@@ -703,23 +1007,40 @@ pub fn native_capabilities() -> &'static [Capability] {
 }
 
 #[must_use]
-pub fn native_interface_kinds() -> &'static [InterfaceKind] {
+pub fn runtime_interface_kinds() -> &'static [InterfaceKind] {
     &[
         InterfaceKind::AutoLan,
         InterfaceKind::TcpClient,
         InterfaceKind::TcpServer,
         InterfaceKind::Udp,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::Serial,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::Kiss,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::Ax25Kiss,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::RNode,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::MultiRNode,
+        // Pipe also identifies externally supplied Unix descriptors, which do
+        // not create subprocesses and remain supported by mobile native hosts.
+        #[cfg(any(unix, not(any(target_os = "android", target_os = "ios"))))]
         InterfaceKind::Pipe,
         InterfaceKind::BackboneClient,
         InterfaceKind::BackboneServer,
         InterfaceKind::I2p,
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         InterfaceKind::Weave,
+        #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
         InterfaceKind::AutomaticUsb,
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "windows",
+            all(target_os = "android", feature = "android-platform")
+        ))]
         InterfaceKind::AutomaticBluetoothLe,
         InterfaceKind::WebSocketClient,
         InterfaceKind::WebSocketServer,
@@ -727,11 +1048,11 @@ pub fn native_interface_kinds() -> &'static [InterfaceKind] {
 }
 
 #[must_use]
-pub fn native_backend_info() -> BackendInfo {
+pub fn runtime_backend_info() -> BackendInfo {
     BackendInfo::new(
         BackendKind::Native,
-        native_capabilities().iter().copied(),
-        native_interface_kinds().iter().copied(),
+        runtime_capabilities().iter().copied(),
+        runtime_interface_kinds().iter().copied(),
     )
 }
 
@@ -760,6 +1081,8 @@ struct Ready {
     identity_hash: IdentityHash,
     destination_hashes: Vec<DestinationHash>,
     handle: PrnsNodeHandle,
+    clock: personal_rns::manifold::tokio::TokioClock,
+    pairing_discovery: Arc<Mutex<remote_control_discovery::Discovery>>,
 }
 
 struct ResolvedSingle {
@@ -807,11 +1130,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 fn resolve_identity(
     identity: IdentityConfig,
-) -> Result<Zeroizing<[u8; IDENTITY_SECRET_KEY_LEN]>, NativeStartError> {
+) -> Result<Zeroizing<[u8; IDENTITY_SECRET_KEY_LEN]>, HostStartError> {
     match identity {
         IdentityConfig::Existing(secret) => Ok(Zeroizing::new(*secret.expose())),
         IdentityConfig::GenerateEphemeral => try_generate_identity_secret()
-            .map_err(|_| NativeStartError::Identity(IdentityStartError::EntropyUnavailable)),
+            .map_err(|_| HostStartError::Identity(IdentityStartError::EntropyUnavailable)),
         IdentityConfig::LoadOrCreate { path } => load_or_create_identity_secret(Path::new(&path))
             .map_err(|error| {
                 let failure = match error {
@@ -828,20 +1151,71 @@ fn resolve_identity(
                         IdentityStartError::Malformed { path, length: len }
                     }
                 };
-                NativeStartError::Identity(failure)
+                HostStartError::Identity(failure)
             }),
     }
 }
 
+/// The lock file is intentionally retained on disk: unlinking it while another process
+/// opens the directory could create independent locks for the same persisted state.
+fn lock_persistence_directory(
+    config: &PersistenceConfig,
+) -> Result<Option<std::fs::File>, HostStartError> {
+    let PersistenceConfig::Directory { path } = config else {
+        return Ok(None);
+    };
+    let map_error = |error: std::io::Error| {
+        HostStartError::Persistence(match error.kind() {
+            std::io::ErrorKind::PermissionDenied => {
+                PersistenceStartError::PermissionDenied { path: path.clone() }
+            }
+            std::io::ErrorKind::NotADirectory | std::io::ErrorKind::AlreadyExists => {
+                PersistenceStartError::NotDirectory { path: path.clone() }
+            }
+            _ => PersistenceStartError::Unavailable {
+                path: path.clone(),
+                detail: error.to_string(),
+            },
+        })
+    };
+    FileStore::new(path)
+        .prepare_directory()
+        .map_err(|error| match error {
+            FileStoreError::Io(error)
+            | FileStoreError::DurabilityUnconfirmed(error)
+            | FileStoreError::PublishedDurabilityUnconfirmed(error) => map_error(error),
+            FileStoreError::SnapshotOutgrewBuffer { .. } => {
+                HostStartError::Persistence(PersistenceStartError::Unavailable {
+                    path: path.clone(),
+                    detail: format!("{error:?}"),
+                })
+            }
+        })?;
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(Path::new(path).join(".prns-host.lock"))
+        .map_err(map_error)?;
+    lock.try_lock().map_err(|error| {
+        HostStartError::Persistence(PersistenceStartError::Unavailable {
+            path: path.clone(),
+            detail: format!("persistent directory is already owned or cannot be locked: {error}"),
+        })
+    })?;
+    Ok(Some(lock))
+}
+
 fn resolve_persistence(
     persistence: PersistenceConfig,
-) -> Result<(ResolvedPersistence, Option<PathBuf>), NativeStartError> {
+) -> Result<(ResolvedPersistence, Option<PathBuf>), HostStartError> {
     match persistence {
         PersistenceConfig::Ephemeral => Ok((ResolvedPersistence::Ephemeral, None)),
         PersistenceConfig::Directory { path } => {
             let directory = Path::new(&path);
             if directory.exists() && !directory.is_dir() {
-                return Err(NativeStartError::Persistence(
+                return Err(HostStartError::Persistence(
                     PersistenceStartError::NotDirectory { path },
                 ));
             }
@@ -865,13 +1239,13 @@ fn resolve_persistence(
                             detail: error.to_string(),
                         },
                     };
-                    NativeStartError::Persistence(failure)
+                    HostStartError::Persistence(failure)
                 })
         }
     }
 }
 
-fn resolve_config(config: HostConfig) -> Result<ResolvedConfig, NativeStartError> {
+fn resolve_config(config: HostConfig) -> Result<ResolvedConfig, HostStartError> {
     let host_identity = resolve_identity(config.identity)?;
     let (persistence, persistence_root) = resolve_persistence(config.persistence)?;
     let mut destinations = Vec::with_capacity(config.destinations.len());
@@ -884,7 +1258,7 @@ fn resolve_config(config: HostConfig) -> Result<ResolvedConfig, NativeStartError
             }),
             DestinationConfig::Single(single) => {
                 if !is_optional_safe_uint(single.maximum_request_bytes) {
-                    return Err(NativeStartError::Destination(
+                    return Err(HostStartError::Destination(
                         "maximum request bytes must be an unsigned safe integer".to_string(),
                     ));
                 }
@@ -921,7 +1295,7 @@ fn resolve_config(config: HostConfig) -> Result<ResolvedConfig, NativeStartError
 fn plan_runtime_context(
     persistence_root: Option<&Path>,
     identity: IdentityHash,
-) -> Result<PlanRuntimeContext, NativeStartError> {
+) -> Result<PlanRuntimeContext, HostStartError> {
     match persistence_root {
         Some(root) => {
             let identity_path = root.join("interface-identities/bluetooth-le");
@@ -931,11 +1305,11 @@ fn plan_runtime_context(
                     LocalIdentityFileError::Io(error)
                         if error.kind() == std::io::ErrorKind::PermissionDenied =>
                     {
-                        NativeStartError::Persistence(PersistenceStartError::PermissionDenied {
+                        HostStartError::Persistence(PersistenceStartError::PermissionDenied {
                             path,
                         })
                     }
-                    error => NativeStartError::Persistence(PersistenceStartError::Unavailable {
+                    error => HostStartError::Persistence(PersistenceStartError::Unavailable {
                         path,
                         detail: error.to_string(),
                     }),
@@ -949,7 +1323,7 @@ fn plan_runtime_context(
         None => {
             let mut bytes = [0u8; 16];
             OsRuntimeEntropy::try_new()
-                .map_err(|_| NativeStartError::Identity(IdentityStartError::EntropyUnavailable))?
+                .map_err(|_| HostStartError::Identity(IdentityStartError::EntropyUnavailable))?
                 .fill_random(&mut bytes);
             Ok(PlanRuntimeContext::default().with_ble_identity(BleIdentity::new(bytes)))
         }
@@ -980,20 +1354,9 @@ fn build_destinations<'a>(
                 aspects,
                 identity: single.identity.clone(),
                 announce_app_data: &single.announce_app_data,
-                proof: match single.proof {
-                    DestinationProofStrategy::ProveAll => ProofStrategy::ProveAll,
-                    DestinationProofStrategy::ProveNone => ProofStrategy::ProveNone,
-                    DestinationProofStrategy::ProveIf => ProofStrategy::ProveIf,
-                },
-                link_requests: match single.link_requests {
-                    DestinationLinkRequestPolicy::AcceptAll => LinkRequestPolicy::AcceptAll,
-                    DestinationLinkRequestPolicy::AcceptNone => LinkRequestPolicy::AcceptNone,
-                },
-                ratchet: match single.ratchet {
-                    DestinationRatchetPolicy::NoRatchets => RatchetPolicy::NoRatchets,
-                    DestinationRatchetPolicy::Ratcheted => RatchetPolicy::Ratcheted,
-                    DestinationRatchetPolicy::RatchetsRequired => RatchetPolicy::RatchetsRequired,
-                },
+                proof: engine_proof_strategy(single.proof),
+                link_requests: engine_link_policy(single.link_requests),
+                ratchet: engine_ratchet_policy(single.ratchet),
                 resource_strategy: engine_resource_strategy(single.resource_strategy),
                 maximum_request_bytes: single
                     .maximum_request_bytes
@@ -1007,42 +1370,57 @@ fn build_destinations<'a>(
 
 struct WorkerInputs {
     commands: mpsc::Receiver<CommandJob>,
-    controls: mpsc::UnboundedReceiver<NativeControl>,
+    controls: mpsc::UnboundedReceiver<RuntimeControl>,
     uploads: mpsc::Receiver<UploadJob>,
     snapshots: mpsc::Receiver<SnapshotJob>,
-    preview: mpsc::Receiver<NativePreviewJob>,
+    preview: mpsc::Receiver<HostPreviewJob>,
     shutdown: watch::Receiver<bool>,
     persistence: Arc<Mutex<PersistenceSnapshot>>,
 }
 
 fn worker(
     config: HostConfig,
-    sink: Arc<dyn NativeEventSink>,
+    sink: Arc<dyn HostRuntimeEventSink>,
+    embedding: HostEmbedding,
     inputs: WorkerInputs,
-    ready_tx: std::sync::mpsc::SyncSender<Result<Ready, NativeStartError>>,
-) {
+    ready_tx: std::sync::mpsc::SyncSender<Result<Ready, HostStartError>>,
+) -> Result<(), HostStopError> {
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            let failure = NativeStartError::Runtime(error.to_string());
+            let failure = HostStartError::Runtime(error.to_string());
             let _ = ready_tx.send(Err(failure.clone()));
             sink.failed(format!("{failure:?}"));
-            return;
+            return Ok(());
         }
     };
-    runtime.block_on(run(config, sink, inputs, ready_tx));
-    runtime.shutdown_timeout(STOP_TIMEOUT);
+    // Keep node readiness in a scheduled task. Tokio's synchronous mpsc
+    // try_recv can park this thread while a sender publishes a slot, consuming
+    // a wake addressed only to the outer Runtime::block_on parker.
+    let result = {
+        let local = tokio::task::LocalSet::new();
+        let node = local.spawn_local(run(config, sink, embedding, inputs, ready_tx));
+        local
+            .block_on(&runtime, node)
+            .unwrap_or(Err(HostStopError::WorkerPanicked))
+    };
+    // A timed Tokio shutdown can leave blocking persistence work running after
+    // this worker joins. Keep the owner and directory lock until it actually exits;
+    // callers may bound their wait without releasing unfinished native ownership.
+    drop(runtime);
+    result
 }
 
 async fn run(
     config: HostConfig,
-    sink: Arc<dyn NativeEventSink>,
+    sink: Arc<dyn HostRuntimeEventSink>,
+    embedding: HostEmbedding,
     inputs: WorkerInputs,
-    ready_tx: std::sync::mpsc::SyncSender<Result<Ready, NativeStartError>>,
-) {
+    ready_tx: std::sync::mpsc::SyncSender<Result<Ready, HostStartError>>,
+) -> Result<(), HostStopError> {
     let WorkerInputs {
         commands: command_rx,
         controls: control_rx,
@@ -1052,12 +1430,24 @@ async fn run(
         shutdown: shutdown_rx,
         persistence: persistence_snapshot,
     } = inputs;
+    let HostEmbedding {
+        remote_control,
+        remote_control_config,
+        plan_context: provided_context,
+        mut on_event,
+        accepted_announces,
+        #[cfg(feature = "link-diagnostics")]
+        link_diagnostics,
+        prepare_interfaces,
+        auto_lan_factory,
+        application_events,
+    } = embedding;
     let resolved = match resolve_config(config) {
         Ok(config) => config,
         Err(error) => {
             let _ = ready_tx.send(Err(error.clone()));
             sink.failed(format!("{error:?}"));
-            return;
+            return Ok(());
         }
     };
     let ResolvedConfig {
@@ -1069,21 +1459,24 @@ async fn run(
     } = resolved;
     let identity = personal_rns::identity::PrivateIdentityMaterial::from_slice(&host_identity[..])
         .map(|material| IdentityHash::new(*material.identity_hash().as_bytes()))
-        .map_err(|_| NativeStartError::Identity(IdentityStartError::InvalidMaterial));
+        .map_err(|_| HostStartError::Identity(IdentityStartError::InvalidMaterial));
     let identity_hash = match identity {
         Ok(identity) => identity,
         Err(error) => {
             let _ = ready_tx.send(Err(error.clone()));
             sink.failed(format!("{error:?}"));
-            return;
+            return Ok(());
         }
     };
-    let plan_context = match plan_runtime_context(persistence_root.as_deref(), identity_hash) {
+    let plan_context = match provided_context
+        .map(Ok)
+        .unwrap_or_else(|| plan_runtime_context(persistence_root.as_deref(), identity_hash))
+    {
         Ok(context) => context,
         Err(error) => {
             let _ = ready_tx.send(Err(error.clone()));
             sink.failed(format!("{error:?}"));
-            return;
+            return Ok(());
         }
     };
     let aspects = aspect_refs(&resolved_destinations);
@@ -1093,13 +1486,67 @@ async fn run(
         match destination.destination_hash() {
             Ok(hash) => destination_hashes.push(DestinationHash::new(*hash.as_bytes())),
             Err(error) => {
-                let failure = NativeStartError::Destination(format!("{error:?}"));
+                let failure = HostStartError::Destination(format!("{error:?}"));
                 let _ = ready_tx.send(Err(failure.clone()));
                 sink.failed(format!("{failure:?}"));
-                return;
+                return Ok(());
             }
         }
     }
+    let resolved_remote_control = match remote_control_config
+        .map(|config| config.resolve())
+        .transpose()
+    {
+        Ok(config) => config,
+        Err(error) => {
+            let _ = ready_tx.send(Err(error.clone()));
+            sink.failed(format!("{error:?}"));
+            return Ok(());
+        }
+    };
+    let remote_control_grants;
+    let remote_control = if let Some(config) = resolved_remote_control {
+        let (identities, grants, announcement, capabilities) = config.into_parts();
+        remote_control_grants = grants;
+        let grants = if remote_control_grants.is_empty() {
+            personal_rns::remote_control::RemoteControlInitialControllerGrants::Nobody
+        } else {
+            match personal_rns::remote_control::RemoteControlControllerGrants::try_from(
+                remote_control_grants.as_slice(),
+            ) {
+                Ok(grants) => {
+                    personal_rns::remote_control::RemoteControlInitialControllerGrants::Grants(
+                        grants,
+                    )
+                }
+                Err(error) => {
+                    let failure = HostStartError::Runtime(format!(
+                        "invalid initial remote-control grants: {error:?}"
+                    ));
+                    let _ = ready_tx.send(Err(failure.clone()));
+                    sink.failed(format!("{failure:?}"));
+                    return Ok(());
+                }
+            }
+        };
+        personal_rns::remote_control::RemoteControlService::with_capabilities(
+            identities,
+            grants,
+            announcement,
+            capabilities,
+        )
+    } else {
+        remote_control
+    };
+    let remote_control_enabled = remote_control.is_available();
+    let pairing_discovery = match remote_control_discovery::Discovery::new() {
+        Ok(discovery) => Arc::new(Mutex::new(discovery)),
+        Err(error) => {
+            let _ = ready_tx.send(Err(error));
+            return Ok(());
+        }
+    };
+    let observed_pairing = Arc::clone(&pairing_discovery);
     let event_sink = Arc::clone(&sink);
     let backpressure = Arc::new(tokio::sync::Notify::new());
     let event_backpressure = Arc::clone(&backpressure);
@@ -1113,15 +1560,60 @@ async fn run(
         app_state: personal_rns::NoRemoteControlHostControls,
         storage: GrowableHeap,
         request_endpoints: request_endpoints![],
-        remote_control: personal_rns::remote_control::RemoteControlService::Unavailable.into(),
+        remote_control: remote_control.into(),
         interfaces: ManuallyAttached,
         persistence,
         on_event: move |event, _state: &personal_rns::NoRemoteControlHostControls| {
+            if let PrnsEvent::Message(Message::RemoteControlPairingAvailable(value)) = &event {
+                if lock(&observed_pairing).observe(value).is_err() {
+                    // This cannot arise from a valid bounded parser observation.
+                    // Fail closed if that invariant changes, without truncation.
+                    event_sink
+                        .failed("authenticated pairing observation exceeded its bound".into());
+                    event_backpressure.notify_one();
+                    return;
+                }
+            }
+            if application_events == ApplicationEventDispatch::EmbeddingCallback {
+                if let PrnsEvent::Diagnostic(diagnostic) = &event {
+                    publish_runtime_diagnostic(event_sink.as_ref(), diagnostic, &event_persistence);
+                }
+                if let Some(callback) = on_event.as_mut() {
+                    callback(event);
+                }
+                return;
+            }
+            if let PrnsEvent::Message(message) = &event {
+                if !remote_control_enabled
+                    && remote_control_service::HostRemoteControlEvent::from_message(message)
+                        .is_some()
+                {
+                    return;
+                }
+            }
             if !publish_event(event_sink.as_ref(), event, &event_persistence) {
-                event_backpressure.notify_waiters();
+                // Retain a permit even before run_until polls its stop future.
+                event_backpressure.notify_one();
             }
         },
     });
+    #[cfg(feature = "link-diagnostics")]
+    if let Some(observers) = link_diagnostics {
+        node = node.with_link_handshake_diagnostics(observers.core, observers.egress);
+    }
+    if let Some(mut observer) = accepted_announces {
+        node = node.with_accepted_announce_observer(move |observation| {
+            observer(AuthenticatedAnnounce {
+                destination: host_destination(observation.destination),
+                announced_identity: IdentityHash::new(*observation.announced_identity.as_bytes()),
+                source_interface: InterfaceId::new(*observation.source_interface.as_bytes()),
+                hops: observation.hops.0,
+                app_data: observation.app_data,
+                arrived_at_millis: observation.arrived_at.0,
+                is_path_response: observation.is_path_response,
+            });
+        });
+    }
     for (destination, hash) in resolved_destinations.iter().zip(&destination_hashes) {
         let Some(single) = &destination.single else {
             continue;
@@ -1132,56 +1624,142 @@ async fn run(
                 &handler.path,
                 engine_request_policy(handler.policy),
             ) {
-                let failure = NativeStartError::Destination(format!(
+                let failure = HostStartError::Destination(format!(
                     "request path {:?}: {error:?}",
                     handler.path
                 ));
                 let _ = ready_tx.send(Err(failure.clone()));
                 sink.failed(format!("{failure:?}"));
-                return;
+                return Ok(());
             }
         }
     }
     let handle = node.handle();
+    let clock = node.clock();
+    let mut prepared_attachments = BTreeMap::new();
+    if let Some(prepare) = prepare_interfaces {
+        let client = HostServiceClient {
+            handle: handle.clone(),
+            clock: clock.clone(),
+        };
+        let attachments = match prepare(&client) {
+            Ok(attachments) => attachments,
+            Err(error) => {
+                let _ = ready_tx.send(Err(error.clone()));
+                sink.failed(format!("{error:?}"));
+                return Ok(());
+            }
+        };
+        for attachment in attachments {
+            let attachment = match attachment {
+                HostPreparedAttachment::Registered { interface, kind } => {
+                    AttachmentResource::Registered { interface, kind }
+                }
+                HostPreparedAttachment::Interface { attachment, kind } => {
+                    AttachmentResource::Interface { attachment, kind }
+                }
+                HostPreparedAttachment::Supervisor { attachment, kind } => {
+                    AttachmentResource::Supervisor { attachment, kind }
+                }
+                HostPreparedAttachment::ManagedSupervisor {
+                    attachment,
+                    kind,
+                    cleanup,
+                } => AttachmentResource::ManagedSupervisor {
+                    attachment,
+                    kind,
+                    cleanup,
+                },
+            };
+            if let Some(interface) = attachment.interfaces().first().copied() {
+                let key = host_interface(interface);
+                if prepared_attachments.contains_key(&key) {
+                    let failure = HostStartError::Runtime(
+                        "prepared interface registered more than once".into(),
+                    );
+                    let _ = ready_tx.send(Err(failure.clone()));
+                    sink.failed(format!("{failure:?}"));
+                    return Ok(());
+                }
+                prepared_attachments.insert(key, attachment.into());
+            }
+        }
+    }
     sink.running();
     if ready_tx
         .send(Ok(Ready {
             identity_hash,
             destination_hashes,
             handle: handle.clone(),
+            clock,
+            pairing_discovery,
         }))
         .is_err()
     {
-        return;
+        return Ok(());
     }
-    let commands = tokio::spawn(command_loop(
+    let (command_stop, command_stopped) = watch::channel(false);
+    let mut commands = tokio::spawn(command_loop(
         handle.clone(),
         CommandLoopInputs {
             commands: command_rx,
             controls: control_rx,
             snapshots: snapshot_rx,
-            preview: preview_rx,
             plan_context,
-            shutdown: shutdown_rx.clone(),
+            auto_lan_factory,
+            shutdown: command_stopped,
             persistence: persistence_snapshot,
             started_at: Instant::now(),
+            prepared_attachments,
         },
     ));
+    let (preview_stop, preview_stopped) = oneshot::channel();
+    let previews = tokio::spawn(preview_loop(
+        preview_rx,
+        handle.clone(),
+        shutdown_rx.clone(),
+        preview_stopped,
+    ));
     let uploads = tokio::spawn(upload_loop(upload_rx, handle, shutdown_rx.clone()));
-    let exit = tokio::select! {
-        result = node.run_until(shutdown_requested(shutdown_rx)) => {
-            result.map_err(|error| format!("{error}"))
-        },
-        () = backpressure.notified() => Err("application event backpressure exceeded".to_string()),
-    };
-    commands.abort();
-    let _ = commands.await;
+    let overloaded = AtomicBool::new(false);
+    let mut commands_joined = false;
+    let mut interface_cleanup_failed = false;
+    let exit = node
+        .run_until(async {
+            tokio::select! {
+                () = shutdown_requested(shutdown_rx) => {},
+                () = backpressure.notified() => { overloaded.store(true, Ordering::Release); },
+            }
+            let _ = command_stop.send(true);
+            // Keep driving the manifold while accepted interface retirements
+            // and platform-provider shutdown acknowledgements complete.
+            interface_cleanup_failed = !matches!((&mut commands).await, Ok(Ok(())));
+            commands_joined = true;
+        })
+        .await
+        .map_err(HostStopError::NodeFailed)
+        .and_then(|()| {
+            if overloaded.load(Ordering::Acquire) {
+                Err(HostStopError::EventBackpressure)
+            } else if interface_cleanup_failed {
+                Err(HostStopError::InterfaceCleanupFailed)
+            } else {
+                Ok(())
+            }
+        });
+    let _ = preview_stop.send(());
+    let _ = previews.await;
+    if !commands_joined {
+        commands.abort();
+        let _ = commands.await;
+    }
     uploads.abort();
     let _ = uploads.await;
     match exit {
         Ok(()) => sink.stopped(),
-        Err(detail) => sink.failed(detail),
+        Err(error) => sink.failed(format!("{error:?}")),
     }
+    exit
 }
 
 async fn shutdown_requested(mut shutdown: watch::Receiver<bool>) {
@@ -1191,7 +1769,45 @@ async fn shutdown_requested(mut shutdown: watch::Receiver<bool>) {
     let _ = shutdown.wait_for(|stopping| *stopping).await;
 }
 
-enum Attachment {
+struct Attachment {
+    resource: AttachmentResource,
+    signature: Option<attachment_scope::Signature>,
+    claim: Option<Arc<attachment_scope::Claim>>,
+}
+
+impl From<AttachmentResource> for Attachment {
+    fn from(resource: AttachmentResource) -> Self {
+        Self {
+            resource,
+            signature: None,
+            claim: None,
+        }
+    }
+}
+
+impl Attachment {
+    fn kind(&self) -> InterfaceKind {
+        self.resource.kind()
+    }
+    fn interfaces(&self) -> Vec<personal_rns::interfaces::InterfaceId> {
+        self.resource.interfaces()
+    }
+    async fn teardown(&mut self, handle: &PrnsNodeHandle) -> Result<(), CommandFailure> {
+        self.resource.teardown(handle).await
+    }
+}
+
+enum AttachmentResource {
+    #[cfg(all(target_os = "android", feature = "android-platform"))]
+    AndroidBluetooth {
+        attachment: AttachedSupervisor,
+        /// Keeps the platform Bluetooth session open until this attachment is dropped.
+        _session: platform::android::BluetoothSession,
+    },
+    Registered {
+        interface: personal_rns::interfaces::InterfaceId,
+        kind: InterfaceKind,
+    },
     Interface {
         attachment: AttachedInterface,
         kind: InterfaceKind,
@@ -1205,6 +1821,11 @@ enum Attachment {
         attachment: AttachedSupervisor,
         kind: InterfaceKind,
     },
+    ManagedSupervisor {
+        attachment: AttachedSupervisor,
+        kind: InterfaceKind,
+        cleanup: HostAttachmentCleanup,
+    },
     Plan {
         attachments: PlanAttachments,
         interfaces: Vec<personal_rns::interfaces::InterfaceId>,
@@ -1212,11 +1833,15 @@ enum Attachment {
     },
 }
 
-impl Attachment {
+impl AttachmentResource {
     fn kind(&self) -> InterfaceKind {
         match self {
-            Self::Interface { kind, .. }
+            #[cfg(all(target_os = "android", feature = "android-platform"))]
+            Self::AndroidBluetooth { .. } => InterfaceKind::AutomaticBluetoothLe,
+            Self::Registered { kind, .. }
+            | Self::Interface { kind, .. }
             | Self::Supervisor { kind, .. }
+            | Self::ManagedSupervisor { kind, .. }
             | Self::Plan { kind, .. } => *kind,
             #[cfg(unix)]
             Self::SuppliedPipe { .. } => InterfaceKind::Pipe,
@@ -1225,54 +1850,93 @@ impl Attachment {
 
     fn interfaces(&self) -> Vec<personal_rns::interfaces::InterfaceId> {
         match self {
+            #[cfg(all(target_os = "android", feature = "android-platform"))]
+            Self::AndroidBluetooth { attachment, .. } => vec![attachment.id()],
+            Self::Registered { interface, .. } => vec![*interface],
             Self::Interface { attachment, .. } => vec![attachment.id()],
             #[cfg(unix)]
             Self::SuppliedPipe { attachment, .. } => vec![attachment.id()],
             Self::Supervisor { attachment, .. } => vec![attachment.id()],
+            Self::ManagedSupervisor { attachment, .. } => vec![attachment.id()],
             Self::Plan { interfaces, .. } => interfaces.clone(),
         }
     }
 
-    async fn teardown(self, handle: &PrnsNodeHandle) {
+    async fn teardown(&mut self, handle: &PrnsNodeHandle) -> Result<(), CommandFailure> {
+        let retired = |error: personal_rns::InterfaceDetachError| CommandFailure::BackendFailed {
+            detail: error.to_string(),
+        };
         match self {
-            Self::Interface { attachment, .. } => attachment.teardown(),
+            #[cfg(all(target_os = "android", feature = "android-platform"))]
+            Self::AndroidBluetooth { attachment, .. } => handle
+                .remove_interface_and_wait(attachment.id())
+                .await
+                .map_err(retired)?,
+            Self::Registered { interface, .. } => handle
+                .remove_interface_and_wait(*interface)
+                .await
+                .map_err(retired)?,
+            Self::Interface { attachment, .. } => handle
+                .remove_interface_and_wait(attachment.id())
+                .await
+                .map_err(retired)?,
             #[cfg(unix)]
-            Self::SuppliedPipe {
+            Self::SuppliedPipe { attachment, .. } => handle
+                .remove_interface_and_wait(attachment.id())
+                .await
+                .map_err(retired)?,
+            Self::Supervisor { attachment, .. } => handle
+                .remove_interface_and_wait(attachment.id())
+                .await
+                .map_err(retired)?,
+            Self::ManagedSupervisor {
                 attachment,
-                lifetime,
+                cleanup,
+                ..
             } => {
-                drop(lifetime);
-                attachment.teardown();
+                handle
+                    .remove_interface_and_wait(attachment.id())
+                    .await
+                    .map_err(retired)?;
+                cleanup()
+                    .await
+                    .map_err(|detail| CommandFailure::BackendFailed { detail })?;
             }
-            Self::Supervisor { attachment, .. } => attachment.teardown(),
-            Self::Plan { attachments, .. } => attachments.detach(handle).await,
+            Self::Plan { attachments, .. } => {
+                attachments.detach_and_wait(handle).await.map_err(retired)?
+            }
         }
+        Ok(())
     }
 }
 
 struct CommandLoopInputs {
     commands: mpsc::Receiver<CommandJob>,
-    controls: mpsc::UnboundedReceiver<NativeControl>,
+    controls: mpsc::UnboundedReceiver<RuntimeControl>,
     snapshots: mpsc::Receiver<SnapshotJob>,
-    preview: mpsc::Receiver<NativePreviewJob>,
     plan_context: PlanRuntimeContext,
+    auto_lan_factory: Option<HostAutoLanFactory>,
     shutdown: watch::Receiver<bool>,
     persistence: Arc<Mutex<PersistenceSnapshot>>,
     started_at: Instant,
+    prepared_attachments: BTreeMap<InterfaceId, Attachment>,
 }
 
-async fn command_loop(handle: PrnsNodeHandle, inputs: CommandLoopInputs) {
+async fn command_loop(
+    handle: PrnsNodeHandle,
+    inputs: CommandLoopInputs,
+) -> Result<(), CommandFailure> {
     let CommandLoopInputs {
         mut commands,
         mut controls,
         mut snapshots,
-        mut preview,
         plan_context,
+        auto_lan_factory,
         mut shutdown,
         persistence,
         started_at,
+        prepared_attachments: mut attachments,
     } = inputs;
-    let mut attachments = BTreeMap::new();
     let mut snapshot_revision = 0u64;
     loop {
         let work = tokio::select! {
@@ -1288,20 +1952,29 @@ async fn command_loop(handle: PrnsNodeHandle, inputs: CommandLoopInputs) {
                 Some(snapshot) => HostWork::Snapshot(snapshot),
                 None => break,
             },
-            preview = preview.recv() => match preview {
-                Some(preview) => HostWork::Preview(preview),
-                None => break,
-            },
             _ = shutdown.wait_for(|stopping| *stopping) => break,
         };
         match work {
             HostWork::Command(mut job) => {
                 let result = match &mut job.command {
-                    NativeCommand::Contract(command) => {
-                        execute_command(&handle, &plan_context, &mut attachments, command).await
+                    RuntimeCommand::Contract {
+                        command,
+                        claim,
+                        retirement,
+                    } => {
+                        execute_command(
+                            &handle,
+                            &plan_context,
+                            auto_lan_factory.as_ref(),
+                            &mut attachments,
+                            command,
+                            claim.as_ref(),
+                            retirement.as_ref(),
+                        )
+                        .await
                     }
                     #[cfg(unix)]
-                    NativeCommand::AttachSuppliedPipe(attach) => {
+                    RuntimeCommand::AttachSuppliedPipe(attach) => {
                         supplied_pipe::attach(&handle, &mut attachments, attach)
                     }
                 };
@@ -1320,25 +1993,52 @@ async fn command_loop(handle: PrnsNodeHandle, inputs: CommandLoopInputs) {
                     &persistence,
                 )
                 .await;
-                let _ = job.reply.send(snapshot);
-            }
-            HostWork::Preview(job) => {
-                tokio::spawn(job(handle.clone()));
+                job.reply.send(snapshot);
             }
         }
     }
-    for (_, attachment) in attachments {
-        attachment.teardown(&handle).await;
+    let mut cleanup_failure = None;
+    for (_, mut attachment) in attachments {
+        if let Err(error) = attachment.teardown(&handle).await {
+            cleanup_failure.get_or_insert(error);
+        }
     }
     tokio::task::yield_now().await;
     tokio::task::yield_now().await;
+    cleanup_failure.map_or(Ok(()), Err)
 }
 
 enum HostWork {
     Command(CommandJob),
-    Control(NativeControl),
+    Control(RuntimeControl),
     Snapshot(SnapshotJob),
-    Preview(NativePreviewJob),
+}
+
+/// Native extension tasks share one bounded owner. Stop closes admission,
+/// aborts pending exchanges, and joins their drop guards before host teardown.
+async fn preview_loop(
+    mut jobs: mpsc::Receiver<HostPreviewJob>,
+    handle: PrnsNodeHandle,
+    mut shutdown: watch::Receiver<bool>,
+    mut stopped: oneshot::Receiver<()>,
+) {
+    let mut tasks = tokio::task::JoinSet::new();
+    loop {
+        tokio::select! {
+            biased;
+            _ = shutdown.wait_for(|stopping| *stopping) => break,
+            _ = &mut stopped => break,
+            _ = tasks.join_next(), if !tasks.is_empty() => {},
+            job = jobs.recv() => match job {
+                Some(job) => { tasks.spawn(job(handle.clone())); }
+                None => break,
+            },
+        }
+    }
+    jobs.close();
+    while jobs.try_recv().is_ok() {}
+    tasks.abort_all();
+    while tasks.join_next().await.is_some() {}
 }
 
 async fn collect_snapshot(
@@ -1347,7 +2047,7 @@ async fn collect_snapshot(
     revision: u64,
     started_at: Instant,
     persistence: &Mutex<PersistenceSnapshot>,
-) -> Result<HostSnapshot, NativeSnapshotError> {
+) -> Result<HostInspectionSnapshot, HostSnapshotError> {
     let raw_interfaces = handle.interface_inventory();
     let attached_interfaces = attachments
         .iter()
@@ -1362,17 +2062,27 @@ async fn collect_snapshot(
     let engine = handle
         .engine_inspection_snapshot()
         .await
-        .ok_or(NativeSnapshotError::Unavailable)?;
-    assemble_host_snapshot(
-        raw_interfaces,
+        .ok_or(HostSnapshotError::Unavailable)?;
+    let engine_time_millis = engine.engine_time_millis;
+    let physical_interfaces =
+        detailed_interface_topology(&raw_interfaces, attached_interfaces.iter().copied())
+            .map_err(|_| HostSnapshotError::Unavailable)?;
+    let host = assemble_host_snapshot(
+        raw_interfaces.clone(),
         attached_interfaces,
         engine,
-        native_backend_info(),
+        runtime_backend_info(),
         lock(persistence).clone(),
         revision,
         started_at.elapsed(),
     )
-    .map_err(|_| NativeSnapshotError::Unavailable)
+    .map_err(|_| HostSnapshotError::Unavailable)?;
+    Ok(HostInspectionSnapshot {
+        host,
+        engine_time_millis,
+        physical_interfaces,
+        interfaces: raw_interfaces,
+    })
 }
 
 async fn upload_loop(
@@ -1478,7 +2188,7 @@ fn endpoint_parts(
     let port = port
         .parse::<u16>()
         .ok()
-        .filter(|port| *port != 0)
+        .filter(|port| allow_unspecified_host || *port != 0)
         .ok_or_else(|| invalid_configuration(format!("endpoint {value:?} has an invalid port")))?;
     Ok(((!host.is_empty()).then(|| host.to_string()), port))
 }
@@ -1815,6 +2525,14 @@ fn reference_interface(config: &InterfaceConfig) -> Result<ReferenceInterface, C
             },
             None,
         ),
+        InterfaceConfig::ConfiguredBluetoothLe { discovery_groups } => (
+            "PrnsBluetoothAuto",
+            ReferenceConfigParams::PrnsBluetoothAuto {
+                group_id: None,
+                group_ids: Some(discovery_groups.clone()),
+            },
+            None,
+        ),
         InterfaceConfig::WebSocketClient { target, framing } => (
             "PrnsWebSocketClient",
             ReferenceConfigParams::PrnsWebSocketClient {
@@ -1839,7 +2557,7 @@ fn reference_interface(config: &InterfaceConfig) -> Result<ReferenceInterface, C
             )
         }
         InterfaceConfig::BrowserRendezvous { .. } => {
-            return Err(CommandFailure::UnsupportedByBackend)
+            return Err(CommandFailure::UnsupportedByBackend);
         }
     };
     let mut interface = ReferenceInterface::enabled("sdk-interface", type_name, params);
@@ -1922,6 +2640,7 @@ fn plan_failure(config: &InterfaceConfig, failure: PlanFailure) -> CommandFailur
             CommandFailure::BindFailed { detail }
         }
         PlanFailure::Network(_) => CommandFailure::ConnectFailed { detail },
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         PlanFailure::WeaveIdentity(_) => CommandFailure::EntropyUnavailable,
         PlanFailure::MissingIfacCredentials
         | PlanFailure::AutoWifiSettings(_)
@@ -1933,27 +2652,87 @@ fn plan_failure(config: &InterfaceConfig, failure: PlanFailure) -> CommandFailur
         | PlanFailure::I2pPeerAddress(_)
         | PlanFailure::DuplicateI2pPeer(_)
         | PlanFailure::MissingI2pStorage
-        | PlanFailure::MissingBleIdentity
-        | PlanFailure::RNodeMultiMembers(_) => invalid_configuration(detail),
+        | PlanFailure::MissingBleIdentity => invalid_configuration(detail),
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        PlanFailure::RNodeMultiMembers(_) => invalid_configuration(detail),
+        #[allow(unreachable_patterns)]
+        _ => invalid_configuration(detail),
     }
 }
 
 async fn attach_typed_interface(
     handle: &PrnsNodeHandle,
     context: &PlanRuntimeContext,
+    auto_lan_factory: Option<&HostAutoLanFactory>,
     config: &InterfaceConfig,
     routing: Option<InterfaceRoutingPolicy>,
-) -> Result<Attachment, CommandFailure> {
+) -> Result<(AttachmentResource, Option<CommandFailure>), CommandFailure> {
+    if !runtime_interface_kinds().contains(&config.kind()) {
+        return Err(CommandFailure::UnsupportedByBackend);
+    }
+    if matches!(config, InterfaceConfig::AutoLan { .. }) {
+        if let Some(factory) = auto_lan_factory {
+            return (match factory(handle, config, routing)? {
+                HostPreparedAttachment::Registered { interface, kind } => {
+                    Ok(AttachmentResource::Registered { interface, kind })
+                }
+                HostPreparedAttachment::Interface { attachment, kind } => {
+                    Ok(AttachmentResource::Interface { attachment, kind })
+                }
+                HostPreparedAttachment::Supervisor { attachment, kind } => {
+                    Ok(AttachmentResource::Supervisor { attachment, kind })
+                }
+                HostPreparedAttachment::ManagedSupervisor {
+                    attachment,
+                    kind,
+                    cleanup,
+                } => Ok(AttachmentResource::ManagedSupervisor {
+                    attachment,
+                    kind,
+                    cleanup,
+                }),
+            })
+            .map(|resource| (resource, None));
+        }
+    }
+    #[cfg(all(target_os = "android", feature = "android-platform"))]
+    if config.kind() == InterfaceKind::AutomaticBluetoothLe {
+        // The OS owner prepares permissions and callback pumps; the host uses the
+        // already-persisted identity and owns the attached generation thereafter.
+        if routing.is_some() {
+            return Err(CommandFailure::UnsupportedByBackend);
+        }
+        let identity = context
+            .ble_identity()
+            .ok_or_else(|| invalid_configuration("Bluetooth identity is unavailable"))?;
+        let session = platform::android::take_prepared_bluetooth().ok_or_else(|| {
+            CommandFailure::DeviceUnavailable {
+                detail: "Android Bluetooth transport has not been prepared by its platform owner"
+                    .into(),
+            }
+        })?;
+        let groups = match config {
+            InterfaceConfig::ConfiguredBluetoothLe { discovery_groups } => {
+                prns_host::bluetooth_discovery_groups(discovery_groups)
+                    .map_err(|_| invalid_configuration("Invalid Bluetooth discovery groups"))?
+            }
+            _ => personal_rns::interfaces::DiscoveryGroupSet::reticulum(),
+        };
+        let attachment =
+            handle.supervise(session.interface_with_discovery_groups(identity, groups));
+        return Ok((
+            AttachmentResource::AndroidBluetooth {
+                attachment,
+                _session: session,
+            },
+            None,
+        ));
+    }
     let plan = typed_interface_plan(config, routing)?;
-    let mut primary = None;
     let mut failure = None;
     let attachments =
         attach_plan_with_context(handle, &plan, context, &mut |outcome| match outcome {
-            PlanOutcome::Up { id, .. } => {
-                if primary.is_none() {
-                    primary = Some(id);
-                }
-            }
+            PlanOutcome::Up { .. } => {}
             PlanOutcome::Failed { error, .. } => {
                 if failure.is_none() {
                     failure = Some(error);
@@ -1961,36 +2740,40 @@ async fn attach_typed_interface(
             }
         })
         .await;
-    if let Some(failure) = failure {
-        attachments.detach(handle).await;
-        return Err(plan_failure(config, failure));
-    }
     let interfaces = attachments.interfaces().collect::<Vec<_>>();
-    if primary.is_none() || interfaces.is_empty() {
-        attachments.detach(handle).await;
-        return Err(CommandFailure::BackendFailed {
-            detail: "interface planner completed without attaching an interface".to_string(),
-        });
+    if interfaces.is_empty() {
+        let mut attachments = attachments;
+        attachments.detach_and_wait(handle).await.map_err(|error| {
+            CommandFailure::BackendFailed {
+                detail: error.to_string(),
+            }
+        })?;
+        return Err(failure.map_or_else(
+            || CommandFailure::BackendFailed {
+                detail: "interface planner completed without attaching an interface".to_string(),
+            },
+            |failure| plan_failure(config, failure),
+        ));
     }
-    Ok(Attachment::Plan {
-        attachments,
-        interfaces,
-        kind: config.kind(),
-    })
+    Ok((
+        AttachmentResource::Plan {
+            attachments,
+            interfaces,
+            kind: config.kind(),
+        },
+        failure.map(|failure| plan_failure(config, failure)),
+    ))
 }
 
-// On targets where every `NativeControl` variant is compiled out the enum is uninhabited: the
-// match below is legal with no arms, and the parameters only look unused because no arm is left
-// to read them.
-#[cfg_attr(not(unix), allow(unused_variables))]
 async fn execute_control(
     handle: &PrnsNodeHandle,
     attachments: &mut BTreeMap<InterfaceId, Attachment>,
-    control: NativeControl,
+    control: RuntimeControl,
 ) {
     match control {
+        RuntimeControl::CloseAttachments(cleanup) => cleanup.execute(handle, attachments).await,
         #[cfg(unix)]
-        NativeControl::DetachSuppliedPipe(broker) => {
+        RuntimeControl::DetachSuppliedPipe(broker) => {
             supplied_pipe::detach(handle, attachments, broker).await;
         }
     }
@@ -1999,8 +2782,11 @@ async fn execute_control(
 async fn execute_command(
     handle: &PrnsNodeHandle,
     plan_context: &PlanRuntimeContext,
+    auto_lan_factory: Option<&HostAutoLanFactory>,
     attachments: &mut BTreeMap<InterfaceId, Attachment>,
     command: &HostCommand,
+    claim: Option<&Arc<attachment_scope::Claim>>,
+    retirement: Option<&attachment_scope::RetirementEvidence>,
 ) -> Result<CommandOutcome, CommandFailure> {
     match command {
         HostCommand::Announce {
@@ -2051,6 +2837,15 @@ async fn execute_command(
             }
         }
         HostCommand::AttachTcpServer { bind, bitrate } => {
+            let signature = attachment_scope::preflight(
+                attachments,
+                &InterfaceConfig::TcpServer {
+                    bind: bind.clone(),
+                    bitrate: *bitrate,
+                },
+                None,
+                claim,
+            )?;
             let server = TcpServer::bind_with_bitrate(bind.as_str(), engine_bitrate(*bitrate)?)
                 .await
                 .map_err(|error| CommandFailure::BindFailed {
@@ -2060,14 +2855,27 @@ async fn execute_command(
             let interface = host_interface(attached.id());
             attachments.insert(
                 interface,
-                Attachment::Supervisor {
-                    attachment: attached,
-                    kind: InterfaceKind::TcpServer,
-                },
+                attachment_scope::tracked(
+                    AttachmentResource::Supervisor {
+                        attachment: attached,
+                        kind: InterfaceKind::TcpServer,
+                    },
+                    signature,
+                    claim,
+                ),
             );
             Ok(CommandOutcome::InterfaceAttached { interface })
         }
         HostCommand::AttachTcpClient { target, bitrate } => {
+            let signature = attachment_scope::preflight(
+                attachments,
+                &InterfaceConfig::TcpClient {
+                    target: target.clone(),
+                    bitrate: *bitrate,
+                },
+                None,
+                claim,
+            )?;
             let client = TcpClientInterface::new_with_bitrate(
                 target.clone(),
                 engine_bitrate(*bitrate)?,
@@ -2077,10 +2885,14 @@ async fn execute_command(
             let interface = host_interface(attached.id());
             attachments.insert(
                 interface,
-                Attachment::Interface {
-                    attachment: attached,
-                    kind: InterfaceKind::TcpClient,
-                },
+                attachment_scope::tracked(
+                    AttachmentResource::Interface {
+                        attachment: attached,
+                        kind: InterfaceKind::TcpClient,
+                    },
+                    signature,
+                    claim,
+                ),
             );
             Ok(CommandOutcome::InterfaceAttached { interface })
         }
@@ -2089,6 +2901,16 @@ async fn execute_command(
             peer,
             bitrate,
         } => {
+            let signature = attachment_scope::preflight(
+                attachments,
+                &InterfaceConfig::Udp {
+                    local: local.clone(),
+                    peer: peer.clone(),
+                    bitrate: *bitrate,
+                },
+                None,
+                claim,
+            )?;
             let udp = UdpInterface::bind(local.as_str(), peer.as_str(), engine_bitrate(*bitrate)?)
                 .await
                 .map_err(|error| CommandFailure::BindFailed {
@@ -2098,36 +2920,45 @@ async fn execute_command(
             let interface = host_interface(attached.id());
             attachments.insert(
                 interface,
-                Attachment::Interface {
-                    attachment: attached,
-                    kind: InterfaceKind::Udp,
-                },
+                attachment_scope::tracked(
+                    AttachmentResource::Interface {
+                        attachment: attached,
+                        kind: InterfaceKind::Udp,
+                    },
+                    signature,
+                    claim,
+                ),
             );
             Ok(CommandOutcome::InterfaceAttached { interface })
         }
         HostCommand::AttachInterface { config, routing } => {
+            let signature = attachment_scope::preflight(attachments, config, *routing, claim)?;
             config
                 .validate()
                 .map_err(|error| CommandFailure::InvalidConfiguration {
                     detail: format!("{error:?}"),
                 })?;
-            let attachment = attach_typed_interface(handle, plan_context, config, *routing).await?;
-            let interface = attachment
-                .interfaces()
-                .first()
-                .copied()
-                .map(host_interface)
-                .ok_or_else(|| CommandFailure::BackendFailed {
-                    detail: "interface attachment has no runtime interface".to_string(),
-                })?;
-            attachments.insert(interface, attachment);
-            Ok(CommandOutcome::InterfaceAttached { interface })
+            let (attachment, failure) =
+                attach_typed_interface(handle, plan_context, auto_lan_factory, config, *routing)
+                    .await?;
+            attachment_scope::complete_attach(
+                handle,
+                attachments,
+                attachment,
+                signature,
+                claim,
+                retirement,
+                failure,
+            )
+            .await
         }
         HostCommand::DetachInterface { interface } => {
-            let Some(attachment) = attachments.remove(interface) else {
+            let Some(attachment) = attachments.get_mut(interface) else {
                 return Err(CommandFailure::UnknownInterface);
             };
-            attachment.teardown(handle).await;
+            attachment_scope::require_owner(attachment, claim)?;
+            attachment.teardown(handle).await?;
+            attachments.remove(interface);
             Ok(CommandOutcome::InterfaceDetached {
                 interface: *interface,
             })
@@ -2390,6 +3221,9 @@ fn establish_link_failure(error: SendError<EstablishLinkFailure>) -> CommandFail
             EstablishLinkRejection::NoRouteToDestination => CommandFailure::NoRouteToDestination,
             EstablishLinkRejection::NotDirectlyReachable => CommandFailure::NotDirectlyReachable,
         },
+        SendError::Failed(EstablishLinkFailure::WriteFailed(
+            personal_rns::routing::links::establish::WriteEstablishLinkRejection::RouteVanished,
+        )) => CommandFailure::NoRouteToDestination,
         SendError::Failed(EstablishLinkFailure::WriteFailed(error)) => {
             CommandFailure::WriteFailed {
                 detail: format!("{error:?}"),
@@ -2589,6 +3423,29 @@ fn allow_requester_failure(error: SendError<AllowRequesterFailure>) -> CommandFa
     }
 }
 
+fn engine_proof_strategy(strategy: DestinationProofStrategy) -> ProofStrategy {
+    match strategy {
+        DestinationProofStrategy::ProveAll => ProofStrategy::ProveAll,
+        DestinationProofStrategy::ProveNone => ProofStrategy::ProveNone,
+        DestinationProofStrategy::ProveIf => ProofStrategy::ProveIf,
+    }
+}
+
+fn engine_link_policy(policy: DestinationLinkRequestPolicy) -> LinkRequestPolicy {
+    match policy {
+        DestinationLinkRequestPolicy::AcceptAll => LinkRequestPolicy::AcceptAll,
+        DestinationLinkRequestPolicy::AcceptNone => LinkRequestPolicy::AcceptNone,
+    }
+}
+
+fn engine_ratchet_policy(policy: DestinationRatchetPolicy) -> RatchetPolicy {
+    match policy {
+        DestinationRatchetPolicy::NoRatchets => RatchetPolicy::NoRatchets,
+        DestinationRatchetPolicy::Ratcheted => RatchetPolicy::Ratcheted,
+        DestinationRatchetPolicy::RatchetsRequired => RatchetPolicy::RatchetsRequired,
+    }
+}
+
 fn engine_resource_strategy(strategy: ResourceStrategy) -> EngineResourceStrategy {
     match strategy {
         ResourceStrategy::Refuse => EngineResourceStrategy::AcceptNone,
@@ -2666,19 +3523,27 @@ fn host_resource_hash(
 }
 
 fn publish_event(
-    sink: &dyn NativeEventSink,
+    sink: &dyn HostRuntimeEventSink,
     event: PrnsEvent<'_>,
     persistence: &Mutex<PersistenceSnapshot>,
 ) -> bool {
     match event {
         PrnsEvent::Message(message) => publish_message(sink, message),
         PrnsEvent::Diagnostic(diagnostic) => {
-            if let Some(diagnostic) = translate_diagnostic(diagnostic) {
-                update_persistence_snapshot(persistence, &diagnostic);
-                sink.publish_diagnostic(diagnostic);
-            }
+            publish_runtime_diagnostic(sink, &diagnostic, persistence);
             true
         }
+    }
+}
+
+fn publish_runtime_diagnostic(
+    sink: &dyn HostRuntimeEventSink,
+    diagnostic: &Diagnostic<'_>,
+    persistence: &Mutex<PersistenceSnapshot>,
+) {
+    if let Some(diagnostic) = translate_diagnostic(diagnostic) {
+        update_persistence_snapshot(persistence, &diagnostic);
+        sink.publish_diagnostic(diagnostic);
     }
 }
 
@@ -2703,136 +3568,11 @@ fn update_persistence_snapshot(
     }
 }
 
-fn publish_message(sink: &dyn NativeEventSink, message: Message<'_>) -> bool {
+fn publish_message(sink: &dyn HostRuntimeEventSink, message: Message<'_>) -> bool {
+    if let Some(event) = remote_control_service::HostRemoteControlEvent::from_message(&message) {
+        return sink.publish_remote_control(event);
+    }
     let event = match message {
-        Message::RemoteControlPairingAvailable(observation) => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlPairingAvailable",
-                format!("{observation:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingConfirmationRequired(attempt) => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingConfirmationRequired",
-                format!("{attempt:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingControllerCommitted { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingControllerCommitted",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingAuthorizationRequired { attempt_id, grant } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingAuthorizationRequired",
-                format!("attempt_id={attempt_id:?}, grant={grant:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingAuthorizationPersisted { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingAuthorizationPersisted",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingExpiredDuringAuthorization { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingExpiredDuringAuthorization",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingConfirmationRequired(attempt) => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingConfirmationRequired",
-                format!("{attempt:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingPersistenceRequired(persistence) => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingPersistenceRequired",
-                format!("{persistence:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingAuthorizationPersisted { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingAuthorizationPersisted",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingAuthorizationPersistenceFailed { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingAuthorizationPersistenceFailed",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingExpired { aborted } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingExpired",
-                format!("{aborted:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlControllerPairingLinkClosed { aborted } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlControllerPairingLinkClosed",
-                format!("{aborted:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingExpired { aborted } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingExpired",
-                format!("{aborted:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingLinkClosed { aborted } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingLinkClosed",
-                format!("{aborted:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingCompletionRetentionExpired { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingCompletionRetentionExpired",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
-        Message::RemoteControlTargetPairingCompletionLinkClosed { attempt_id } => {
-            publish_remote_control_diagnostic(
-                sink,
-                "RemoteControlTargetPairingCompletionLinkClosed",
-                format!("{attempt_id:?}"),
-            );
-            return true;
-        }
         Message::Delivered(Delivery::Single(delivery)) => {
             ApplicationEvent::SingleDelivery(SingleDelivery {
                 destination: host_destination(delivery.destination),
@@ -2843,6 +3583,8 @@ fn publish_message(sink: &dyn NativeEventSink, message: Message<'_>) -> bool {
         Message::Delivered(Delivery::Link(delivery)) => {
             ApplicationEvent::LinkDelivery(LinkDelivery {
                 link_id: host_link(delivery.link_id),
+                local_destination: delivery.local_destination.map(host_destination),
+                arrived_at_millis: delivery.arrived_at.0,
                 source_interface: host_interface(delivery.source_interface),
                 plaintext: delivery.plaintext.to_vec(),
             })
@@ -2936,18 +3678,12 @@ fn publish_message(sink: &dyn NativeEventSink, message: Message<'_>) -> bool {
             message_type: message_type.0,
             data: data.to_vec(),
         }),
+        _ => return true, // RemoteControl messages were projected above.
     };
     sink.publish_application(event)
 }
 
-fn publish_remote_control_diagnostic(sink: &dyn NativeEventSink, kind: &str, detail: String) {
-    sink.publish_diagnostic(DiagnosticEvent::BackendDiagnostic {
-        kind: kind.to_string(),
-        detail,
-    });
-}
-
-fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
+fn translate_diagnostic(diagnostic: &Diagnostic<'_>) -> Option<DiagnosticEvent> {
     Some(match diagnostic {
         Diagnostic::PersistenceRestored {
             routes,
@@ -2957,21 +3693,21 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
             refused,
             dropped,
         } => DiagnosticEvent::PersistenceRestored {
-            routes: routes.into(),
-            destination_identities: destination_identities.into(),
-            tunnels: tunnels.into(),
-            ratchets: ratchets.into(),
-            refused: refused.into(),
-            dropped: dropped.into(),
+            routes: (*routes).into(),
+            destination_identities: (*destination_identities).into(),
+            tunnels: (*tunnels).into(),
+            ratchets: (*ratchets).into(),
+            refused: (*refused).into(),
+            dropped: (*dropped).into(),
         },
         Diagnostic::PersistenceFlushed { cause, target } => DiagnosticEvent::PersistenceFlushed {
-            cause: persistence_flush_cause(cause),
-            target: persistence_flush_target(target),
+            cause: persistence_flush_cause(*cause),
+            target: persistence_flush_target(*target),
         },
         Diagnostic::PersistenceFlushFailed { cause, target } => {
             DiagnosticEvent::PersistenceFlushFailed {
-                cause: persistence_flush_cause(cause),
-                target: persistence_flush_target(target),
+                cause: persistence_flush_cause(*cause),
+                target: persistence_flush_target(*target),
             }
         }
         Diagnostic::AnnounceHeard {
@@ -2980,9 +3716,9 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
             source_interface,
             app_data,
         } => DiagnosticEvent::AnnounceHeard {
-            destination: host_destination(destination),
-            hops,
-            source_interface: host_interface(source_interface),
+            destination: host_destination(*destination),
+            hops: *hops,
+            source_interface: host_interface(*source_interface),
             app_data: app_data.to_vec(),
         },
         Diagnostic::LinkEstablished(established) => DiagnosticEvent::LinkEstablished {
@@ -2990,11 +3726,11 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
             rtt_millis: established.rtt_millis,
         },
         Diagnostic::PeerIdentified { link_id, identity } => DiagnosticEvent::PeerIdentified {
-            link_id: host_link(link_id),
+            link_id: host_link(*link_id),
             identity: IdentityHash::new(*identity.as_bytes()),
         },
         Diagnostic::LinkClosed { link_id, reason } => DiagnosticEvent::LinkClosed {
-            link_id: host_link(link_id),
+            link_id: host_link(*link_id),
             reason: match reason {
                 EngineLinkClosedReason::Timeout => LinkClosedReason::Timeout,
                 EngineLinkClosedReason::PeerClosed => LinkClosedReason::PeerClosed,
@@ -3023,15 +3759,15 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
             }
         }
         Diagnostic::SelfRatchetRotated { destination } => DiagnosticEvent::SelfRatchetRotated {
-            destination: host_destination(destination),
+            destination: host_destination(*destination),
         },
         Diagnostic::AnnounceHeldDropped {
             destination,
             source_interface,
             cause,
         } => DiagnosticEvent::AnnounceHeldDropped {
-            destination: host_destination(destination),
-            source_interface: host_interface(source_interface),
+            destination: host_destination(*destination),
+            source_interface: host_interface(*source_interface),
             cause: format!("{cause:?}"),
         },
         Diagnostic::LinkInterfaceMismatch {
@@ -3039,40 +3775,40 @@ fn translate_diagnostic(diagnostic: Diagnostic<'_>) -> Option<DiagnosticEvent> {
             attached_interface,
             arrived_on,
         } => DiagnosticEvent::LinkInterfaceMismatch {
-            link_id: host_link(link_id),
-            attached_interface: host_interface(attached_interface),
-            arrived_on: host_interface(arrived_on),
+            link_id: host_link(*link_id),
+            attached_interface: host_interface(*attached_interface),
+            arrived_on: host_interface(*arrived_on),
         },
         Diagnostic::ResourceAssembled {
             link_id,
             original_hash,
             total_size_bytes,
         } => DiagnosticEvent::ResourceAssembled {
-            link_id: host_link(link_id),
-            original_hash: host_resource_hash(original_hash),
-            total_size_bytes,
+            link_id: host_link(*link_id),
+            original_hash: host_resource_hash(*original_hash),
+            total_size_bytes: *total_size_bytes,
         },
         Diagnostic::ResourceFailed {
             link_id,
             hash,
             cause,
         } => DiagnosticEvent::ResourceFailed {
-            link_id: host_link(link_id),
-            hash: host_resource_hash(hash),
+            link_id: host_link(*link_id),
+            hash: host_resource_hash(*hash),
             cause: format!("{cause:?}"),
         },
         Diagnostic::RouteRemoved { destination, cause } => match cause {
             RouteRemovalCause::Expired => DiagnosticEvent::RouteExpired {
-                destination: host_destination(destination),
+                destination: host_destination(*destination),
             },
             RouteRemovalCause::Evicted => DiagnosticEvent::RouteEvicted {
-                destination: host_destination(destination),
+                destination: host_destination(*destination),
             },
             RouteRemovalCause::InterfaceGone => DiagnosticEvent::RouteInterfaceGone {
-                destination: host_destination(destination),
+                destination: host_destination(*destination),
             },
             RouteRemovalCause::Dropped => DiagnosticEvent::RouteDropped {
-                destination: host_destination(destination),
+                destination: host_destination(*destination),
             },
         },
     })

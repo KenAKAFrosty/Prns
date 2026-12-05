@@ -50,7 +50,9 @@ impl FileStore {
         self.dir.join(region_file_name(region))
     }
 
-    fn ensure_dir(&mut self) -> Result<(), FileStoreError> {
+    /// Creates the store directory owner-only and confirms its durable path, once per store.
+    /// An owner can take a lock inside the directory before any snapshot is written.
+    pub fn prepare_directory(&mut self) -> Result<(), FileStoreError> {
         if self.dir_ready {
             return Ok(());
         }
@@ -83,7 +85,7 @@ impl FileStore {
         snapshot: &[u8],
         confirm: impl FnOnce(&Path) -> std::io::Result<()>,
     ) -> Result<(), FileStoreError> {
-        self.ensure_dir()?;
+        self.prepare_directory()?;
         let final_path = self.path_for(region);
         let staging_path = self.dir.join(format!(
             ".{}.{}.staging",

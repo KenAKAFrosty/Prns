@@ -1260,3 +1260,29 @@ setup = "Install Rust with rustup and the Xcode command-line tools. Pass --catal
 [[internal]]
 path = "tools/uniffi/tooling.py"
 reason = "Pinned UniFFI 0.31.2 generation, Kotlin checksum backport and Swift consumer compilation shared by the uniffi tasks and their tests."
+
+[[internal]]
+path = "tools/repo/host_contract/remote_control.py"
+reason = "Schema-owned typed RemoteControl extension transport generation."
+
+[[internal]]
+path = "tools/repo/host_contract/extensions.py"
+reason = "Native extension source and target availability validation for host-contract generation."
+
+[[internal]]
+path = "tools/repo/host_contract/formatting.py"
+reason = "Shared Rust formatting for canonical host-contract generated output."
+
+[[internal]]
+path = "tools/repo/host_contract/uniffi.py"
+reason = "Shared schema-owned UniFFI transport and React Native adapter generation."
+
+[[task]]
+id = "repo.host-uniffi.check"
+summary = "Build the default native image and verify generated UniFFI transport through persistent two-node foreign conformance."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python3", "tools/repo/check-host-uniffi.py"]
+requires = ["cargo", "python3", "rustc"]
