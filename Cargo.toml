@@ -9,6 +9,7 @@ members = [
     "prns-nrf-dfu",
     "prns-nrf-dfu-wasm",
     "prns-runtime/core",
+    "prns-storage",
     "personal-hopspot/builder",
     "personal-hopspot/assurance",
     "personal-hopspot/assurance-kernel",

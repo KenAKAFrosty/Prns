@@ -139,6 +139,7 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
                 "prns-macros/",
                 "prns-host/core/",
                 "prns-runtime/core/",
+                "prns-storage/",
                 "personal-hopspot/core/",
                 "personal-hopspot/sdk/hopspot/",
                 "prns-flash-manifest/",

@@ -3564,6 +3564,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "prns-storage"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+]
+
+[[package]]
 name = "prns-tools-command"
 version = "0.1.0"
 

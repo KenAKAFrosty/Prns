@@ -129,6 +129,7 @@ cargo_manifests = [
     "prns-runtime/core/Cargo.toml",
     "prns-runtime/impls/embassy/Cargo.toml",
     "prns-runtime/impls/tokio/Cargo.toml",
+    "prns-storage/Cargo.toml",
     "prns-wasm/Cargo.toml",
     "prnsd/Cargo.toml",
     "prnsd/command/Cargo.toml",

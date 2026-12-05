@@ -1,0 +1,16 @@
+[package]
+name = "prns-storage"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+publish = false
+description = "A bounded single-thread worker for blocking storage jobs, and private-file helpers"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["fs", "process", "std"] }
+
+[lints]
+workspace = true

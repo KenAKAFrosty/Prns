@@ -13257,6 +13257,7 @@
           "net",
           "netlink",
           "no_std",
+          "prctl",
           "std",
           "xdp"
         ],
@@ -13271,6 +13272,7 @@
           "net",
           "netlink",
           "no_std",
+          "prctl",
           "std",
           "xdp"
         ],
@@ -21700,6 +21702,7 @@
           "fs",
           "mm",
           "net",
+          "process",
           "std",
           "time"
         ],
@@ -21710,6 +21713,7 @@
           "fs",
           "mm",
           "net",
+          "process",
           "std",
           "time"
         ],
