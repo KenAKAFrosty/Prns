@@ -61,7 +61,7 @@ use prns_host::{
     SerialLineConfig, SerialParity, SerialStopBits, SingleDestinationConfig,
     WebSocketFramingSelection,
 };
-use prns_host_native::{
+use prns_host_runtime::{
     CommandWait, NativeHost, NativeSnapshotError, NativeStartError, NativeSubmitError,
 };
 
@@ -1576,25 +1576,25 @@ fn event_limit(configured: Option<u32>, default: usize, name: &str) -> CodeResul
 fn native_start_error(error: NativeStartError) -> crate::errors::CodeError {
     let detail = format!("{error:?}");
     let code = match error {
-        NativeStartError::Identity(prns_host_native::IdentityStartError::EntropyUnavailable) => {
+        NativeStartError::Identity(prns_host_runtime::IdentityStartError::EntropyUnavailable) => {
             ErrorCode::EntropyUnavailable
         }
-        NativeStartError::Identity(prns_host_native::IdentityStartError::PermissionDenied {
+        NativeStartError::Identity(prns_host_runtime::IdentityStartError::PermissionDenied {
             ..
         })
         | NativeStartError::Persistence(
-            prns_host_native::PersistenceStartError::PermissionDenied { .. },
+            prns_host_runtime::PersistenceStartError::PermissionDenied { .. },
         ) => ErrorCode::PermissionDenied,
         NativeStartError::Identity(
-            prns_host_native::IdentityStartError::Malformed { .. }
-            | prns_host_native::IdentityStartError::InvalidMaterial,
+            prns_host_runtime::IdentityStartError::Malformed { .. }
+            | prns_host_runtime::IdentityStartError::InvalidMaterial,
         ) => ErrorCode::InvalidIdentityFile,
-        NativeStartError::Identity(prns_host_native::IdentityStartError::Unavailable {
+        NativeStartError::Identity(prns_host_runtime::IdentityStartError::Unavailable {
             ..
         })
         | NativeStartError::Persistence(
-            prns_host_native::PersistenceStartError::NotDirectory { .. }
-            | prns_host_native::PersistenceStartError::Unavailable { .. },
+            prns_host_runtime::PersistenceStartError::NotDirectory { .. }
+            | prns_host_runtime::PersistenceStartError::Unavailable { .. },
         ) => ErrorCode::Unavailable,
         NativeStartError::TimedOut => ErrorCode::StartTimeout,
         NativeStartError::MissingCapabilities(_)

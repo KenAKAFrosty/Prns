@@ -44,7 +44,7 @@ use prns_host_core::{
     StopReason as AbiStopReason, StopReason, WebSocketFramingSelection, HOST_CONTRACT,
     HOST_SCHEMA_VERSION, SAFE_INT_MAX, SAFE_INT_MIN, SAFE_UINT_MAX,
 };
-use prns_host_native::{
+use prns_host_runtime::{
     CommandHandle, CommandWait, IdentityStartError, NativeEventSink, NativeHost,
     NativeSnapshotError, NativeStartError, NativeSubmitError, NativeUpload, PersistenceStartError,
     UploadWriteError,

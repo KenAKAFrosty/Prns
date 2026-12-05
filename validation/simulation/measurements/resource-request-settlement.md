@@ -23,13 +23,13 @@ Commands from the repository root:
 
 ```console
 cargo fmt --all --check
-cargo fmt --manifest-path prns-host/impls/native/Cargo.toml --check
+cargo fmt --manifest-path prns-host/impls/runtime/Cargo.toml --check
 cargo fmt --manifest-path prns-napi/Cargo.toml --check
 cargo fmt --manifest-path prns-wasm/Cargo.toml --check
 cargo test --locked -p prns-core routing::links::resources::settlement
 cargo clippy --locked -p prns-core -p prns-simulation --all-targets --features controlled-time -- -D warnings
 cargo check --locked -p prns-core --no-default-features
-cargo check --locked --manifest-path prns-host/impls/native/Cargo.toml --all-targets
+cargo check --locked --manifest-path prns-host/impls/runtime/Cargo.toml --all-targets
 cargo check --locked --manifest-path prns-napi/Cargo.toml --all-targets
 cargo check --locked --manifest-path prns-wasm/Cargo.toml --target wasm32-unknown-unknown
 cargo test --locked

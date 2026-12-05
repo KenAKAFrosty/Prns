@@ -45,7 +45,7 @@ GRAPHS = (
     ("Node addon Windows", "prns-napi/Cargo.toml", "x86_64-pc-windows-msvc"),
     (
         "Host SDK native",
-        "prns-host/impls/native/Cargo.toml",
+        "prns-host/impls/runtime/Cargo.toml",
         "x86_64-unknown-linux-gnu",
     ),
     ("nRF52840", "personal-hopspot/embedded/nrf52840/Cargo.toml", "thumbv7em-none-eabihf"),

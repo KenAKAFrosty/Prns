@@ -22,7 +22,7 @@ The C capsule is the native-language boundary. Rust enums, allocators, futures, 
 | Layer | Owns |
 | --- | --- |
 | `core` | Stable vocabulary, limits, lifecycle, admission policy, and backend-independent event semantics |
-| `impls/native` | The real threaded/Tokio host, semantic configuration, bounded command submission, and interruptible waits |
+| `impls/runtime` | The real threaded/Tokio host, semantic configuration, bounded command submission, and interruptible waits |
 | `impls/cooperative` | Explicit time and entropy for browsers, embedded executors, and caller-driven hosts |
 | `impls/tokio` | Blocking and asynchronous native-host scheduling |
 | `abi/c` | Stable opaque handles, pull-based events/resources, panic containment, and ABI/version gates |
