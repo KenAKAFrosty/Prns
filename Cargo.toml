@@ -35,6 +35,7 @@ exclude = [
     "prns-ffi",
     "prns-napi",
     "prns-wasm",
+    "prns-identities",
     "prns-host/abi/c",
     "prns-host/impls/cooperative",
     "prns-host/impls/tokio",

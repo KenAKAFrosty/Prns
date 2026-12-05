@@ -31,20 +31,35 @@ class PrePushCiParityTests(unittest.TestCase):
             return set()
         return set(selected[0].command[4::2])
 
-    def test_contact_card_change_selects_its_suites_on_every_host(self) -> None:
-        expected = {
+    def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
+        contact_card = {
             "contact-card-tests",
             "contact-card-clippy",
             "contact-card-no-std",
             "contact-card-example",
         }
-        for system in ("Linux", "Darwin", "Windows"):
+        identities = {"identities-clippy"}
+        for system, host_identities in (
+            ("Linux", {"identities-tests-linux"}),
+            ("Darwin", {"identities-tests-macos"}),
+            ("Windows", set()),
+        ):
             with self.subTest(system=system):
                 self.assertEqual(
                     self.standalone_suites({"prns-contact-card/src/lib.rs"}, system),
-                    expected,
+                    contact_card | identities | host_identities,
                 )
         self.assertIn("root Clippy", self.gate_names({"prns-contact-card/src/lib.rs"}))
+
+    def test_identities_change_selects_only_identities_suites(self) -> None:
+        self.assertEqual(
+            self.standalone_suites({"prns-identities/src/lib.rs"}, "Darwin"),
+            {"identities-clippy", "identities-tests-macos"},
+        )
+        self.assertEqual(
+            self.standalone_suites({"prns-identities/core/src/lib.rs"}, "Linux"),
+            {"identities-clippy", "identities-tests-linux", "identities-no-std"},
+        )
 
     def test_unrelated_change_selects_no_standalone_suites(self) -> None:
         self.assertEqual(self.standalone_suites({"docs/index.md"}, "Linux"), set())

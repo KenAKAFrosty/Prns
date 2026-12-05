@@ -96,7 +96,14 @@ GRAPHS = (
     ),
     ("wasm", "prns-wasm/Cargo.toml", "wasm32-unknown-unknown"),
     ("nrf-dfu-browser", "prns-nrf-dfu-wasm/Cargo.toml", "wasm32-unknown-unknown"),
+    ("identity-catalog-linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("identity-catalog-macos", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
 )
+# Optional features a graph enables on its manifest's root package.
+GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
+    "identity-catalog-linux": ("contact-card",),
+    "identity-catalog-macos": ("contact-card",),
+}
 UNSAFE_EXCEPTIONS = {
     "prns-core",
     "prns-ffi",
@@ -112,7 +119,7 @@ UNDOCUMENTED_UNSAFE_POLICY_EXCEPTIONS = {"prns-host-c"}
 VENDOR_DIR_NAME = "vendor"
 
 
-def run_metadata(manifest: str, target: str) -> dict:
+def run_metadata(manifest: str, target: str, features: tuple[str, ...]) -> dict:
     command = [
         "cargo",
         "metadata",
@@ -124,6 +131,8 @@ def run_metadata(manifest: str, target: str) -> dict:
         "--manifest-path",
         str(ROOT / manifest),
     ]
+    if features:
+        command.extend(["--features", ",".join(features)])
     process = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
     if process.returncode:
         sys.stderr.write(process.stderr)
@@ -298,7 +307,7 @@ def lint_policy_declared(manifest_path: Path, group: str, lint: str) -> bool:
 def build_snapshot() -> dict:
     packages: dict[str, dict] = {}
     for graph, manifest, target in GRAPHS:
-        metadata = run_metadata(manifest, target)
+        metadata = run_metadata(manifest, target, GRAPH_FEATURES.get(graph, ()))
         by_id = {package["id"]: package for package in metadata["packages"]}
         nodes = metadata.get("resolve", {}).get("nodes", [])
         node_by_id = {node["id"]: node for node in nodes}
@@ -337,6 +346,7 @@ def build_snapshot() -> dict:
         "generator": "validation/security/unsafe-audit.py",
         "graphs": [
             {"name": name, "manifest": manifest, "target": target}
+            | ({"features": list(GRAPH_FEATURES[name])} if name in GRAPH_FEATURES else {})
             for name, manifest, target in GRAPHS
         ],
         "unsafe_exceptions": sorted(UNSAFE_EXCEPTIONS),

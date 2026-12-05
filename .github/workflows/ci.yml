@@ -471,6 +471,13 @@ jobs:
               --suite contact-card-clippy
               --suite contact-card-no-std
               --suite contact-card-example
+              --suite identities-tests-linux
+              --suite identities-clippy
+              --suite identities-no-std
+          - platform: macos
+            runner: macos-latest
+            suites: >-
+              --suite identities-tests-macos
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -486,6 +493,9 @@ jobs:
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
         with:
           shared-key: standalone-libraries-v1
+          workspaces: |
+            .
+            prns-identities
       - name: Run registered validation suites
         run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
       - name: Retain validation evidence
@@ -520,6 +530,7 @@ jobs:
           workspaces: |
             .
             prns-config
+            prns-identities
             prns-napi
             prnsd
       - name: Prove and check the advertised MSRV
@@ -533,6 +544,8 @@ jobs:
         working-directory: prns-napi
       - run: cargo check --workspace --locked
         working-directory: prnsd
+      - run: cargo check --workspace --all-features --locked
+        working-directory: prns-identities
 
   embedded-resource-selection:
     runs-on: ubuntu-24.04

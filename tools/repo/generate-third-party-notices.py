@@ -116,7 +116,14 @@ GRAPHS = (
         "personal-hopspot/flasher/Cargo.toml",
         "x86_64-pc-windows-msvc",
     ),
+    ("identity catalog Linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("identity catalog macOS", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
 )
+# Optional features a graph enables on its manifest's root package.
+GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
+    "identity catalog Linux": ("contact-card",),
+    "identity catalog macOS": ("contact-card",),
+}
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),
     ("com.github.mik3y:usb-serial-for-android:3.7.0", "MIT"),
@@ -310,6 +317,7 @@ def generate_graph(
     directory: Path,
     cargo_home: Path,
     binary: str,
+    features: tuple[str, ...],
 ) -> dict:
     output = directory / f"about-{len(list(directory.iterdir()))}.json"
     command = [
@@ -329,6 +337,8 @@ def generate_graph(
         "--output-file",
         str(output),
     ]
+    if features:
+        command.extend(["--features", ",".join(features)])
     process = subprocess.run(
         command,
         cwd=ROOT,
@@ -358,7 +368,9 @@ def notice_bundle() -> str:
             if manifest not in fetched_manifests:
                 fetch_manifest(manifest, cargo_home)
                 fetched_manifests.add(manifest)
-            data = generate_graph(manifest, target, directory, cargo_home, binary)
+            data = generate_graph(
+                manifest, target, directory, cargo_home, binary, GRAPH_FEATURES.get(graph, ())
+            )
             for license_info in data["licenses"]:
                 text = normalized_notice_text(license_info["text"])
                 key = (license_info["id"], text)
@@ -417,7 +429,8 @@ def notice_bundle() -> str:
         "",
     ]
     for graph, manifest, target in GRAPHS:
-        lines.append(f"- {graph}: `{manifest}` (`{target}`, locked resolution)")
+        features = "".join(f", feature `{feature}`" for feature in GRAPH_FEATURES.get(graph, ()))
+        lines.append(f"- {graph}: `{manifest}` (`{target}`{features}, locked resolution)")
     lines.extend(["", "## Website JavaScript runtime", ""])
     lines.extend(
         [
