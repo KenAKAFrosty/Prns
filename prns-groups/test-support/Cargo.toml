@@ -7,12 +7,20 @@ rust-version.workspace = true
 publish = false
 description = "Shared fixtures for prns-groups integration tests and examples"
 
+[features]
+# Client-level helpers that link prns-groups itself. Transport tests leave this
+# off so they do not build the client crate.
+client = ["dep:prns-groups", "dep:prns-groups-service", "dep:redb"]
+
 [dependencies]
+prns-groups = { path = "..", default-features = false, features = ["text", "dev-fixtures"], optional = true }
 prns-groups-core = { path = "../core" }
+prns-groups-service = { path = "../service", optional = true }
 prns-groups-reticulum = { path = "../transport/reticulum", default-features = false, features = ["network"] }
 prns-host = { path = "../../prns-host/core" }
 prns-host-runtime = { path = "../../prns-host/impls/runtime" }
 personal-rns = { path = "../../personal-rns", default-features = false, features = ["tokio-host"] }
+redb = { version = "=4.2.0", optional = true }
 tokio = { version = "1", default-features = false, features = ["macros", "rt", "sync", "time"] }
 
 [lints]

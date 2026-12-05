@@ -3,4 +3,8 @@
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+#[cfg(feature = "client")]
+pub mod harness;
+#[cfg(feature = "client")]
+pub mod telemetry;
 pub mod wire;

@@ -2282,6 +2282,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "prns-groups"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "futures-util",
+ "getrandom 0.2.17",
+ "log",
+ "personal-rns",
+ "prns-contact-card",
+ "prns-group-text",
+ "prns-groups",
+ "prns-groups-core",
+ "prns-groups-mls",
+ "prns-groups-reticulum",
+ "prns-groups-service",
+ "prns-groups-store",
+ "prns-groups-store-redb",
+ "prns-groups-test-support",
+ "prns-host",
+ "prns-host-runtime",
+ "prns-runtime",
+ "prns-storage",
+ "redb",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "uniffi",
+ "zeroize",
+]
+
+[[package]]
 name = "prns-groups-core"
 version = "0.1.0"
 dependencies = [
@@ -2371,10 +2405,13 @@ name = "prns-groups-test-support"
 version = "0.1.0"
 dependencies = [
  "personal-rns",
+ "prns-groups",
  "prns-groups-core",
  "prns-groups-reticulum",
+ "prns-groups-service",
  "prns-host",
  "prns-host-runtime",
+ "redb",
  "tokio",
 ]
 
@@ -2491,6 +2528,14 @@ dependencies = [
  "prns-runtime",
  "rtrb",
  "tokio",
+]
+
+[[package]]
+name = "prns-storage"
+version = "0.1.0"
+dependencies = [
+ "redb",
+ "rustix",
 ]
 
 [[package]]
