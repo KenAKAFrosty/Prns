@@ -45,6 +45,15 @@ dependencies, and checks advisories, licenses, sources, and bans with cargo-deny
   face. Both use the blocking StatusNotifier backend in `ksni 0.3.6`; tray-icon remains
   target-scoped to macOS and Windows.
 
+## Accepted advisories
+
+- RUSTSEC-2026-0574 through RUSTSEC-2026-0582 for `heapless 0.8.0`, which has no patched
+  release. `prns-core`, `prns-runtime`, the embassy crates, Hopspot and `usb-device` use its
+  `Vec`, `String`, `Deque` push/pop and `FnvIndexMap` insert/get. No element type has a
+  panicking `Drop`, maps hold a few dozen entries at most, and nothing calls the other affected
+  functions. Moving to heapless 0.9 changes types in `prns-core`'s public API. Each `ignore`
+  entry in `deny.toml` gives its reason; remove them when heapless 0.8 leaves every graph.
+
 The allowlist in `deny.toml` is a permissive-by-default policy: every unlisted expression fails.
 GPL, LGPL, AGPL, and unknown licenses are not accepted. Package-scoped additions are `ksni 0.3.6`
 under Unlicense, `nrf-softdevice-s140 0.1.2` under the hash-pinned Nordic terms, and the exact
