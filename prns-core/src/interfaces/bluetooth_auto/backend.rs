@@ -1,5 +1,6 @@
 use super::handshake::{Control, L2capPlan, LinkCapabilities, PeerProtocol};
 use super::identity::{BleAddress, BleIdentity};
+use super::liveness::LivenessMode;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AdvertisingMode {
@@ -35,6 +36,13 @@ impl RadioMode {
     pub const fn is_on(self) -> bool {
         matches!(self, Self::On)
     }
+}
+
+/// Whether new sessions advertise and negotiate the liveness protocol.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionLiveness {
+    Legacy,
+    Negotiated,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -77,6 +85,16 @@ pub trait BleBackend<const MAX_PEERS: usize> {
     /// A blocked backend is reported as a failed interface without bringing up the radio.
     fn blocked(&self) -> Option<&'static str> {
         None
+    }
+
+    /// Opt in only when the caller drives the negotiated session-liveness protocol.
+    /// Configure this before starting the radio. Backends default to legacy behavior;
+    /// a failed opt-in must not advertise support. Existing sessions keep their mode.
+    async fn set_session_liveness(
+        &mut self,
+        _liveness: SessionLiveness,
+    ) -> Result<(), Self::Error> {
+        Ok(())
     }
 
     async fn set_advertising(&mut self, mode: AdvertisingMode) -> Result<(), Self::Error>;
@@ -139,11 +157,17 @@ pub struct BleLinkParts<S, T, C> {
 
 /// Transport-only access to the existing native control channel.
 ///
-/// Retaining this owner adds no protocol of its own. Send completion has
+/// Retaining this owner does not negotiate a liveness protocol. Send completion has
 /// the backend's existing semantics; queue admission is not proof of remote receipt.
 #[allow(async_fn_in_trait)]
 pub trait BleControl {
     type Error: core::fmt::Debug;
+
+    /// Capability evidence for this exact physical session, never cached by address.
+    /// A listener remains passive until a valid probe proves peer support on this session.
+    fn liveness_mode(&self) -> LivenessMode {
+        LivenessMode::Disabled
+    }
 
     /// Unless the backend explicitly supports resumable sends, keep a started
     /// send alive until completion or retirement of the entire session.
