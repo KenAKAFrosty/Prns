@@ -12,6 +12,28 @@ Download the [latest release](https://github.com/KenAKAFrosty/Prns/releases) for
 prnsd
 ```
 
+### Nix
+
+For users who already use Nix with flakes enabled, the repository exposes the
+prebuilt `prnsd` release binary as a flake output:
+
+```bash
+# Run without installing
+nix run github:KenAKAFrosty/Prns
+
+# Install into your profile
+nix profile add github:KenAKAFrosty/Prns
+
+# Explicitly choose the prebuilt binary output
+nix run github:KenAKAFrosty/Prns#prebuilt
+```
+
+The flake tracks the default branch and is automatically bumped when a release
+carrying the complete set of native `prnsd` archives is published. Release
+tags are cut before that bump lands, so `github:KenAKAFrosty/Prns/vX.Y.Z` is
+not a valid pin for the prebuilt flake; use a specific commit SHA if you need
+reproducibility.
+
 The `v0.3.7` archives are not platform-vendor-signed, so the first launch of a downloaded binary may trigger Windows SmartScreen. Do **More info → Run anyway**. On macOS, Gatekeeper wants a right-click **Open** the first time. Every release is checksummed, Minisign-signed, and GitHub-attested instead. [Verify release artifacts](../docs/release.md#verify-release-artifacts) walks the whole chain, including the Windows `Get-FileHash` comparison against `SHA256SUMS.txt`. If security software later asks about `prnsd-managed.exe`, that is the daemon's own staged copy of its binary, part of the managed lifecycle.
 
 It starts with your existing Reticulum configuration from the standard location, and writes its built-in one there first if the machine has never had one. Running `prnsd` again attaches to the daemon already running, and Ctrl-C detaches without stopping it. Three more verbs round out the lifecycle:

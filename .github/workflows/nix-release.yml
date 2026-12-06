@@ -1,0 +1,217 @@
+---
+# yamllint disable rule:line-length
+name: Update Nix flake
+
+"on":
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: nix-flake-release
+  cancel-in-progress: true
+
+jobs:
+  update-flake:
+    name: Bump prnsd flake hashes if lagging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.repository == 'KenAKAFrosty/Prns'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa   # v23
+
+      - name: Check for lag and rewrite flake.nix
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET_MAP: |
+            x86_64-linux|x86_64-unknown-linux-gnu
+            aarch64-linux|aarch64-unknown-linux-gnu
+            x86_64-darwin|x86_64-apple-darwin
+            aarch64-darwin|aarch64-apple-darwin
+        run: |
+          set -euo pipefail
+          python3 <<'PYEOF'
+          import json, os, re, subprocess, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          asset_map = {}
+          for line in os.environ["ASSET_MAP"].splitlines():
+              line = line.strip()
+              if line and not line.startswith("#"):
+                  sys_, target = line.split("|", 1)
+                  asset_map[sys_.strip()] = target.strip()
+
+          def matches_for(names, sys_):
+              target = asset_map[sys_]
+              return sorted(
+                  name for name in names
+                  if name.startswith("prnsd-")
+                  and target in name
+                  and name.endswith(".tar.gz")
+              )
+
+          def candidate_release(release):
+              names = {asset["name"] for asset in release.get("assets", [])}
+              matched_targets = set(asset_map.values())
+              ignored = ("pc-windows", "windows", "-source", "source-code")
+              unmatched = [
+                  name for name in sorted(names)
+                  if name.startswith("prnsd-")
+                  and name.endswith((".tar.gz", ".zip"))
+                  and not any(target in name for target in matched_targets)
+                  and not any(part in name.lower() for part in ignored)
+              ]
+              if unmatched:
+                  raise SystemExit(
+                      "release has prnsd platform archives not covered by "
+                      f"ASSET_MAP: {', '.join(unmatched)}"
+                  )
+              matches = {sys_: matches_for(names, sys_) for sys_ in asset_map}
+              if all(len(items) == 1 for items in matches.values()):
+                  return {sys_: items[0] for sys_, items in matches.items()}
+              return None
+
+          if os.environ["GITHUB_EVENT_NAME"] == "release":
+              event = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+              candidates = [event["release"]]
+          else:
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/releases?per_page=20",
+                  headers=headers,
+              )
+              with urllib.request.urlopen(req) as response:
+                  candidates = json.load(response)
+
+          release = None
+          assets = None
+          for candidate in candidates:
+              if candidate.get("draft"):
+                  continue
+              assets = candidate_release(candidate)
+              if assets:
+                  release = candidate
+                  break
+
+          if not release:
+              print("No recent release carries a complete set of prnsd native archives; nothing to do.")
+              raise SystemExit(0)
+
+          tag = release["tag_name"]
+          first_sys = next(iter(asset_map))
+          first_asset = assets[first_sys]
+          first_target = asset_map[first_sys]
+          version_match = re.match(
+              r"prnsd-(.+)-" + re.escape(first_target) + r"\.tar\.gz$",
+              first_asset,
+          )
+          if not version_match:
+              raise SystemExit(f"could not derive prnsd version from {first_asset}")
+          version = version_match.group(1)
+          expected_tag = f"v{version}"
+          if tag != expected_tag:
+              raise SystemExit(
+                  f"release tag {tag} does not match the flake URL scheme {expected_tag}"
+              )
+
+          sha256sums_url = next(
+              (asset.get("browser_download_url") for asset in release["assets"]
+               if asset["name"] == "SHA256SUMS.txt"),
+              None,
+          )
+          expected_hashes = {}
+          if sha256sums_url:
+              with urllib.request.urlopen(sha256sums_url) as response:
+                  for line in response.read().decode().splitlines():
+                      parts = line.split(None, 1)
+                      if len(parts) == 2:
+                          expected_hashes[parts[1].strip()] = "sha256:" + parts[0]
+
+          def prefetch(sys_, asset):
+              url = f"https://github.com/{repo}/releases/download/{tag}/{asset}"
+              cmd = ["nix", "store", "prefetch-file", "--json", "--hash-type", "sha256"]
+              expected = expected_hashes.get(asset)
+              if expected:
+                  cmd += ["--expected-hash", expected]
+              cmd += [url]
+              return json.loads(subprocess.check_output(cmd))["hash"]
+
+          first_hash = prefetch(first_sys, first_asset)
+          src = open("flake.nix").read()
+          hash_pattern = re.compile(
+              r'("' + re.escape(first_sys) + r'" = \{[^}]*sha256 = ")([^"]*)(")',
+              re.S,
+          )
+          match = hash_pattern.search(src)
+          if not match:
+              raise SystemExit(f"could not find hash for {first_sys} in flake.nix")
+          current_hash = match.group(2)
+
+          version_match = re.search(r'version = "([^"]+)";', src)
+          current_version = version_match.group(1) if version_match else None
+
+          print(f"flake.nix hash for {first_sys}: {current_hash}")
+          print(f"{tag} hash for {first_sys}: {first_hash}")
+          if current_hash == first_hash and current_version == version:
+              print("flake.nix is up to date; nothing to do.")
+              raise SystemExit(0)
+
+          src, count = re.subn(r'version = "[^"]*";', f'version = "{version}";', src, count=1)
+          if count != 1:
+              raise SystemExit("could not find the flake version field")
+
+          for sys_ in asset_map:
+              asset = assets[sys_]
+              sri = first_hash if sys_ == first_sys else prefetch(sys_, asset)
+              pattern = re.compile(r'("' + re.escape(sys_) + r'" = \{[^}]*\})', re.S)
+
+              def replace(block):
+                  text = block.group(1)
+                  text = re.sub(r'file = "[^"]*";', f'file = "{asset}";', text, count=1)
+                  text = re.sub(r'sha256 = "[^"]*";', f'sha256 = "{sri}";', text, count=1)
+                  return text
+
+              src, count = pattern.subn(replace, src, count=1)
+              if count != 1:
+                  raise SystemExit(f"could not find hash entry for {sys_} in flake.nix")
+              print(f"  {sys_}: {asset} -> {sri}")
+
+          open("flake.nix", "w").write(src)
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("LAGGING=yes\n")
+              env.write(f"VERSION={version}\n")
+          print(f"bumped flake.nix to prnsd {version} from {tag}")
+          PYEOF
+
+      - name: Open PR
+        if: env.LAGGING == 'yes'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1   # v8.1.3
+        with:
+          commit-message: "chore(nix): bump prnsd flake to v${{ env.VERSION }}"
+          title: "chore(nix): bump prnsd flake to v${{ env.VERSION }}"
+          branch: chore/nix-flake-prnsd-v${{ env.VERSION }}
+          base: main
+          body: |
+            Auto-generated by the `Update Nix flake` workflow.
+
+            The latest release carrying a complete set of `prnsd` native archives has hashes that differ from `flake.nix`. This PR refreshes the per-platform SRI hashes, asset names, and package version by prefetching the release assets. Hashes are cross-checked against `SHA256SUMS.txt` when that checksum manifest is published.
+
+            Note: PRs opened by `GITHUB_TOKEN` do not trigger downstream workflow runs. Review the diff before merging — it should be a version bump plus per-platform hash refresh with no source changes.
