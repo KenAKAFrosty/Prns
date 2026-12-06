@@ -50,3 +50,7 @@ benchmarks/.benchmark-runs/
 # Reticulum runtime storage (per-node identity + state); regenerated at runtime
 **/.reticulum/
 **/.wrangler/
+
+# Nix build result symlinks
+/result
+/result-*
