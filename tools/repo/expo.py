@@ -23,6 +23,7 @@ def verify() -> None:
     run("npm", "--prefix", SDK, "test")
     run(sys.executable, "-m", "unittest", "discover", "-s", SDK / "tools", "-p", "test_*.py")
     run(sys.executable, ROOT / "tools/uniffi/react_native.py", "check")
+    run(sys.executable, SDK / "tools/package_notices.py", "--check-inputs")
     run("npm", "pack", SDK, "--dry-run", "--ignore-scripts")
 
 
@@ -30,6 +31,8 @@ COMMANDS = {
     "generate": lambda extra: run(sys.executable, SDK / "tools/generate.py", "generate", *extra),
     "check": lambda extra: run(sys.executable, SDK / "tools/generate.py", "generate", "--check", *extra),
     "verify": lambda extra: verify(),
+    "notices": lambda extra: run(sys.executable, SDK / "tools/package_notices.py", "--write", *extra),
+    "notices-check": lambda extra: run(sys.executable, SDK / "tools/package_notices.py", *extra),
 }
 
 

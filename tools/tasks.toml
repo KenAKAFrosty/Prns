@@ -521,13 +521,33 @@ requires = ["cargo", "git", "python", "rustc"]
 
 [[task]]
 id = "repo.expo.verify"
-summary = "Type-check, compile and test the Expo SDK and verify its pinned runtime and patch inputs."
+summary = "Type-check, compile and test the Expo SDK and verify its pinned runtime, patch and notice inputs."
 domain = "repo"
 effect = "workspace-write"
 platforms = ["any"]
 audience = ["developer", "ci", "release"]
 entrypoint = ["python", "tools/repo/expo.py", "verify"]
 requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.expo.notices.generate"
+summary = "Regenerate the Expo SDK's packaged third-party notices and source record for its selected image."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "notices"]
+requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.expo.notices.check"
+summary = "Verify the Expo SDK's packaged third-party notices and source record are current."
+domain = "repo"
+effect = "read-only"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "notices-check"]
+requires = ["cargo", "python"]
 
 [[task]]
 id = "repo.host-contract.generate"
@@ -1358,6 +1378,14 @@ reason = "Generator TypeScript emitter patch: escape FFI argument names that are
 [[internal]]
 path = "tools/uniffi/licenses/ubrn-MPL-2.0.txt"
 reason = "MPL-2.0 notice of the uniffi-bindgen-react-native runtime packages, checked by digest."
+
+[[internal]]
+path = "tools/uniffi/runtime_notices.py"
+reason = "Verified package identities, license notices and runtime patch of the uniffi-bindgen-react-native npm runtimes for the Expo SDK's notices."
+
+[[internal]]
+path = "tools/uniffi/runtime_source.py"
+reason = "Fetches the pinned upstream source of the uniffi-bindgen-react-native npm runtimes by digest and checks it against the published archives and the runtime patch."
 
 [[internal]]
 path = "tools/repo/host_contract/connections.py"

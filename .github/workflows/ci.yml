@@ -1261,9 +1261,11 @@ jobs:
           npm --prefix prns-js run build:code
           npm --prefix prns-expo ci --ignore-scripts --no-audit --no-fund
           npm --prefix prns-expo run patch:runtime
+      - name: Install selected SDK notice collector
+        run: cargo install cargo-about --version 0.9.1 --locked --features cli
       - name: Verify SDK and standalone default image
         run: |
-          python3 validation/run.py run --suite expo-sdk --suite expo-generated --expected-sha "$GITHUB_SHA"
+          python3 validation/run.py run --suite expo-sdk --suite expo-generated --suite expo-notices --expected-sha "$GITHUB_SHA"
       - name: Verify native sessions and foreign conformance
         run: python3 validation/run.py run --suite host-native-session --suite host-uniffi-session --suite host-uniffi-conformance --expected-sha "$GITHUB_SHA"
       - name: Upload SDK validation evidence

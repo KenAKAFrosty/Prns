@@ -12,8 +12,6 @@ if [[ "$(cargo about --version 2>/dev/null || true)" != "cargo-about 0.9.1" ]]; 
     exit 2
 fi
 
-python3 "$root/validation/security/license-policy-parity.py"
-
 # name|manifest|target|optional comma-separated features
 graphs=(
     "engine|Cargo.toml|x86_64-unknown-linux-gnu"
@@ -69,6 +67,8 @@ graphs=(
     "group-native-bindings-linux|prns-groups/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
     "group-native-bindings-macos|prns-groups/bindings/uniffi/image/Cargo.toml|aarch64-apple-darwin"
 )
+
+python3 "$root/validation/security/license-policy-parity.py" "${graphs[@]}"
 
 for graph in "${graphs[@]}"; do
     IFS='|' read -r name manifest target features <<<"$graph"

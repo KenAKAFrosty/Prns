@@ -157,7 +157,7 @@ def validate_release_sdk_bootstrap(text: str) -> list[str]:
     qualify = dict(workflow_jobs(text)).get("qualify", "")
     steps = re.split(r"(?m)(?=^      - )", qualify)
     setup = next((step for step in steps if "npm --prefix prns-expo ci" in step), "")
-    condition = "if: matrix.id == 'expo-sdk' || matrix.id == 'expo-generated'"
+    condition = "if: matrix.id == 'expo-sdk' || matrix.id == 'expo-generated' || matrix.id == 'expo-notices'"
     if condition not in setup:
         return ["release-readiness.yml must bootstrap all standalone SDK source suite IDs"]
 
@@ -183,6 +183,11 @@ def validate_release_sdk_bootstrap(text: str) -> list[str]:
     execution = qualify.find("name: Run exact-SHA suite")
     if not 0 <= node < bootstrap < execution:
         errors.append("release-readiness.yml must bootstrap the SDK before running its suite")
+    collector = next((step for step in steps if "name: Prepare selected SDK notice collector" in step), "")
+    if ("if: matrix.id == 'expo-notices'" not in collector
+            or "cargo install cargo-about --version 0.9.1 --locked --features cli" not in collector
+            or not bootstrap < qualify.find(collector) < execution):
+        errors.append("release-readiness.yml must prepare the selected SDK notice collector before its suite")
     if f'RUSTUP_TOOLCHAIN: {toolchain["rust"]}' not in qualify:
         errors.append("release-readiness.yml must run SDK suites with the reviewed Rust toolchain")
     return errors
@@ -764,7 +769,9 @@ def validate() -> list[str]:
         )):
             errors.append(f"release-critical does not require standalone SDK lane {job}")
     sdk_job = ci_jobs.get("expo-sdk", "")
-    for suite in ("expo-sdk", "expo-generated", "host-native-session",
+    if "cargo install cargo-about --version 0.9.1 --locked --features cli" not in sdk_job:
+        errors.append("standalone SDK CI omits the selected notice collector")
+    for suite in ("expo-sdk", "expo-generated", "expo-notices", "host-native-session",
                   "host-uniffi-session", "host-uniffi-conformance"):
         if f"--suite {suite}" not in sdk_job:
             errors.append(f"standalone SDK CI omits validation suite {suite}")

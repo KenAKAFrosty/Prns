@@ -2801,8 +2801,20 @@ platform = "any"
 toolchain = "node"
 timeout_seconds = 300
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.verify"]
-inputs = ["prns-expo", "prns-js/src", "prns-js/package.json", "prns-host/bindings/uniffi", "prns-host/schema", "tools/uniffi", "prns-host/platform/android/bluetooth", "tools/repo/expo.py"]
+inputs = ["prns-expo", "prns-js/src", "prns-js/package.json", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-host", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/repo/expo.py", "tools/repo/generate-third-party-notices.py"]
 artifacts = "validation-artifacts/results/expo-sdk"
+
+[[suite]]
+id = "expo-notices"
+domain = "security"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.notices.check"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-expo", "prns-host", "prns-core", "prns-runtime", "personal-rns", "prns-interfaces", "prns-ffi", "prns-config", "prns-macros", "LICENSE-APACHE", "LICENSE-MIT", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/repo/generate-third-party-notices.py", "validation/security/mpl_sources.py", "release/licenses/rust-mpl-sources.json", "about.toml", "tools/repo/expo.py"]
+artifacts = "validation-artifacts/results/expo-notices"
 
 [[suite]]
 id = "expo-generated"

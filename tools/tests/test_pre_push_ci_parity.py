@@ -150,6 +150,8 @@ class PrePushCiParityTests(unittest.TestCase):
                 }
                 with self.subTest(platform=platform, path=path):
                     self.assertEqual(self.sdk_suites({path}, platform), expected)
+        for path in ("validation/security/mpl_sources.py", "release/licenses/rust-mpl-sources.json"):
+            self.assertIn("third-party notice inputs", self.gate_names({path}))
 
     def test_sdk_suites_build_the_javascript_package_first(self) -> None:
         with mock.patch.object(parity.host_platform, "system", return_value="Darwin"):

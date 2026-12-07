@@ -57,10 +57,14 @@ dependencies, and checks advisories, licenses, sources, and bans with cargo-deny
 The allowlist in `deny.toml` is a permissive-by-default policy: every unlisted expression fails.
 GPL, LGPL, AGPL, and unknown licenses are not accepted. Package-scoped additions are `ksni 0.3.6`
 under Unlicense, `nrf-softdevice-s140 0.1.2` under the hash-pinned Nordic terms, and the exact
-`serialport 4.9.0` and `option-ext 0.2.0` dependencies under file-level MPL-2.0. Those narrow
-transport and tray boundaries are shipped with their source/license notices; MPL is not accepted
-generally. The SoftDevice source remains restricted to revision
-`47d6121c6e823120e8b883a7ac75f44ce7daa3aa`.
+`serialport 4.9.0` and `option-ext 0.2.0` dependencies under file-level MPL-2.0, as are the six
+UniFFI 0.31.2 runtime crates the generated bindings use unmodified (`uniffi`, `uniffi_core`,
+`uniffi_internal_macros`, `uniffi_macros`, `uniffi_meta` and `uniffi_pipeline`). Those narrow
+transport, tray and binding boundaries are shipped with their source/license notices; MPL is not
+accepted generally. The SoftDevice source remains restricted to revision
+`47d6121c6e823120e8b883a7ac75f44ce7daa3aa`. The notice generator also checks each selected MPL
+crate's registry archive against its reviewed digest in `release/licenses/rust-mpl-sources.json`
+and lists the archive link and checksum beside the license.
 
 ## Unsafe enforcement
 
@@ -104,7 +108,10 @@ same checked bundle.
 Android's `releaseRuntimeClasspath` must exactly match
 `personal-hopspot/mobile/android/dependencies/release-runtime.tsv`. The npm production graph must
 remain empty for `prns-wasm`; the website graph must exactly match the explicit browser-flasher
-allowlist and cannot contain a runtime CDN or the legacy ESP Web Tools engine.
+allowlist and cannot contain a runtime CDN or the legacy ESP Web Tools engine. The Expo SDK
+declares no npm dependencies; its two MPL-2.0 UniFFI runtime peers must resolve to the exact
+archives recorded in `validation/security/npm_lockfile.py`, and the SDK's own
+`THIRD_PARTY_NOTICES.md` carries their notices, source links and runtime patch.
 
 ## Pinned tools and remaining physical checks
 

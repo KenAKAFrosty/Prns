@@ -26,6 +26,10 @@ disabled); the generator does not patch installed packages.
 ``react_native.py check``, part of ``./tools/prns run repo.expo.verify``, checks the
 configured patches, the source license notice, archive integrity and package
 metadata. It does not check that an installed runtime is patched.
+``runtime_notices.py`` supplies the same verified package identities and runtime
+patch to the SDK's notices. The official npm archives omit standalone license
+files, so the notice is taken from the pinned upstream source. Notices keep
+unresolved license findings; generating them does not approve a release.
 """
 
 import argparse

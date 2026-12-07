@@ -543,7 +543,7 @@ class WorkflowSchedulingTests(unittest.TestCase):
             "wasm-auto-wifi", "wasm-casework", "wasm-events", "wasm-websocket",
             "flasher-web", "esp32-firmware-check", "shipping-firmware",
             "dependency-audit", "release-contracts",
-            "expo-sdk", "expo-generated",
+            "expo-sdk", "expo-notices", "expo-generated",
         })
         self.assertEqual(selected["uv"], {
             suite["id"] for suite in suites if suite["domain"] in {"oracles", "interop"}
@@ -685,6 +685,13 @@ class ReleaseSdkBootstrapTests(unittest.TestCase):
     def test_current_release_workflow_bootstraps_sdk(self) -> None:
         self.assertEqual(contracts.validate_release_sdk_bootstrap(self.workflow), [])
 
+    def test_rejects_missing_selected_sdk_notice_collector(self) -> None:
+        workflow = self.workflow.replace("if: matrix.id == 'expo-notices'", "if: false")
+        self.assertIn(
+            "release-readiness.yml must prepare the selected SDK notice collector before its suite",
+            contracts.validate_release_sdk_bootstrap(workflow),
+        )
+
     def test_rejects_running_sdk_suites_with_another_rust_toolchain(self) -> None:
         workflow = self.workflow.replace("      RUSTUP_TOOLCHAIN: 1.96.0\n", "      RUSTUP_TOOLCHAIN: 1.98.1\n")
         self.assertIn(
@@ -694,7 +701,7 @@ class ReleaseSdkBootstrapTests(unittest.TestCase):
 
     def test_rejects_nonexistent_sdk_matrix_group(self) -> None:
         workflow = self.workflow.replace(
-            "matrix.id == 'expo-sdk' || matrix.id == 'expo-generated'",
+            "matrix.id == 'expo-sdk' || matrix.id == 'expo-generated' || matrix.id == 'expo-notices'",
             "matrix.group == 'expo-sdk'",
         )
         self.assertEqual(

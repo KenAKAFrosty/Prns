@@ -114,6 +114,7 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             "personal-hopspot/embedded/nrf52840/vendor/nrf-softdevice/"
             "nrf-softdevice-s140-v6/LICENSE-NORDIC",
             "tools/repo/generate-third-party-notices.py",
+            "validation/security/mpl_sources.py",
         }
     ) or _has_prefix(paths, ("release/licenses/",))
     if notice_surface:

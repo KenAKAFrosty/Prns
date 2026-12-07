@@ -210,6 +210,7 @@ the runtime patch and the contracts before anything uses them.
 | `./tools/prns run repo.expo.check` | Check committed generated bindings against the pinned generator |
 | `./tools/prns run repo.expo.generate` | Regenerate them |
 | `./tools/prns run build.expo.apple-test` | Run the Swift helper tests (macOS) |
+| `./tools/prns run repo.expo.notices.check` | Check the SDK's notices for its selected image |
 
 ## Known limitations
 
@@ -225,3 +226,6 @@ the runtime patch and the contracts before anything uses them.
 ## Licenses and attribution
 
 The SDK is MIT OR Apache-2.0 except the runtime patch (MPL-2.0).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) lists every license in the
+selected native image and the runtime peers, with source links and the full
+patch text; `third-party-sources.json` records the exact inputs.
