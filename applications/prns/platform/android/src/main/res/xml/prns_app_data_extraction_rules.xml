@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 and later copy app data to a new phone even when backups are off.
+  The installation holds unencrypted keys and message stores, and the saved
+  startup choice only makes sense next to it, so neither leaves this phone.
+-->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="file" path="prns-app" />
+    <exclude domain="sharedpref" path="prns-app-startup.xml" />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="file" path="prns-app" />
+    <exclude domain="sharedpref" path="prns-app-startup.xml" />
+  </device-transfer>
+</data-extraction-rules>

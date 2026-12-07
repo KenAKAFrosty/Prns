@@ -14,3 +14,8 @@ prns-expo/android/src/main/java/rs/reticulum/prns/expo/NativeImage.generated.kt 
 # Byte-exact exports of the generic Android Bluetooth source owner.
 prns-expo/android/src/main/java/rs/reticulum/prns/bluetooth/** linguist-generated=true
 prns-expo/android/src/test/java/rs/reticulum/prns/bluetooth/** linguist-generated=true
+
+# PRNS Chat's TypeScript bindings are generated from its native image.
+applications/prns/bindings/typescript/** linguist-generated=true
+applications/prns/bindings/index.ts linguist-generated=true
+applications/prns/bindings/index.native.ts linguist-generated=true
