@@ -22830,21 +22830,7 @@
         "halow-appliance-manager": [
           "default",
           "std"
-        ]
-      },
-      "name": "serde_json",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "unsafe": {
-        "blocks": 12,
-        "externs": 0,
-        "functions": 0,
-        "impls": 0,
-        "tokens": 12
-      },
-      "version": "1.0.150"
-    },
-    {
-      "graphs": {
+        ],
         "halow-headless": [
           "default",
           "std"
@@ -22863,7 +22849,7 @@
         "impls": 0,
         "tokens": 17
       },
-      "version": "1.0.151"
+      "version": "1.0.157"
     },
     {
       "graphs": {
