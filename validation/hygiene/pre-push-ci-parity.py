@@ -62,6 +62,7 @@ def validation_command(suites: tuple[str, ...]) -> tuple[str, ...]:
 LIBRARY_SUITE_GATES = (
     ("standalone-libraries", "standalone library suites"),
     ("group-libraries", "group library suites"),
+    ("service-runtime", "service runtime suites"),
 )
 HOST_PLATFORMS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
 

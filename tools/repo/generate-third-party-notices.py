@@ -23,6 +23,7 @@ BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
 GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -137,6 +138,8 @@ GRAPHS = (
     ("Group local Rust consumer macOS", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
     ("Group native bindings Linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("Group native bindings macOS", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
+    ("Service runtime bindings Android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("Service runtime bindings iOS", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
@@ -148,6 +151,8 @@ GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
     "UniFFI host connections Android": ("connections",),
     "UniFFI host connections iOS": ("connections",),
     "Group headless peer": ("headless",),
+    "Service runtime bindings Android": ("archive", "text", "contact-card", "connections"),
+    "Service runtime bindings iOS": ("archive", "text", "contact-card", "connections"),
 }
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),

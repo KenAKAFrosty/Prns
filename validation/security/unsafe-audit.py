@@ -34,6 +34,7 @@ BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
 GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("host-c-linux", "prns-host/abi/c/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -124,6 +125,8 @@ GRAPHS = (
     ("group-native-local-macos", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
     ("group-native-bindings-linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("group-native-bindings-macos", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
+    ("service-runtime-bindings-android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("service-runtime-bindings-ios", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
@@ -137,6 +140,8 @@ GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
     "host-uniffi-connections-android": ("connections",),
     "host-uniffi-connections-ios": ("connections",),
     "group-headless-peer": ("headless",),
+    "service-runtime-bindings-android": ("archive", "text", "contact-card", "connections"),
+    "service-runtime-bindings-ios": ("archive", "text", "contact-card", "connections"),
 }
 UNSAFE_EXCEPTIONS = {
     "prns-core",

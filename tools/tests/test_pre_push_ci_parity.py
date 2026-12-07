@@ -37,6 +37,9 @@ class PrePushCiParityTests(unittest.TestCase):
     def group_suites(self, paths: set[str], system: str) -> set[str]:
         return self.library_suites(paths, system, "group library suites")
 
+    def service_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "service runtime suites")
+
     def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
         contact_card = {
             "contact-card-tests",
@@ -132,6 +135,56 @@ class PrePushCiParityTests(unittest.TestCase):
             {"group-native-bindings-swift", "group-native-bindings-kotlin"},
         )
         self.assertEqual(self.group_suites({"docs/index.md"}, "Darwin"), set())
+
+    def test_service_runtime_change_selects_its_suites_for_its_platform(self) -> None:
+        clippy = {
+            "service-runtime-clippy",
+            "service-runtime-clippy-default",
+            "service-runtime-bindings-clippy",
+            "service-runtime-bindings-clippy-default",
+        }
+        tests = {
+            "service-runtime-tests",
+            "service-runtime-tests-default",
+            "service-runtime-bindings-tests",
+        }
+        swift = {
+            "service-runtime-bindings-swift",
+            "service-runtime-bindings-connections-swift",
+        }
+        for system, expected in (
+            ("Linux", clippy | tests),
+            ("Darwin", clippy | swift),
+            ("Windows", clippy),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.service_suites({"prns-service-runtime/src/lib.rs"}, system), expected
+                )
+
+    def test_service_runtime_bindings_change_skips_the_crate_suites(self) -> None:
+        self.assertEqual(
+            self.service_suites({"prns-service-runtime/bindings/uniffi/src/lib.rs"}, "Linux"),
+            {
+                "service-runtime-bindings-tests",
+                "service-runtime-bindings-clippy",
+                "service-runtime-bindings-clippy-default",
+            },
+        )
+        self.assertEqual(
+            self.service_suites({"prns-service-runtime/tests/runtime/main.rs"}, "Linux"),
+            {
+                "service-runtime-tests",
+                "service-runtime-tests-default",
+                "service-runtime-clippy",
+                "service-runtime-clippy-default",
+            },
+        )
+        self.assertEqual(
+            self.service_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {"service-runtime-bindings-swift", "service-runtime-bindings-connections-swift"},
+        )
+        self.assertEqual(self.service_suites({"docs/index.md"}, "Darwin"), set())
 
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})

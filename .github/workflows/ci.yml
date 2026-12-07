@@ -647,6 +647,61 @@ jobs:
           if-no-files-found: warn
           path: validation-artifacts/results/
 
+  service-runtime:
+    name: Service runtime (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            suites: >-
+              --suite service-runtime-tests
+              --suite service-runtime-tests-default
+              --suite service-runtime-clippy
+              --suite service-runtime-clippy-default
+              --suite service-runtime-bindings-tests
+              --suite service-runtime-bindings-clippy
+              --suite service-runtime-bindings-clippy-default
+          - platform: macos
+            runner: macos-latest
+            suites: >-
+              --suite service-runtime-bindings-swift
+              --suite service-runtime-bindings-connections-swift
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: clippy
+      - name: Install Linux native development packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: service-runtime-v1
+          workspaces: |
+            prns-service-runtime
+            prns-service-runtime/bindings/uniffi
+      - name: Run registered validation suites
+        run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: service-runtime-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
   msrv:
     # The declared MSRV (workspace `rust-version`) must actually build. Pinned to the
     # declared workspace floor (1.96); catches a feature or a dependency bump that
@@ -1236,6 +1291,7 @@ jobs:
       - release-workflow-contracts
       - standalone-libraries
       - group-libraries
+      - service-runtime
       - msrv
       - embedded-resource-selection
       - no-std-embedded
@@ -1263,6 +1319,7 @@ jobs:
       WORKFLOWS_RESULT: ${{ needs.release-workflow-contracts.result }}
       STANDALONE_LIBRARIES_RESULT: ${{ needs.standalone-libraries.result }}
       GROUP_LIBRARIES_RESULT: ${{ needs.group-libraries.result }}
+      SERVICE_RUNTIME_RESULT: ${{ needs.service-runtime.result }}
       MSRV_RESULT: ${{ needs.msrv.result }}
       EMBEDDED_SELECTION_RESULT: ${{ needs.embedded-resource-selection.result }}
       EMBEDDED_REQUIRED: ${{ needs.embedded-resource-selection.outputs.required }}
@@ -1296,6 +1353,7 @@ jobs:
             "$WORKFLOWS_RESULT" \
             "$STANDALONE_LIBRARIES_RESULT" \
             "$GROUP_LIBRARIES_RESULT" \
+            "$SERVICE_RUNTIME_RESULT" \
             "$MSRV_RESULT" \
             "$EMBEDDED_SELECTION_RESULT" \
             "$ANDROID_RESULT" \
