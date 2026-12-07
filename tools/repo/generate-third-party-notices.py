@@ -27,6 +27,7 @@ GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
 GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
 EXPO_IMAGE_MANIFEST = "prns-expo/image/Cargo.toml"
 SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
+CHAT_APP_MANIFEST = "applications/prns/chat-app/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -148,6 +149,8 @@ GRAPHS = (
     ("Group native bindings macOS", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
     ("Service runtime bindings Android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
     ("Service runtime bindings iOS", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("PRNS Chat Android", CHAT_APP_MANIFEST, "aarch64-linux-android"),
+    ("PRNS Chat iOS", CHAT_APP_MANIFEST, "aarch64-apple-ios"),
 )
 # Optional features a graph enables on its manifest's root package.
 GRAPH_FEATURES: dict[str, tuple[str, ...]] = {

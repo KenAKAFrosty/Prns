@@ -122,7 +122,7 @@
     },
     {
       "path": "tools/repo/generate-third-party-notices.py",
-      "sha256": "1b5f72d8deabbd40a49150981e09ac6bcc2d96e0f1aa0c2475cdb8d26c4c96f0"
+      "sha256": "18efb53f28c151c82cbbce45c9d08a5c0379e1f21ffb774f0766586f184e7105"
     },
     {
       "path": "tools/uniffi/licenses/ubrn-MPL-2.0.txt",

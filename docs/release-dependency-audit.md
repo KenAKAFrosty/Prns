@@ -19,6 +19,7 @@ commit and hashes of the checked baselines.
 | WebAssembly/npm | `prns-wasm/Cargo.toml` / `package-lock.json` | `wasm32-unknown-unknown` |
 | Hosted website | `docs/website/Cargo.toml` / `package-lock.json` | Rust/WebAssembly plus bundled browser JavaScript |
 | Standalone flasher | `personal-hopspot/flasher/Cargo.toml` | macOS arm64/x86_64, Linux arm64/x86_64, Windows x86_64 |
+| PRNS Chat (alpha app) | `applications/prns/chat-app/Cargo.toml` | `aarch64-linux-android`, `aarch64-apple-ios` |
 
 `validation/security/deps-audit.sh` runs this matrix with `--locked`, excludes non-shipped development
 dependencies, and checks advisories, licenses, sources, and bans with cargo-deny 0.19.8.
@@ -112,6 +113,13 @@ allowlist and cannot contain a runtime CDN or the legacy ESP Web Tools engine. T
 declares no npm dependencies; its two MPL-2.0 UniFFI runtime peers must resolve to the exact
 archives recorded in `validation/security/npm_lockfile.py`, and the SDK's own
 `THIRD_PARTY_NOTICES.md` carries their notices, source links and runtime patch.
+
+PRNS Chat's Rust graphs are in the matrix above and in the unsafe snapshot. Its npm, Android
+Maven and iOS CocoaPods graphs are checked only by the path-filtered app workflow: the production
+bundles must ship only packages in `release/licenses/app-npm/shipped-packages.json`, and the
+in-app notices must match the evidence under `release/licenses/app-*`. The app-specific license
+decisions recorded there are proposed by the contributor and pending maintainer review. See
+[app validation](../applications/docs/validation.md#license-evidence).
 
 ## Pinned tools and remaining physical checks
 
