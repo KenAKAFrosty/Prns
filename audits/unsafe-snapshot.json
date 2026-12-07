@@ -274,6 +274,28 @@
       "manifest": "prns-groups/bindings/uniffi/image/Cargo.toml",
       "name": "group-native-bindings-macos",
       "target": "aarch64-apple-darwin"
+    },
+    {
+      "features": [
+        "archive",
+        "text",
+        "contact-card",
+        "connections"
+      ],
+      "manifest": "prns-service-runtime/bindings/uniffi/image/Cargo.toml",
+      "name": "service-runtime-bindings-android",
+      "target": "aarch64-linux-android"
+    },
+    {
+      "features": [
+        "archive",
+        "text",
+        "contact-card",
+        "connections"
+      ],
+      "manifest": "prns-service-runtime/bindings/uniffi/image/Cargo.toml",
+      "name": "service-runtime-bindings-ios",
+      "target": "aarch64-apple-ios"
     }
   ],
   "packages": [
@@ -347,6 +369,16 @@
           "alloc",
           "getrandom",
           "rand_core"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "getrandom",
+          "rand_core"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "getrandom",
+          "rand_core"
         ]
       },
       "name": "aead",
@@ -406,6 +438,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "aes",
@@ -440,6 +474,12 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "zeroize"
         ]
       },
@@ -499,6 +539,20 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "aes",
+          "alloc",
+          "default",
+          "getrandom",
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "aes",
+          "alloc",
+          "default",
+          "getrandom",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "aes",
           "alloc",
           "default",
@@ -874,6 +928,28 @@
     },
     {
       "graphs": {
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "anyhow",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 68,
+        "externs": 1,
+        "functions": 33,
+        "impls": 2,
+        "tokens": 109
+      },
+      "version": "1.0.105"
+    },
+    {
+      "graphs": {
         "daemon-linux": [],
         "desktop-linux": []
       },
@@ -953,7 +1029,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "async-trait",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1009,7 +1087,9 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "autocfg",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1089,6 +1169,12 @@
           "alloc"
         ],
         "group-native-local-macos": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ]
       },
@@ -1280,6 +1366,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "base64",
@@ -1416,6 +1512,12 @@
           "alloc"
         ],
         "nrf52840": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ]
       },
@@ -1612,7 +1714,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "bitflags",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1835,6 +1939,12 @@
         ],
         "identity-catalog-macos": [
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std"
         ]
       },
       "name": "bitflags",
@@ -1882,7 +1992,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "block-buffer",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2030,6 +2142,12 @@
         "nrf52840": [
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "zeroize"
+        ],
         "wasm": [
           "zeroize"
         ]
@@ -2091,6 +2209,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "block-padding",
@@ -2124,6 +2244,10 @@
           "std"
         ],
         "host-uniffi-ios": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "std"
         ]
@@ -2172,6 +2296,11 @@
           "std"
         ],
         "ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "default",
           "std"
@@ -2471,7 +2600,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "btleplug",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2683,6 +2814,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "byteorder",
@@ -2907,6 +3040,14 @@
         "identity-bindings-macos": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "bytes",
@@ -3027,6 +3168,12 @@
         "nrf52840": [
           "default"
         ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
+        ],
         "wasm": [
           "default"
         ]
@@ -3068,6 +3215,22 @@
         "tokens": 36
       },
       "version": "1.2.5"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
+      },
+      "name": "camino",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 32,
+        "externs": 0,
+        "functions": 4,
+        "impls": 0,
+        "tokens": 36
+      },
+      "version": "1.2.6"
     },
     {
       "graphs": {
@@ -3203,6 +3366,12 @@
         "nrf52840": [
           "block-padding"
         ],
+        "service-runtime-bindings-android": [
+          "block-padding"
+        ],
+        "service-runtime-bindings-ios": [
+          "block-padding"
+        ],
         "wasm": [
           "block-padding"
         ]
@@ -3303,7 +3472,9 @@
     {
       "graphs": {
         "group-headless-peer": [],
-        "group-libraries": []
+        "group-libraries": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "cc",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -3321,7 +3492,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "cesu8",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -3396,7 +3568,9 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
-        "identity-catalog-macos": []
+        "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "cfg-if",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -3645,6 +3819,18 @@
           "rng",
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "cipher",
+          "rng",
+          "xchacha",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "cipher",
+          "rng",
+          "xchacha",
+          "zeroize"
+        ],
         "wasm": [
           "rng",
           "zeroize"
@@ -3688,6 +3874,14 @@
           "getrandom"
         ],
         "group-native-local-macos": [
+          "alloc",
+          "getrandom"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "getrandom"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "getrandom"
         ]
@@ -3837,6 +4031,12 @@
         "nrf52840": [
           "block-padding"
         ],
+        "service-runtime-bindings-android": [
+          "block-padding"
+        ],
+        "service-runtime-bindings-ios": [
+          "block-padding"
+        ],
         "wasm": [
           "block-padding"
         ]
@@ -3879,6 +4079,14 @@
           "stream-wrapper"
         ],
         "group-native-local-macos": [
+          "block-buffer",
+          "stream-wrapper"
+        ],
+        "service-runtime-bindings-android": [
+          "block-buffer",
+          "stream-wrapper"
+        ],
+        "service-runtime-bindings-ios": [
           "block-buffer",
           "stream-wrapper"
         ]
@@ -4166,6 +4374,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "cmov",
@@ -4233,6 +4443,12 @@
           "std"
         ],
         "host-uniffi-connections-android": [
+          "alloc",
+          "bytes",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
           "alloc",
           "bytes",
           "default",
@@ -4335,7 +4551,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "const-oid",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4589,7 +4807,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "cpubits",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4636,7 +4856,9 @@
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
         "identity-catalog-macos": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "cpufeatures",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4698,7 +4920,9 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
-        "identity-catalog-macos": []
+        "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "cpufeatures",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4888,6 +5112,14 @@
         "halow-headless": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "crc32fast",
@@ -4963,7 +5195,9 @@
         "ios": [],
         "nrf52840": [
           "restore-state-bool"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "critical-section",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -5131,6 +5365,14 @@
         "group-libraries": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "crossbeam-deque",
@@ -5253,6 +5495,14 @@
           "std"
         ],
         "group-libraries": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "std"
         ]
@@ -5393,6 +5643,14 @@
         "group-libraries": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "crossbeam-utils",
@@ -5445,6 +5703,18 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "hybrid-array",
+          "rand_core",
+          "subtle",
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "hybrid-array",
+          "rand_core",
+          "subtle",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "hybrid-array",
           "rand_core",
           "subtle",
@@ -5554,6 +5824,12 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std"
+        ],
         "wasm": []
       },
       "name": "crypto-common",
@@ -5703,6 +5979,14 @@
         "nrf52840": [
           "rand_core"
         ],
+        "service-runtime-bindings-android": [
+          "getrandom",
+          "rand_core"
+        ],
+        "service-runtime-bindings-ios": [
+          "getrandom",
+          "rand_core"
+        ],
         "wasm": []
       },
       "name": "crypto-common",
@@ -5724,7 +6008,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "ctr",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -5811,6 +6097,12 @@
           "subtle"
         ],
         "group-native-local-macos": [
+          "subtle"
+        ],
+        "service-runtime-bindings-android": [
+          "subtle"
+        ],
+        "service-runtime-bindings-ios": [
           "subtle"
         ]
       },
@@ -6154,6 +6446,20 @@
           "rand_core",
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
         "wasm": [
           "digest",
           "precomputed-tables",
@@ -6387,6 +6693,14 @@
         "nrf52840": [
           "default",
           "suggestions"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "suggestions"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "suggestions"
         ]
       },
       "name": "darling",
@@ -6603,6 +6917,14 @@
         "nrf52840": [
           "strsim",
           "suggestions"
+        ],
+        "service-runtime-bindings-android": [
+          "strsim",
+          "suggestions"
+        ],
+        "service-runtime-bindings-ios": [
+          "strsim",
+          "suggestions"
         ]
       },
       "name": "darling_core",
@@ -6729,7 +7051,9 @@
         "host-runtime-linux": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "darling_macro",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -6806,7 +7130,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "dashmap",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -6931,6 +7257,16 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "default",
           "std"
@@ -7301,6 +7637,18 @@
           "alloc",
           "oid",
           "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "oid",
+          "pem",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "oid",
+          "pem",
+          "zeroize"
         ]
       },
       "name": "der",
@@ -7582,6 +7930,20 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "block-buffer",
           "core-api",
@@ -7923,6 +8285,22 @@
           "rand_core",
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "block-api",
+          "default",
+          "mac",
+          "oid",
+          "rand_core",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "block-api",
+          "default",
+          "mac",
+          "oid",
+          "rand_core",
+          "zeroize"
+        ],
         "wasm": [
           "block-api",
           "default",
@@ -8007,6 +8385,14 @@
           "std"
         ],
         "ios": [
+          "alloc",
+          "block2",
+          "default",
+          "libc",
+          "objc2",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "block2",
           "default",
@@ -8185,7 +8571,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "dlopen2",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -8348,6 +8735,12 @@
         ],
         "nrf52840": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
         ]
       },
       "name": "document-features",
@@ -8448,6 +8841,24 @@
           "spki"
         ],
         "group-native-local-macos": [
+          "algorithm",
+          "alloc",
+          "der",
+          "digest",
+          "pem",
+          "pkcs8",
+          "spki"
+        ],
+        "service-runtime-bindings-android": [
+          "algorithm",
+          "alloc",
+          "der",
+          "digest",
+          "pem",
+          "pkcs8",
+          "spki"
+        ],
+        "service-runtime-bindings-ios": [
           "algorithm",
           "alloc",
           "der",
@@ -8595,6 +9006,12 @@
           "alloc"
         ],
         "nrf52840": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ],
         "wasm": []
@@ -8983,6 +9400,24 @@
           "strobe-rs",
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
         "wasm": [
           "fast",
           "zeroize"
@@ -9128,7 +9563,15 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [
+          "std",
+          "use_std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std",
+          "use_std"
+        ]
       },
       "name": "either",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -9210,6 +9653,28 @@
           "sec1"
         ],
         "group-native-local-macos": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ff",
+          "group",
+          "pem",
+          "pkcs8",
+          "sec1"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ff",
+          "group",
+          "pem",
+          "pkcs8",
+          "sec1"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "arithmetic",
           "digest",
@@ -9388,7 +9853,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-futures",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -9729,6 +10196,22 @@
           "proto-ipv6",
           "tcp",
           "udp"
+        ],
+        "service-runtime-bindings-android": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "service-runtime-bindings-ios": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
         ]
       },
       "name": "embassy-net",
@@ -9778,7 +10261,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-net-driver",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -9824,7 +10309,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-net-driver-channel",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -9950,7 +10437,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-sync",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10002,7 +10491,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-time",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10071,7 +10562,9 @@
         "ios": [],
         "nrf52840": [
           "tick-hz-32_768"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-time-driver",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10147,7 +10640,9 @@
         "nrf52840": [
           "default",
           "usbd-hid"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-usb",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10193,7 +10688,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embassy-usb-driver",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10470,7 +10967,9 @@
         "ios": [],
         "nrf52840": [
           "unproven"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-hal",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10519,7 +11018,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-hal",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10568,7 +11069,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-hal-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10652,7 +11155,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-io",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10701,7 +11206,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-io",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10747,7 +11254,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-io-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10796,7 +11305,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-io-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10844,7 +11355,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-nal",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10892,7 +11405,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-nal-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -10957,7 +11472,9 @@
       "graphs": {
         "group-headless-peer": [],
         "group-libraries": [],
-        "halow-headless": []
+        "halow-headless": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-storage",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11022,7 +11539,9 @@
       "graphs": {
         "group-headless-peer": [],
         "group-libraries": [],
-        "halow-headless": []
+        "halow-headless": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "embedded-storage-async",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11216,7 +11735,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "equivalent",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11346,6 +11867,14 @@
           "std"
         ],
         "ios": [
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
           "std"
         ],
         "storage-redb": [
@@ -13039,6 +13568,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "fastrand",
@@ -13092,6 +13631,12 @@
         ],
         "group-native-local-macos": [
           "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc"
         ]
       },
       "name": "ff",
@@ -13131,7 +13676,9 @@
     {
       "graphs": {
         "group-headless-peer": [],
-        "group-libraries": []
+        "group-libraries": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "find-msvc-tools",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13471,6 +14018,14 @@
         "nrf52840": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "fnv",
@@ -13578,7 +14133,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "fs-err",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -13914,6 +14471,22 @@
           "executor",
           "futures-executor",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
         ]
       },
       "name": "futures",
@@ -14187,6 +14760,20 @@
           "futures-sink",
           "sink",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
         ]
       },
       "name": "futures-channel",
@@ -14407,6 +14994,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "futures-core",
@@ -14548,6 +15145,12 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "std"
         ]
       },
@@ -14729,6 +15332,12 @@
         ],
         "host-uniffi-linux": [
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std"
         ]
       },
       "name": "futures-io",
@@ -14833,7 +15442,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "futures-macro",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -15029,6 +15640,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "futures-sink",
@@ -15213,6 +15834,14 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "std"
         ]
@@ -15798,6 +16427,36 @@
           "sink",
           "slab",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
         ]
       },
       "name": "futures-util",
@@ -15967,6 +16626,12 @@
         "nrf52840": [
           "more_lengths"
         ],
+        "service-runtime-bindings-android": [
+          "more_lengths"
+        ],
+        "service-runtime-bindings-ios": [
+          "more_lengths"
+        ],
         "wasm": [
           "more_lengths"
         ]
@@ -16036,7 +16701,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "getrandom",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16122,7 +16789,13 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
-        "identity-catalog-macos": []
+        "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std"
+        ]
       },
       "name": "getrandom",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16220,7 +16893,15 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [
+          "sys_rng",
+          "wasm_js"
+        ],
+        "service-runtime-bindings-ios": [
+          "sys_rng",
+          "wasm_js"
+        ]
       },
       "name": "getrandom",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16254,6 +16935,12 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "zeroize"
         ]
       },
@@ -16289,6 +16976,12 @@
           "alloc"
         ],
         "group-native-local-macos": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ]
       },
@@ -16364,6 +17057,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "hash32",
@@ -16454,6 +17149,12 @@
         ],
         "host-uniffi-linux": [
           "raw"
+        ],
+        "service-runtime-bindings-android": [
+          "raw"
+        ],
+        "service-runtime-bindings-ios": [
+          "raw"
         ]
       },
       "name": "hashbrown",
@@ -16495,7 +17196,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "hashbrown",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16554,6 +17257,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "heapless",
@@ -16603,7 +17308,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "heapless",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16672,7 +17379,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "heck",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -16761,6 +17470,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "hex",
@@ -16821,6 +17540,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "hkdf",
@@ -16969,6 +17690,12 @@
         "nrf52840": [
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "zeroize"
+        ],
         "wasm": [
           "zeroize"
         ]
@@ -17004,7 +17731,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "home",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17246,6 +17975,14 @@
         "host-uniffi-linux": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "http",
@@ -17338,6 +18075,14 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "std"
         ]
@@ -17548,6 +18293,16 @@
         ],
         "identity-catalog-macos": [
           "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "subtle",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "subtle",
+          "zeroize"
         ]
       },
       "name": "hybrid-array",
@@ -17749,7 +18504,9 @@
         "host-runtime-linux": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "ident_case",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -17855,7 +18612,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "if-addrs",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18037,6 +18796,14 @@
         "identity-bindings-macos": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "indexmap",
@@ -18206,6 +18973,12 @@
         "nrf52840": [
           "block-padding"
         ],
+        "service-runtime-bindings-android": [
+          "block-padding"
+        ],
+        "service-runtime-bindings-ios": [
+          "block-padding"
+        ],
         "wasm": [
           "block-padding"
         ]
@@ -18229,7 +19002,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "inout",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18394,6 +19169,10 @@
         "host-uniffi-linux": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
         ]
       },
       "name": "ipnet",
@@ -18518,6 +19297,16 @@
           "default",
           "use_alloc",
           "use_std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "use_alloc",
+          "use_std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "use_alloc",
+          "use_std"
         ]
       },
       "name": "itertools",
@@ -18567,7 +19356,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "itoa",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18636,6 +19427,9 @@
         ],
         "host-uniffi-connections-android": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
         ]
       },
       "name": "jni",
@@ -18661,6 +19455,9 @@
           "default"
         ],
         "host-uniffi-connections-android": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
           "default"
         ]
       },
@@ -18688,6 +19485,9 @@
         ],
         "host-uniffi-connections-android": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
         ]
       },
       "name": "jni-sys",
@@ -18706,7 +19506,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "jni-sys",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18724,7 +19525,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "jni-sys-macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -18810,7 +19612,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "keccak",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -19015,6 +19819,12 @@
           "rust-allocator"
         ],
         "nrf52840": [
+          "rust-allocator"
+        ],
+        "service-runtime-bindings-android": [
+          "rust-allocator"
+        ],
+        "service-runtime-bindings-ios": [
           "rust-allocator"
         ],
         "wasm": [
@@ -19251,6 +20061,16 @@
           "std"
         ],
         "identity-catalog-macos": [
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "extra_traits",
           "std"
         ]
       },
@@ -19677,6 +20497,21 @@
           "no_std",
           "prctl"
         ],
+        "service-runtime-bindings-android": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
+          "prctl",
+          "std",
+          "xdp"
+        ],
         "storage-redb": [
           "auxvec",
           "default",
@@ -19758,7 +20593,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "litrs",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -19894,6 +20731,14 @@
           "default"
         ],
         "host-uniffi-linux": [
+          "atomic_usize",
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "atomic_usize",
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
           "atomic_usize",
           "default"
         ]
@@ -20068,6 +20913,14 @@
         "host-uniffi-linux": [
           "alloc",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "std"
         ]
       },
       "name": "log",
@@ -20192,6 +21045,10 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
           "default",
           "std"
         ]
@@ -20387,6 +21244,12 @@
         ],
         "ios": [
           "map"
+        ],
+        "service-runtime-bindings-android": [
+          "map"
+        ],
+        "service-runtime-bindings-ios": [
+          "map"
         ]
       },
       "name": "managed",
@@ -20525,6 +21388,12 @@
           "default"
         ],
         "group-native-local-macos": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
           "default"
         ]
       },
@@ -20880,6 +21749,16 @@
           "default",
           "std"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "wasm": [
           "alloc",
           "std"
@@ -21193,6 +22072,16 @@
           "net",
           "os-ext",
           "os-poll"
+        ],
+        "service-runtime-bindings-android": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "service-runtime-bindings-ios": [
+          "net",
+          "os-ext",
+          "os-poll"
         ]
       },
       "name": "mio",
@@ -21256,6 +22145,20 @@
           "out_of_order",
           "prior_epoch",
           "private_message"
+        ],
+        "service-runtime-bindings-android": [
+          "by_ref_proposal",
+          "fast_serialize",
+          "out_of_order",
+          "prior_epoch",
+          "private_message"
+        ],
+        "service-runtime-bindings-ios": [
+          "by_ref_proposal",
+          "fast_serialize",
+          "out_of_order",
+          "prior_epoch",
+          "private_message"
         ]
       },
       "name": "mls-rs",
@@ -21291,6 +22194,12 @@
         ],
         "group-native-local-macos": [
           "preallocate"
+        ],
+        "service-runtime-bindings-android": [
+          "preallocate"
+        ],
+        "service-runtime-bindings-ios": [
+          "preallocate"
         ]
       },
       "name": "mls-rs-codec",
@@ -21312,7 +22221,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "mls-rs-codec-derive",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21347,6 +22258,12 @@
         ],
         "group-native-local-macos": [
           "fast_serialize"
+        ],
+        "service-runtime-bindings-android": [
+          "fast_serialize"
+        ],
+        "service-runtime-bindings-ios": [
+          "fast_serialize"
         ]
       },
       "name": "mls-rs-core",
@@ -21368,7 +22285,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "mls-rs-crypto-hpke",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21389,7 +22308,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "mls-rs-crypto-rustcrypto",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21410,7 +22331,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "mls-rs-crypto-traits",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21557,7 +22480,9 @@
         "ios": [],
         "nrf52840": [
           "unstable"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "nb",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21606,7 +22531,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "nb",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21624,7 +22551,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "ndk-context",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21806,6 +22734,12 @@
           "apple-system-configuration-extra",
           "default",
           "gateway"
+        ],
+        "service-runtime-bindings-android": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
         ]
       },
       "name": "netdev",
@@ -21834,7 +22768,8 @@
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-linux": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": []
       },
       "name": "netlink-packet-core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21862,7 +22797,8 @@
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-linux": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": []
       },
       "name": "netlink-packet-route",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -21917,6 +22853,9 @@
           "default"
         ],
         "host-uniffi-linux": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
           "default"
         ]
       },
@@ -22452,6 +23391,14 @@
         "nrf52840": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "num-traits",
@@ -22608,6 +23555,10 @@
         "host-uniffi-ios": [
           "alloc",
           "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "std"
         ]
       },
       "name": "objc-sys",
@@ -22645,6 +23596,11 @@
           "std"
         ],
         "host-uniffi-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "default",
           "std"
@@ -22694,6 +23650,11 @@
           "std"
         ],
         "ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "default",
           "std"
@@ -22895,6 +23856,22 @@
           "alloc",
           "bitflags",
           "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDescriptor",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "std"
         ]
       },
       "name": "objc2-core-bluetooth",
@@ -23067,6 +24044,32 @@
           "std"
         ],
         "ios": [
+          "CBATTRequest",
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentral",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDefines",
+          "CBDescriptor",
+          "CBError",
+          "CBL2CAPChannel",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBPeripheralManager",
+          "CBPeripheralManagerConstants",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "default",
+          "dispatch2",
+          "objc2-core-foundation",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "CBATTRequest",
           "CBAdvertisementData",
           "CBAttribute",
@@ -23509,6 +24512,61 @@
           "libc",
           "objc2",
           "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "CFArray",
+          "CFAttributedString",
+          "CFAvailability",
+          "CFBag",
+          "CFBinaryHeap",
+          "CFBitVector",
+          "CFBundle",
+          "CFByteOrder",
+          "CFCGTypes",
+          "CFCalendar",
+          "CFCharacterSet",
+          "CFData",
+          "CFDate",
+          "CFDateFormatter",
+          "CFDictionary",
+          "CFError",
+          "CFFileDescriptor",
+          "CFFileSecurity",
+          "CFLocale",
+          "CFMachPort",
+          "CFMessagePort",
+          "CFNotificationCenter",
+          "CFNumber",
+          "CFNumberFormatter",
+          "CFPlugIn",
+          "CFPlugInCOM",
+          "CFPreferences",
+          "CFPropertyList",
+          "CFRunLoop",
+          "CFSet",
+          "CFSocket",
+          "CFStream",
+          "CFString",
+          "CFStringEncodingExt",
+          "CFStringTokenizer",
+          "CFTimeZone",
+          "CFTree",
+          "CFURL",
+          "CFURLAccess",
+          "CFURLEnumerator",
+          "CFUUID",
+          "CFUserNotification",
+          "CFUtilities",
+          "CFXMLNode",
+          "CFXMLParser",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "dispatch2",
+          "libc",
+          "objc2",
+          "std"
         ]
       },
       "name": "objc2-core-foundation",
@@ -23666,6 +24724,10 @@
         "ios": [
           "alloc",
           "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "std"
         ]
       },
       "name": "objc2-encode",
@@ -23774,6 +24836,21 @@
           "std"
         ],
         "host-uniffi-ios": [
+          "NSArray",
+          "NSData",
+          "NSDictionary",
+          "NSEnumerator",
+          "NSError",
+          "NSObject",
+          "NSString",
+          "NSUUID",
+          "NSValue",
+          "alloc",
+          "bitflags",
+          "block2",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "NSArray",
           "NSData",
           "NSDictionary",
@@ -25054,6 +26131,185 @@
           "libc",
           "objc2-core-foundation",
           "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "FoundationErrors",
+          "FoundationLegacySwiftCompatibility",
+          "NSAffineTransform",
+          "NSAppleEventDescriptor",
+          "NSAppleEventManager",
+          "NSAppleScript",
+          "NSArchiver",
+          "NSArray",
+          "NSAttributedString",
+          "NSAutoreleasePool",
+          "NSBackgroundActivityScheduler",
+          "NSBundle",
+          "NSByteCountFormatter",
+          "NSByteOrder",
+          "NSCache",
+          "NSCalendar",
+          "NSCalendarDate",
+          "NSCharacterSet",
+          "NSClassDescription",
+          "NSCoder",
+          "NSComparisonPredicate",
+          "NSCompoundPredicate",
+          "NSConnection",
+          "NSData",
+          "NSDate",
+          "NSDateComponentsFormatter",
+          "NSDateFormatter",
+          "NSDateInterval",
+          "NSDateIntervalFormatter",
+          "NSDebug",
+          "NSDecimal",
+          "NSDecimalNumber",
+          "NSDictionary",
+          "NSDistantObject",
+          "NSDistributedLock",
+          "NSDistributedNotificationCenter",
+          "NSEnergyFormatter",
+          "NSEnumerator",
+          "NSError",
+          "NSException",
+          "NSExpression",
+          "NSExtensionContext",
+          "NSExtensionItem",
+          "NSExtensionRequestHandling",
+          "NSFileCoordinator",
+          "NSFileHandle",
+          "NSFileManager",
+          "NSFilePresenter",
+          "NSFileVersion",
+          "NSFileWrapper",
+          "NSFormatter",
+          "NSGarbageCollector",
+          "NSGeometry",
+          "NSHFSFileTypes",
+          "NSHTTPCookie",
+          "NSHTTPCookieStorage",
+          "NSHashTable",
+          "NSHost",
+          "NSISO8601DateFormatter",
+          "NSIndexPath",
+          "NSIndexSet",
+          "NSInflectionRule",
+          "NSInvocation",
+          "NSItemProvider",
+          "NSJSONSerialization",
+          "NSKeyValueCoding",
+          "NSKeyValueObserving",
+          "NSKeyValueSharedObservers",
+          "NSKeyedArchiver",
+          "NSLengthFormatter",
+          "NSLinguisticTagger",
+          "NSListFormatter",
+          "NSLocale",
+          "NSLocalizedNumberFormatRule",
+          "NSLock",
+          "NSMapTable",
+          "NSMassFormatter",
+          "NSMeasurement",
+          "NSMeasurementFormatter",
+          "NSMetadata",
+          "NSMetadataAttributes",
+          "NSMethodSignature",
+          "NSMorphology",
+          "NSNetServices",
+          "NSNotification",
+          "NSNotificationQueue",
+          "NSNull",
+          "NSNumberFormatter",
+          "NSObjCRuntime",
+          "NSObject",
+          "NSObjectScripting",
+          "NSOperation",
+          "NSOrderedCollectionChange",
+          "NSOrderedCollectionDifference",
+          "NSOrderedSet",
+          "NSOrthography",
+          "NSPathUtilities",
+          "NSPersonNameComponents",
+          "NSPersonNameComponentsFormatter",
+          "NSPointerArray",
+          "NSPointerFunctions",
+          "NSPort",
+          "NSPortCoder",
+          "NSPortMessage",
+          "NSPortNameServer",
+          "NSPredicate",
+          "NSProcessInfo",
+          "NSProgress",
+          "NSPropertyList",
+          "NSProtocolChecker",
+          "NSProxy",
+          "NSRange",
+          "NSRegularExpression",
+          "NSRelativeDateTimeFormatter",
+          "NSRunLoop",
+          "NSScanner",
+          "NSScriptClassDescription",
+          "NSScriptCoercionHandler",
+          "NSScriptCommand",
+          "NSScriptCommandDescription",
+          "NSScriptExecutionContext",
+          "NSScriptKeyValueCoding",
+          "NSScriptObjectSpecifiers",
+          "NSScriptStandardSuiteCommands",
+          "NSScriptSuiteRegistry",
+          "NSScriptWhoseTests",
+          "NSSet",
+          "NSSortDescriptor",
+          "NSSpellServer",
+          "NSStream",
+          "NSString",
+          "NSTask",
+          "NSTermOfAddress",
+          "NSTextCheckingResult",
+          "NSThread",
+          "NSTimeZone",
+          "NSTimer",
+          "NSURL",
+          "NSURLAuthenticationChallenge",
+          "NSURLCache",
+          "NSURLConnection",
+          "NSURLCredential",
+          "NSURLCredentialStorage",
+          "NSURLDownload",
+          "NSURLError",
+          "NSURLHandle",
+          "NSURLProtectionSpace",
+          "NSURLProtocol",
+          "NSURLRequest",
+          "NSURLResponse",
+          "NSURLSession",
+          "NSUUID",
+          "NSUbiquitousKeyValueStore",
+          "NSUndoManager",
+          "NSUnit",
+          "NSUserActivity",
+          "NSUserDefaults",
+          "NSUserNotification",
+          "NSUserScriptTask",
+          "NSValue",
+          "NSValueTransformer",
+          "NSXMLDTD",
+          "NSXMLDTDNode",
+          "NSXMLDocument",
+          "NSXMLElement",
+          "NSXMLNode",
+          "NSXMLNodeOptions",
+          "NSXMLParser",
+          "NSXPCConnection",
+          "NSZone",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "libc",
+          "objc2-core-foundation",
+          "std"
         ]
       },
       "name": "objc2-foundation",
@@ -25106,6 +26362,12 @@
           "std"
         ],
         "ios": [
+          "alloc",
+          "libc",
+          "serial",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "libc",
           "serial",
@@ -25504,6 +26766,18 @@
           "race",
           "std"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
         "wasm": []
       },
       "name": "once_cell",
@@ -25550,7 +26824,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "openssl-probe",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -25713,6 +26989,30 @@
           "pkcs8",
           "sha2",
           "sha256"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ecdsa",
+          "ecdsa-core",
+          "pem",
+          "pkcs8",
+          "sha2",
+          "sha256"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ecdsa",
+          "ecdsa-core",
+          "pem",
+          "pkcs8",
+          "sha2",
+          "sha256"
         ]
       },
       "name": "p256",
@@ -25811,6 +27111,30 @@
           "pkcs8",
           "sha2",
           "sha384"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ecdsa",
+          "ecdsa-core",
+          "pem",
+          "pkcs8",
+          "sha2",
+          "sha384"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "arithmetic",
+          "digest",
+          "ecdh",
+          "ecdsa",
+          "ecdsa-core",
+          "pem",
+          "pkcs8",
+          "sha2",
+          "sha384"
         ]
       },
       "name": "p384",
@@ -25875,7 +27199,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "parking_lot_core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -25911,7 +27237,8 @@
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-linux": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": []
       },
       "name": "paste",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -25961,6 +27288,12 @@
           "alloc"
         ],
         "group-native-local-macos": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ]
       },
@@ -27042,6 +28375,54 @@
           "lora",
           "usb"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
         "wasm": [
           "alloc",
           "crypto-precomputed",
@@ -27155,6 +28536,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "pin-project-lite",
@@ -27299,6 +28682,14 @@
         ],
         "nrf52840": [
           "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "pem"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "pem"
         ]
       },
       "name": "pkcs8",
@@ -27404,7 +28795,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "poly1305",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27444,6 +28837,14 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "hazmat",
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "hazmat",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "hazmat",
           "zeroize"
         ]
@@ -27736,6 +29137,20 @@
           "default",
           "fallback",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "critical-section",
+          "default",
+          "fallback",
+          "require-cas",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "critical-section",
+          "default",
+          "fallback",
+          "require-cas",
+          "std"
         ]
       },
       "name": "portable-atomic",
@@ -27943,6 +29358,14 @@
         "host-uniffi-linux": [
           "simd",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "simd",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "simd",
+          "std"
         ]
       },
       "name": "ppv-lite86",
@@ -27964,7 +29387,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "primefield",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27999,6 +29424,12 @@
         ],
         "group-native-local-macos": [
           "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc"
         ]
       },
       "name": "primeorder",
@@ -28032,7 +29463,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-config",
       "source": "prns-config",
@@ -28074,6 +29507,18 @@
         "identity-catalog-macos": [
           "default",
           "prns-identity"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "prns-identity",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "prns-identity",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-contact-card",
@@ -28669,6 +30114,38 @@
           "std",
           "tokio-host"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
         "wasm": [
           "alloc",
           "crypto-precomputed",
@@ -28798,6 +30275,12 @@
         ],
         "ios": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "owned-async-fd"
+        ],
+        "service-runtime-bindings-ios": [
+          "owned-async-fd"
         ]
       },
       "name": "prns-ffi",
@@ -28829,7 +30312,9 @@
     {
       "graphs": {
         "group-headless-peer": [],
-        "group-libraries": []
+        "group-libraries": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-group-text",
       "source": "prns-groups/profiles/text",
@@ -28868,6 +30353,18 @@
         ],
         "group-native-local-macos": [
           "dev-fixtures"
+        ],
+        "service-runtime-bindings-android": [
+          "archive",
+          "network",
+          "text",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "archive",
+          "network",
+          "text",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-groups",
@@ -28903,6 +30400,14 @@
         ],
         "group-native-local-macos": [
           "serde"
+        ],
+        "service-runtime-bindings-android": [
+          "serde",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "serde",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-groups-core",
@@ -28940,7 +30445,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-groups-mls",
       "source": "prns-groups/security/mls-rs",
@@ -28968,7 +30475,15 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [
+          "contact-card",
+          "network"
+        ],
+        "service-runtime-bindings-ios": [
+          "contact-card",
+          "network"
+        ]
       },
       "name": "prns-groups-reticulum",
       "source": "prns-groups/transport/reticulum",
@@ -28992,7 +30507,13 @@
           "uniffi-bindings"
         ],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "uniffi-bindings"
+        ]
       },
       "name": "prns-groups-service",
       "source": "prns-groups/service",
@@ -29013,7 +30534,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-groups-store",
       "source": "prns-groups/store",
@@ -29053,6 +30576,16 @@
         "group-native-local-macos": [
           "default",
           "serde"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "serde",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "serde",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-groups-store-redb",
@@ -29184,6 +30717,14 @@
         "host-uniffi-linux": [
           "default"
         ],
+        "service-runtime-bindings-android": [
+          "default",
+          "serde"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "serde"
+        ],
         "wasm": [
           "default"
         ]
@@ -29287,6 +30828,14 @@
         ],
         "host-uniffi-linux": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "connections",
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "connections",
+          "default"
         ]
       },
       "name": "prns-host-runtime",
@@ -29317,7 +30866,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-host-snapshot",
       "source": "prns-host/impls/snapshot",
@@ -29360,6 +30911,14 @@
           "default"
         ],
         "host-uniffi-linux": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "connections",
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "connections",
           "default"
         ]
       },
@@ -29429,6 +30988,18 @@
           "contact-card",
           "default",
           "owner"
+        ],
+        "service-runtime-bindings-android": [
+          "contact-card",
+          "default",
+          "owner",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "contact-card",
+          "default",
+          "owner",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-identities",
@@ -29449,7 +31020,9 @@
         "identity-bindings-linux": [],
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
-        "identity-catalog-macos": []
+        "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-identities-codec",
       "source": "prns-identities/codec",
@@ -29483,6 +31056,14 @@
         ],
         "identity-catalog-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-identities-core",
@@ -29517,6 +31098,14 @@
         ],
         "identity-catalog-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "uniffi-bindings"
         ]
       },
       "name": "prns-identities-runtime",
@@ -29544,6 +31133,16 @@
           "default"
         ],
         "identity-bindings-macos": [
+          "catalog",
+          "contact-card",
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "catalog",
+          "contact-card",
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
           "catalog",
           "contact-card",
           "default"
@@ -29811,6 +31410,18 @@
           "bluetooth-auto",
           "lora",
           "usb"
+        ],
+        "service-runtime-bindings-android": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "service-runtime-bindings-ios": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
         ]
       },
       "name": "prns-interfaces-embassy",
@@ -30394,6 +32005,48 @@
           "serial",
           "tcp",
           "usb"
+        ],
+        "service-runtime-bindings-android": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "service-runtime-bindings-ios": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
         ]
       },
       "name": "prns-interfaces-tokio",
@@ -30453,6 +32106,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "prns-macros",
@@ -30793,6 +32448,22 @@
           "resource-bzip2",
           "std"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
         "wasm": [
           "alloc",
           "resource-bzip2",
@@ -30892,7 +32563,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "prns-runtime-embassy",
       "source": "prns-runtime/impls/embassy",
@@ -31048,7 +32721,17 @@
           "parallel-persistence",
           "parallel-resource-hash"
         ],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "service-runtime-bindings-ios": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ]
       },
       "name": "prns-runtime-tokio",
       "source": "prns-runtime/impls/tokio",
@@ -31060,6 +32743,88 @@
         "tokens": 0
       },
       "version": "0.3.8"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default"
+        ]
+      },
+      "name": "prns-service-runtime",
+      "source": "prns-service-runtime",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default",
+          "text"
+        ],
+        "service-runtime-bindings-ios": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default",
+          "text"
+        ]
+      },
+      "name": "prns-service-runtime-uniffi",
+      "source": "prns-service-runtime/bindings/uniffi",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default",
+          "text"
+        ],
+        "service-runtime-bindings-ios": [
+          "archive",
+          "connections",
+          "contact-card",
+          "default",
+          "text"
+        ]
+      },
+      "name": "prns-service-runtime-uniffi-image",
+      "source": "prns-service-runtime/bindings/uniffi/image",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
     },
     {
       "graphs": {
@@ -31114,6 +32879,14 @@
         ],
         "identity-catalog-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "redb"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "redb"
         ],
         "storage-redb": [
           "default",
@@ -31503,6 +33276,14 @@
         "identity-catalog-macos": [
           "default",
           "proc-macro"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "proc-macro"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "proc-macro"
         ]
       },
       "name": "proc-macro2",
@@ -31873,6 +33654,14 @@
         "identity-catalog-macos": [
           "default",
           "proc-macro"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "proc-macro"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "proc-macro"
         ]
       },
       "name": "quote",
@@ -32113,6 +33902,24 @@
           "std",
           "std_rng",
           "thread_rng"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
         ]
       },
       "name": "rand",
@@ -32193,6 +34000,12 @@
         ],
         "host-uniffi-linux": [
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "std"
         ]
       },
       "name": "rand_chacha",
@@ -32253,6 +34066,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "rand_core",
@@ -32398,7 +34213,15 @@
           "os_rng",
           "std"
         ],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [
+          "os_rng",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "os_rng",
+          "std"
+        ]
       },
       "name": "rand_core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -32452,7 +34275,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rayon",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -32490,7 +34315,9 @@
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
-        "ios": []
+        "ios": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rayon-core",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -32542,6 +34369,14 @@
           "std"
         ],
         "host-uniffi-connections-linux": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "std"
         ],
@@ -32757,7 +34592,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rfc6979",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -32863,6 +34700,16 @@
           "dev_urandom_fallback"
         ],
         "host-uniffi-linux": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "default",
           "dev_urandom_fallback"
@@ -33052,7 +34899,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rmp",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -33119,6 +34968,8 @@
         "host-uniffi-linux": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "roaring",
@@ -33168,7 +35019,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rtrb",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -33243,6 +35096,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "rustc_version",
@@ -33537,6 +35392,28 @@
           "fs",
           "std"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "process",
+          "std",
+          "time"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "process",
+          "std",
+          "time"
+        ],
         "storage-redb": [
           "alloc",
           "default",
@@ -33637,6 +35514,14 @@
         "host-uniffi-linux": [
           "ring",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "ring",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "ring",
+          "std"
         ]
       },
       "name": "rustls",
@@ -33670,7 +35555,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "rustls-native-certs",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -33793,6 +35680,16 @@
           "alloc",
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "std"
         ]
       },
       "name": "rustls-pki-types",
@@ -33899,6 +35796,16 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "ring",
           "std"
@@ -34013,7 +35920,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "same-file",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -34074,7 +35982,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "scopeguard",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -34220,6 +36130,26 @@
           "zeroize"
         ],
         "group-native-local-macos": [
+          "alloc",
+          "ctutils",
+          "default",
+          "der",
+          "pem",
+          "point",
+          "subtle",
+          "zeroize"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "ctutils",
+          "default",
+          "der",
+          "pem",
+          "point",
+          "subtle",
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "ctutils",
           "default",
@@ -34517,6 +36447,14 @@
           "std"
         ],
         "nrf52840": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "std"
         ],
@@ -34857,6 +36795,20 @@
           "derive",
           "serde_derive",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
         ]
       },
       "name": "serde",
@@ -35151,6 +37103,16 @@
           "alloc",
           "result",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "result",
+          "std"
         ]
       },
       "name": "serde_core",
@@ -35302,6 +37264,12 @@
         ],
         "identity-bindings-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
         ]
       },
       "name": "serde_derive",
@@ -35398,6 +37366,14 @@
           "std"
         ],
         "host-uniffi-linux": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "std"
         ]
@@ -35525,6 +37501,30 @@
     },
     {
       "graphs": {
+        "service-runtime-bindings-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "serde",
+          "std"
+        ]
+      },
+      "name": "serde_spanned",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "1.1.3"
+    },
+    {
+      "graphs": {
         "esp32-c6": [],
         "esp32-s3-heltec": [],
         "esp32-s3-heltec-e290": [],
@@ -35566,6 +37566,12 @@
           "alloc"
         ],
         "group-native-local-macos": [
+          "alloc"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc"
         ]
       },
@@ -35627,7 +37633,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "serial2",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -35687,7 +37695,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "serial2-tokio",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -35781,6 +37791,14 @@
         "host-uniffi-linux": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "sha1",
@@ -35817,7 +37835,9 @@
         "halow-appliance-manager": [
           "default",
           "std"
-        ]
+        ],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "sha2",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -35970,6 +37990,12 @@
         "nrf52840": [
           "zeroize"
         ],
+        "service-runtime-bindings-android": [
+          "zeroize"
+        ],
+        "service-runtime-bindings-ios": [
+          "zeroize"
+        ],
         "wasm": [
           "zeroize"
         ]
@@ -36097,6 +38123,14 @@
         "host-uniffi-linux": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "shlex",
@@ -36199,6 +38233,14 @@
         "host-uniffi-linux": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "shlex",
@@ -36234,7 +38276,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "signal-hook-registry",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -36424,6 +38468,16 @@
           "alloc",
           "rand_core"
         ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "digest",
+          "rand_core"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "digest",
+          "rand_core"
+        ],
         "wasm": []
       },
       "name": "signature",
@@ -36551,6 +38605,28 @@
         "tokens": 12
       },
       "version": "1.0.3"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "siphasher",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 0,
+        "functions": 1,
+        "impls": 0,
+        "tokens": 12
+      },
+      "version": "1.0.4"
     },
     {
       "graphs": {
@@ -36692,6 +38768,14 @@
           "default",
           "std"
         ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
+        ],
         "wasm": [
           "std"
         ]
@@ -36799,7 +38883,9 @@
     {
       "graphs": {
         "group-headless-peer": [],
-        "group-libraries": []
+        "group-libraries": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "smallvec",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -37205,6 +39291,26 @@
           "socket",
           "socket-tcp",
           "socket-udp"
+        ],
+        "service-runtime-bindings-android": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "service-runtime-bindings-ios": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
         ]
       },
       "name": "smoltcp",
@@ -37355,6 +39461,12 @@
         ],
         "host-uniffi-linux": [
           "all"
+        ],
+        "service-runtime-bindings-android": [
+          "all"
+        ],
+        "service-runtime-bindings-ios": [
+          "all"
         ]
       },
       "name": "socket2",
@@ -37455,6 +39567,18 @@
           "portable-atomic",
           "portable_atomic",
           "spin_mutex"
+        ],
+        "service-runtime-bindings-android": [
+          "mutex",
+          "portable-atomic",
+          "portable_atomic",
+          "spin_mutex"
+        ],
+        "service-runtime-bindings-ios": [
+          "mutex",
+          "portable-atomic",
+          "portable_atomic",
+          "spin_mutex"
         ]
       },
       "name": "spin",
@@ -37528,6 +39652,14 @@
           "spin_mutex"
         ],
         "group-native-local-macos": [
+          "mutex",
+          "spin_mutex"
+        ],
+        "service-runtime-bindings-android": [
+          "mutex",
+          "spin_mutex"
+        ],
+        "service-runtime-bindings-ios": [
           "mutex",
           "spin_mutex"
         ]
@@ -37688,6 +39820,14 @@
         "group-native-local-macos": [
           "alloc",
           "pem"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "pem"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "pem"
         ]
       },
       "name": "spki",
@@ -37817,6 +39957,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "stable_deref_trait",
@@ -37859,7 +40001,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "static_assertions",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -37908,7 +40052,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "static_cell",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -38030,6 +40176,12 @@
         ],
         "nrf52840": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
         ]
       },
       "name": "strobe-rs",
@@ -38090,7 +40242,9 @@
         "host-runtime-linux": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-linux": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "strsim",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -38412,6 +40566,14 @@
         ],
         "nrf52840": [
           "const-generics"
+        ],
+        "service-runtime-bindings-android": [
+          "const-generics",
+          "i128"
+        ],
+        "service-runtime-bindings-ios": [
+          "const-generics",
+          "i128"
         ],
         "wasm": [
           "const-generics"
@@ -39187,6 +41349,30 @@
           "printing",
           "proc-macro",
           "visit"
+        ],
+        "service-runtime-bindings-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "service-runtime-bindings-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
         ]
       },
       "name": "syn",
@@ -39484,6 +41670,26 @@
           "printing",
           "proc-macro",
           "visit-mut"
+        ],
+        "service-runtime-bindings-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
+        "service-runtime-bindings-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
         ]
       },
       "name": "syn",
@@ -39749,6 +41955,14 @@
         "ios": [
           "default",
           "getrandom"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "getrandom"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "getrandom"
         ]
       },
       "name": "tempfile",
@@ -39789,7 +42003,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "thiserror",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -39966,6 +42181,14 @@
         "identity-bindings-macos": [
           "default",
           "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "std"
         ]
       },
       "name": "thiserror",
@@ -39984,7 +42207,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "thiserror-impl",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -40071,7 +42295,9 @@
         "group-native-local-linux": [],
         "group-native-local-macos": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "thiserror-impl",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -40965,6 +43191,44 @@
           "time",
           "tokio-macros",
           "windows-sys"
+        ],
+        "service-runtime-bindings-android": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "service-runtime-bindings-ios": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
         ]
       },
       "name": "tokio",
@@ -41042,7 +43306,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "tokio-macros",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -41075,7 +43341,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "tokio-rustls",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -41217,6 +43485,18 @@
           "tokio-util"
         ],
         "host-uniffi-linux": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "sync",
           "time",
@@ -41449,6 +43729,28 @@
           "rustls-tls-native-roots",
           "stream",
           "tokio-rustls"
+        ],
+        "service-runtime-bindings-android": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "service-runtime-bindings-ios": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
         ]
       },
       "name": "tokio-tungstenite",
@@ -41548,6 +43850,12 @@
           "default"
         ],
         "host-uniffi-linux": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
           "default"
         ]
       },
@@ -41649,6 +43957,20 @@
           "std"
         ],
         "identity-bindings-macos": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "default",
           "display",
           "parse",
@@ -41765,6 +44087,16 @@
           "std"
         ],
         "identity-bindings-macos": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
           "alloc",
           "serde",
           "std"
@@ -42044,6 +44376,28 @@
     },
     {
       "graphs": {
+        "service-runtime-bindings-android": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "std"
+        ]
+      },
+      "name": "toml_parser",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 42,
+        "externs": 0,
+        "functions": 9,
+        "impls": 0,
+        "tokens": 51
+      },
+      "version": "1.1.7+spec-1.1.0"
+    },
+    {
+      "graphs": {
         "daemon-linux": [
           "alloc",
           "std"
@@ -42119,6 +44473,28 @@
         "tokens": 0
       },
       "version": "1.1.2+spec-1.1.0"
+    },
+    {
+      "graphs": {
+        "service-runtime-bindings-android": [
+          "alloc",
+          "std"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "std"
+        ]
+      },
+      "name": "toml_writer",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "1.2.0+spec-1.1.0"
     },
     {
       "graphs": {
@@ -42859,6 +45235,26 @@
           "rustls",
           "rustls-pki-types",
           "sha1"
+        ],
+        "service-runtime-bindings-android": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "service-runtime-bindings-ios": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
         ]
       },
       "name": "tungstenite",
@@ -43023,6 +45419,12 @@
         "nrf52840": [
           "const-generics"
         ],
+        "service-runtime-bindings-android": [
+          "const-generics"
+        ],
+        "service-runtime-bindings-ios": [
+          "const-generics"
+        ],
         "wasm": [
           "const-generics"
         ]
@@ -43170,7 +45572,9 @@
         "group-native-local-macos": [],
         "halow-headless": [],
         "identity-catalog-linux": [],
-        "identity-catalog-macos": []
+        "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "unicode-ident",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43290,7 +45694,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "uniffi",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43342,6 +45748,12 @@
           "default"
         ],
         "identity-bindings-macos": [
+          "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
           "default"
         ]
       },
@@ -43396,6 +45808,12 @@
         ],
         "identity-bindings-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
         ]
       },
       "name": "uniffi_internal_macros",
@@ -43449,6 +45867,12 @@
         ],
         "identity-bindings-macos": [
           "default"
+        ],
+        "service-runtime-bindings-android": [
+          "default"
+        ],
+        "service-runtime-bindings-ios": [
+          "default"
         ]
       },
       "name": "uniffi_macros",
@@ -43476,7 +45900,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "uniffi_meta",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43503,7 +45929,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "uniffi_pipeline",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43524,7 +45952,9 @@
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "universal-hash",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43579,7 +46009,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "untrusted",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -43711,7 +46143,9 @@
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
         "host-uniffi-ios": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "utf-8",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -44026,6 +46460,18 @@
           "rng",
           "std",
           "v4"
+        ],
+        "service-runtime-bindings-android": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
+        "service-runtime-bindings-ios": [
+          "default",
+          "rng",
+          "std",
+          "v4"
         ]
       },
       "name": "uuid",
@@ -44125,6 +46571,8 @@
         "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "version_check",
@@ -44174,7 +46622,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "ios": [],
-        "nrf52840": []
+        "nrf52840": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "void",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -44223,7 +46673,8 @@
         "android": [],
         "expo-android": [],
         "host-uniffi-android": [],
-        "host-uniffi-connections-android": []
+        "host-uniffi-connections-android": [],
+        "service-runtime-bindings-android": []
       },
       "name": "walkdir",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -45105,7 +47556,9 @@
         "host-uniffi-ios": [],
         "host-uniffi-linux": [],
         "identity-bindings-linux": [],
-        "identity-bindings-macos": []
+        "identity-bindings-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "winnow",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -45257,13 +47710,31 @@
     },
     {
       "graphs": {
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
+      },
+      "name": "winnow",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 24,
+        "externs": 0,
+        "functions": 20,
+        "impls": 0,
+        "tokens": 44
+      },
+      "version": "1.0.5"
+    },
+    {
+      "graphs": {
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "group-native-local-linux": [],
-        "group-native-local-macos": []
+        "group-native-local-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "wnaf",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -45470,6 +47941,14 @@
           "static_secrets"
         ],
         "nrf52840": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "service-runtime-bindings-android": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "service-runtime-bindings-ios": [
           "precomputed-tables",
           "static_secrets"
         ],
@@ -45911,6 +48390,12 @@
         ],
         "group-libraries": [
           "simd"
+        ],
+        "service-runtime-bindings-android": [
+          "simd"
+        ],
+        "service-runtime-bindings-ios": [
+          "simd"
         ]
       },
       "name": "zerocopy",
@@ -46277,6 +48762,18 @@
         "identity-catalog-macos": [
           "derive",
           "zeroize_derive"
+        ],
+        "service-runtime-bindings-android": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "service-runtime-bindings-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
         ]
       },
       "name": "zeroize",
@@ -46351,6 +48848,8 @@
         "identity-bindings-macos": [],
         "identity-catalog-linux": [],
         "identity-catalog-macos": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": [],
         "wasm": []
       },
       "name": "zeroize_derive",
@@ -46478,7 +48977,9 @@
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-ios": [],
         "host-uniffi-connections-linux": [],
-        "host-uniffi-linux": []
+        "host-uniffi-linux": [],
+        "service-runtime-bindings-android": [],
+        "service-runtime-bindings-ios": []
       },
       "name": "zmij",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
