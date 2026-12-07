@@ -26,3 +26,7 @@ JavaScript leases and platform callbacks; the app chooses storage paths,
 permissions and startup policy. An owned session can stop its host; a borrowed
 client can only release its own resources. Domain APIs stay in their own
 bindings rather than in the SDK wrapper.
+
+[PRNS Chat](../applications/README.md), an internal alpha phone app, composes
+these owners through the service runtime and selects its own aggregate image.
+No library depends on it; the `application-boundary` check enforces that.

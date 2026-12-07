@@ -236,6 +236,11 @@ workspace = "personal-hopspot/embedded/nrf52840"
 suite = "embedded-builds"
 reason = "The complete Nordic board and SoftDevice matrix is compiled for thumbv7em-none-eabihf by its PR suite."
 
+[[registry.cargo_check_delegations]]
+workspace = "applications"
+suite = "app-rust-tests"
+reason = "The PRNS Chat workspace is compiled, tested and linted by the path-filtered app workflow, outside the repository-wide sweep."
+
 [[registry.asset_exemptions]]
 path = "prns-wasm/smoke/smoke.ts"
 reason = "Interactive browser-and-device smoke page; the automatable TypeScript smokes are registered suites."
@@ -250,6 +255,28 @@ timeout_seconds = 600
 command = ["__RUNNER_PYTHON__", "validation/hygiene/cargo-locks.py"]
 inputs = ["validation/hygiene/cargo-locks.py", "validation/manifest.toml"]
 artifacts = "validation-artifacts/results/cargo-locks"
+
+[[suite]]
+id = "application-boundary"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "validation/hygiene/application-boundary.py"]
+inputs = ["validation/manifest.toml", "validation/hygiene/application-boundary.py", "validation/tests/test_application_boundary.py", "Cargo.toml", "personal-hopspot", "personal-rns", "prns-config", "prns-contact-card", "prns-core", "prns-expo", "prns-ffi", "prns-flash-manifest", "prns-groups", "prns-host", "prns-identities", "prns-interfaces", "prns-js", "prns-macros", "prns-napi", "prns-nrf-dfu", "prns-nrf-dfu-wasm", "prns-runtime", "prns-service-runtime", "prns-storage", "prns-wasm", "prnsd", "tools/uniffi", "applications"]
+artifacts = "validation-artifacts/results/application-boundary"
+
+[[suite]]
+id = "application-boundary-tests"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "-m", "unittest", "validation.tests.test_application_boundary"]
+inputs = ["validation/hygiene/application-boundary.py", "validation/tests/test_application_boundary.py"]
+artifacts = "validation-artifacts/results/application-boundary-tests"
 
 [[suite]]
 id = "host-contract-generated"
@@ -3017,3 +3044,102 @@ timeout_seconds = 1800
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--ios", "--require-ios", "--keep"]
 inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
 artifacts = "validation-artifacts/results/expo-apple-consumer"
+
+# PRNS Chat (applications/). Run by the path-filtered app workflow only: not
+# release-critical, not in any library pre-push gate, and not in the release tier.
+
+[[suite]]
+id = "app-rust-tests"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.rust-test"]
+inputs = ["applications/Cargo.toml", "applications/Cargo.lock", "applications/prns/chat-app", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "personal-rns", "prns-config", "prns-interfaces", "prns-macros", "prns-runtime", "prns-expo/platform/android", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-rust-tests"
+
+[[suite]]
+id = "app-rust-lint"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.rust-lint"]
+inputs = ["applications/Cargo.toml", "applications/Cargo.lock", "applications/prns/chat-app", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "personal-rns", "prns-config", "prns-interfaces", "prns-macros", "prns-runtime", "prns-expo/platform/android", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-rust-lint"
+
+[[suite]]
+id = "app-bindings"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.check"]
+inputs = ["applications", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "prns-expo", "tools/uniffi", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-bindings"
+
+[[suite]]
+id = "app-ui"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 1200
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.verify"]
+inputs = ["applications", "prns-expo/src", "prns-expo/package.json", "prns-js/src", "prns-js/package.json", "prns-js/package-lock.json", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-ui"
+
+[[suite]]
+id = "app-inventory"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.inventory"]
+inputs = ["applications", "prns-expo/src", "prns-expo/package.json", "prns-js/src", "prns-js/package.json", "prns-js/package-lock.json", "release/licenses/app-npm", "validation/security/npm_lockfile.py", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-inventory"
+
+[[suite]]
+id = "app-licenses"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.licenses.check"]
+inputs = ["applications/package-lock.json", "applications/Cargo.lock", "applications/prns/chat-app", "applications/prns/app/assets/licenses", "applications/tools/licenses", "prns-expo/package.json", "prns-js/package-lock.json", "release/licenses/app-npm", "release/licenses/app-maven", "release/licenses/app-ios", "deny.toml", "about.toml", "tools/uniffi", "tools/repo/generate-third-party-notices.py", "validation/security/npm_lockfile.py", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-licenses"
+
+[[suite]]
+id = "app-image-swift"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.app.image-test"]
+inputs = ["applications", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "prns-expo", "tools/uniffi", "tools/build/app.py"]
+artifacts = "validation-artifacts/results/app-image-swift"
+
+[[suite]]
+id = "app-platform-swift"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.app.apple-test"]
+inputs = ["applications/prns/platform/ios", "applications/prns/platform/tests/apple", "tools/build/app.py"]
+artifacts = "validation-artifacts/results/app-platform-swift"

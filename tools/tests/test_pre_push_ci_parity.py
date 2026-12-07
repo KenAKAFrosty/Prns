@@ -761,6 +761,31 @@ class PrePushCiParityTests(unittest.TestCase):
     def test_documentation_change_has_no_additional_ci_lane(self) -> None:
         self.assertEqual(self.gate_names({"docs/architecture.md"}), set())
 
+    def test_app_suites_stay_out_of_every_pre_push_gate(self) -> None:
+        # The PRNS Chat suites run in the path-filtered app workflow only, so an
+        # app change, or a shared change the app consumes, adds none of them here.
+        app_suites = {
+            suite["id"]
+            for suite in parity.tomllib.loads(
+                (ROOT / "validation" / "manifest.toml").read_text(encoding="utf-8")
+            )["suite"]
+            if suite.get("group") == "prns-chat"
+        }
+        self.assertTrue(app_suites)
+        for paths in (
+            {"applications/prns/app/src/IdentityPanel.tsx"},
+            {"applications/prns/chat-app/src/lib.rs", "applications/Cargo.lock"},
+            {"prns-service-runtime/src/lib.rs", "prns-expo/src/index.ts", "tools/uniffi/tooling.py"},
+        ):
+            for system in ("Darwin", "Linux"):
+                with self.subTest(paths=sorted(paths), system=system):
+                    with mock.patch.object(parity.host_platform, "system", return_value=system):
+                        gates = parity.plan_for_paths(paths).gates
+                    selected = {
+                        part for gate in gates for part in gate.command if part in app_suites
+                    }
+                    self.assertEqual(selected, set())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -113,6 +113,46 @@ entrypoint = ["python", "tools/build/expo.py", "apple-test"]
 requires = ["node", "python", "xcrun"]
 
 [[task]]
+id = "build.app.ios"
+summary = "Build the PRNS Chat native image as an iOS XCFramework and regenerate its bindings."
+domain = "build"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "ios"]
+requires = ["cargo", "node", "npm", "python", "rustc", "xcodebuild"]
+
+[[task]]
+id = "build.app.android"
+summary = "Build the PRNS Chat native image for Android and regenerate its bindings."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "android"]
+requires = ["cargo", "node", "npm", "python", "rustc"]
+
+[[task]]
+id = "build.app.image-test"
+summary = "Build the PRNS Chat native image for macOS and run its Swift conformance test against the generated bindings."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "image-test"]
+requires = ["cargo", "python", "rustc", "xcrun"]
+
+[[task]]
+id = "build.app.apple-test"
+summary = "Compile and run the PRNS Chat platform module's Swift tests on macOS."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "apple-test"]
+requires = ["python", "xcrun"]
+
+[[task]]
 id = "build.embedded.assurance"
 summary = "Compose embedded resource evidence with executable proof results."
 domain = "build"
@@ -558,6 +598,86 @@ platforms = ["any"]
 audience = ["developer", "ci", "release"]
 entrypoint = ["python", "tools/repo/expo.py", "notices-check"]
 requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.app.generate"
+summary = "Regenerate the PRNS Chat app's committed TypeScript bindings and stage its SDK package."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/app.py", "generate"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.app.check"
+summary = "Verify the PRNS Chat app's committed TypeScript bindings match the pinned binding generator."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "check"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.app.verify"
+summary = "Type-check and test the PRNS Chat app's TypeScript and test its Python tooling."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "verify"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.app.rust-test"
+summary = "Run the PRNS Chat app's Rust tests."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "rust-test"]
+requires = ["cargo", "python", "rustc"]
+
+[[task]]
+id = "repo.app.rust-lint"
+summary = "Check the PRNS Chat app's Rust formatting and run clippy with warnings denied."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "rust-lint"]
+requires = ["cargo", "python", "rustc"]
+
+[[task]]
+id = "repo.app.inventory"
+summary = "Export the production Android and iOS bundles and check that they ship only allowlisted npm packages."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "inventory"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.app.licenses.generate"
+summary = "Regenerate the PRNS Chat in-app npm, Android Maven and native license notices."
+domain = "repo"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/app.py", "licenses-generate"]
+requires = ["cargo", "node", "npm", "python"]
+
+[[task]]
+id = "repo.app.licenses.check"
+summary = "Verify the PRNS Chat in-app license notices are current and its npm closure has no known advisories."
+domain = "repo"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "licenses-check"]
+requires = ["cargo", "npm", "python"]
 
 [[task]]
 id = "repo.host-contract.generate"

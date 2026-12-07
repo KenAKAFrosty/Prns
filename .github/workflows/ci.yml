@@ -33,6 +33,12 @@ jobs:
           toolchain: 1.96.0
           components: rustfmt
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+      - name: reusable application dependency boundary
+        run: >-
+          python3 validation/run.py run
+          --suite application-boundary
+          --suite application-boundary-tests
+          --expected-sha "${{ github.sha }}"
       - name: registry, format, and documentation gate
         run: bash validation/hygiene/fmt-docs.sh
 

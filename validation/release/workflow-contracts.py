@@ -21,6 +21,7 @@ SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 JOB_PATTERN = re.compile(r"(?m)^  ([A-Za-z0-9_-]+):\n")
 AUTOMATIC_WORKFLOWS = frozenset(
     {
+        "app.yml",
         "ci.yml",
         "deep-validation.yml",
         "hardening.yml",

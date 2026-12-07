@@ -152,6 +152,27 @@ class TaskRegistryTests(unittest.TestCase):
             runner.LEGACY_CALL_PATTERN.search("run: bash component/scripts/verify.sh")
         )
 
+    def test_workflow_trigger_paths_are_not_tool_calls(self) -> None:
+        path = "tools/repo/app.py"
+        for events_key in ("on", '"on"', "'on'"):
+            workflow = f"""{events_key}:
+  pull_request:
+    paths:
+      - "{path}"
+# job steps still obey the tool registry
+
+jobs:
+  verify:
+    steps:
+      - run: python3 {path}
+"""
+            direct = [
+                line
+                for _, line in runner.workflow_caller_lines(workflow)
+                if runner.INTERNAL_CALL_PATTERN.search(line)
+            ]
+            self.assertEqual(direct, [f"      - run: python3 {path}"])
+
     def test_doctor_ignores_requirements_for_other_platforms(self) -> None:
         task = copy.deepcopy(self.manifest["task"][0])
         task["platforms"] = ["windows" if runner.native_platform() != "windows" else "linux"]
