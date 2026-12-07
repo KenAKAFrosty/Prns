@@ -68,7 +68,7 @@ pub use announces::{
     announce_control, AnnounceControl, AnnounceOutcome, AnnounceRequests,
     MANUAL_ANNOUNCE_COOLDOWN_MILLIS,
 };
-pub use client::{Client, ClientLimits, InputBudget, Job, Submit};
+pub use client::{Client, ClientLimits, CommitWake, InputBudget, Job, Submit};
 pub use clock::{Clock, SystemClock};
 #[cfg(feature = "network")]
 pub use diagnostics::{enable_metadata_diagnostics, metadata_schedule_snapshot};

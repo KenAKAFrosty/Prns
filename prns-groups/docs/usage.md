@@ -79,6 +79,12 @@ the worker thread call `GroupManager::create_managed(&db, identity)` or
 `GroupManager::open_managed(&db, identity)`, then `manager.execute(job)` for
 each job. `tests/enrollment_network.rs` has a complete worker.
 
+A runner wakes for commits made through its own client and that client's
+clones. If the application and the runner submit to one store through
+different queues, build both clients with
+`Client::with_commit_wake(submitter, wake)` and one `CommitWake`, so a commit
+through either wakes the runner at once instead of at its next sweep.
+
 ## Requests
 
 Every change is a `Request` executed with an `ExecutionContext`:
