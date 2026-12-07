@@ -74,6 +74,7 @@ cargo_lock_workspaces = [
     "prns-groups/bindings/uniffi",
     "prns-expo/image",
     "prns-expo/platform/android",
+    "prns-service-runtime",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -172,6 +173,7 @@ cargo_manifests = [
     "prns-groups/bindings/uniffi/image/Cargo.toml",
     "prns-expo/image/Cargo.toml",
     "prns-expo/platform/android/Cargo.toml",
+    "prns-service-runtime/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -211,6 +213,7 @@ format_manifests = [
     "prns-groups/bindings/uniffi/Cargo.toml",
     "prns-expo/image/Cargo.toml",
     "prns-expo/platform/android/Cargo.toml",
+    "prns-service-runtime/Cargo.toml",
 ]
 
 [registry.format_package_overrides]
@@ -2684,6 +2687,54 @@ timeout_seconds = 1800
 command = ["__RUNNER_PYTHON__", "prns-groups/bindings/uniffi/tests/check_kotlin.py"]
 inputs = ["prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-core", "prns-macros", "prns-runtime/core", "prns-ffi", "tools/uniffi"]
 artifacts = "validation-artifacts/results/group-native-bindings-kotlin"
+
+[[suite]]
+id = "service-runtime-tests"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr", "release", "scheduled"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--all-features"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-tests"
+
+[[suite]]
+id = "service-runtime-tests-default"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-tests-default"
+
+[[suite]]
+id = "service-runtime-clippy"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-clippy"
+
+[[suite]]
+id = "service-runtime-clippy-default"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-clippy-default"
 
 [[suite]]
 id = "host-contract-generator-tests"
