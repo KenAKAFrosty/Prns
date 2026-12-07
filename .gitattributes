@@ -19,3 +19,16 @@ prns-expo/android/src/test/java/rs/reticulum/prns/bluetooth/** linguist-generate
 applications/prns/bindings/typescript/** linguist-generated=true
 applications/prns/bindings/index.ts linguist-generated=true
 applications/prns/bindings/index.native.ts linguist-generated=true
+
+# PRNS Chat license evidence is collected byte-exact from upstream archives.
+release/licenses/app-maven/pom-sources/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol linguist-generated=true
+release/licenses/app-maven/artifact-notice-sources/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol linguist-generated=true
+release/licenses/app-maven/pom-license-evidence.json linguist-generated=true
+release/licenses/app-maven/pom-origins.json linguist-generated=true
+release/licenses/app-maven/resolved-runtime.json linguist-generated=true
+release/licenses/app-maven/artifact-notices.json linguist-generated=true
+release/licenses/app-maven/artifact-origins.json linguist-generated=true
+release/licenses/app-ios/*.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+release/licenses/app-npm/shipped-packages.json text eol=lf
+# Generated in-app notices reproduce license texts verbatim.
+applications/prns/app/assets/licenses/*.txt text eol=lf whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab linguist-generated=true

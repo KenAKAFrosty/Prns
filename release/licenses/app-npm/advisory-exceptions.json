@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "description": "npm advisories accepted for PRNS Chat, proposed by the contributor and pending maintainer review. Each covers one package that is installed for building or testing the app but is not in a production bundle. The app-licenses suite fails on any other advisory, and on one of these if the package ships.",
+  "exceptions": [
+    {
+      "id": "GHSA-3g3m-2fjr-6pw4",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Moderate. Reached only through build and test tooling: expo -> @expo/cli and @expo/fingerprint (glob ^13, minimatch ^10.2.2) and Jest's coverage (babel-plugin-istanbul -> test-exclude ^6/^7). No release within the ranges those packages accept fixes it, and npm's only fix is a major downgrade to expo 52. The package is not in either production bundle (release/licenses/app-npm/shipped-packages.json); the audit fails if it ever ships."
+    },
+    {
+      "id": "GHSA-qxr8-q827-836c",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Moderate. Reached only through build and test tooling: expo -> @expo/cli and @expo/fingerprint (glob ^13, minimatch ^10.2.2) and Jest's coverage (babel-plugin-istanbul -> test-exclude ^6/^7). No release within the ranges those packages accept fixes it, and npm's only fix is a major downgrade to expo 52. The package is not in either production bundle (release/licenses/app-npm/shipped-packages.json); the audit fails if it ever ships."
+    },
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "severity": "moderate",
+      "reason": "Moderate. Reached only through build and test tooling: expo -> @expo/cli and @expo/fingerprint (glob ^13, minimatch ^10.2.2) and Jest's coverage (babel-plugin-istanbul -> test-exclude ^6/^7). No release within the ranges those packages accept fixes it, and npm's only fix is a major downgrade to expo 52. The package is not in either production bundle (release/licenses/app-npm/shipped-packages.json); the audit fails if it ever ships."
+    },
+    {
+      "id": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "Moderate. Reached only through build and test tooling: expo -> @expo/cli and @expo/fingerprint (glob ^13, minimatch ^10.2.2) and Jest's coverage (babel-plugin-istanbul -> test-exclude ^6/^7). No release within the ranges those packages accept fixes it, and npm's only fix is a major downgrade to expo 52. The package is not in either production bundle (release/licenses/app-npm/shipped-packages.json); the audit fails if it ever ships."
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "Moderate. Reached only through build and test tooling: expo -> @expo/cli and @expo/fingerprint (glob ^13, minimatch ^10.2.2) and Jest's coverage (babel-plugin-istanbul -> test-exclude ^6/^7). No release within the ranges those packages accept fixes it, and npm's only fix is a major downgrade to expo 52. The package is not in either production bundle (release/licenses/app-npm/shipped-packages.json); the audit fails if it ever ships."
+    }
+  ]
+}
