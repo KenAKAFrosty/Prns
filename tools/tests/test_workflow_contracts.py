@@ -447,7 +447,7 @@ class WorkflowSchedulingTests(unittest.TestCase):
     def test_library_suites_run_once_on_their_platform(self) -> None:
         manifest = tomllib.loads((ROOT / "validation/manifest.toml").read_text())
         # Each library suite group has a CI job of the same name.
-        for group in ("standalone-libraries", "group-libraries"):
+        for group in ("standalone-libraries", "group-libraries", "service-runtime"):
             with self.subTest(group=group):
                 registered = {
                     suite["id"]: suite["platform"]
@@ -472,6 +472,19 @@ class WorkflowSchedulingTests(unittest.TestCase):
                     'run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"',
                     job,
                 )
+
+    def test_release_gate_requires_every_library_job(self) -> None:
+        jobs = self.workflow_jobs("ci.yml")
+        gate = jobs["release-critical"]
+        for job, variable in (
+            ("standalone-libraries", "STANDALONE_LIBRARIES_RESULT"),
+            ("group-libraries", "GROUP_LIBRARIES_RESULT"),
+            ("service-runtime", "SERVICE_RUNTIME_RESULT"),
+        ):
+            with self.subTest(job=job):
+                self.assertIn(f"      - {job}\n", gate)
+                self.assertIn(f"{variable}: ${{{{ needs.{job}.result }}}}", gate)
+                self.assertIn(f'"${variable}"', gate)
 
     def needs(self, block: str) -> set[str]:
         match = re.search(r"(?m)^    needs: (.+)$", block)

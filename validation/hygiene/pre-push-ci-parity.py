@@ -62,6 +62,7 @@ def validation_command(suites: tuple[str, ...]) -> tuple[str, ...]:
 LIBRARY_SUITE_GATES = (
     ("standalone-libraries", "standalone library suites"),
     ("group-libraries", "group library suites"),
+    ("service-runtime", "service runtime suites"),
 )
 # The Expo SDK's suites span several groups and CI jobs, so they are selected by ID.
 SDK_SUITE_PREFIX = "expo-"

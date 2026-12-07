@@ -66,6 +66,8 @@ graphs=(
     "group-native-local-macos|prns-groups/tests/fixtures/local-consumer/Cargo.toml|aarch64-apple-darwin"
     "group-native-bindings-linux|prns-groups/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
     "group-native-bindings-macos|prns-groups/bindings/uniffi/image/Cargo.toml|aarch64-apple-darwin"
+    "service-runtime-bindings-android|prns-service-runtime/bindings/uniffi/image/Cargo.toml|aarch64-linux-android|archive,text,contact-card,connections"
+    "service-runtime-bindings-ios|prns-service-runtime/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios|archive,text,contact-card,connections"
 )
 
 python3 "$root/validation/security/license-policy-parity.py" "${graphs[@]}"
