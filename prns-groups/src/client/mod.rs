@@ -87,6 +87,14 @@ impl Job {
     }
 }
 
+/// The signal a store's runner waits on for local commits. Each `Client::new`
+/// has its own, shared by its clones. A composition that submits to one store
+/// through several clients, such as an application lane and a runner lane,
+/// builds them with one `CommitWake`, so a commit through any of them wakes
+/// the runner.
+#[derive(Clone, Default)]
+pub struct CommitWake(Arc<Notify>);
+
 #[derive(Clone)]
 #[cfg_attr(feature = "uniffi-bindings", derive(uniffi::Object))]
 pub struct Client {
@@ -114,9 +122,14 @@ impl Client {
         crate::SyncProgressSource::new(self.progress.clone())
     }
     pub fn new(submitter: Arc<dyn Submit>) -> Self {
+        Self::with_commit_wake(submitter, CommitWake::default())
+    }
+    /// A client whose commits signal `wake`. Clients that share a wake still
+    /// have their own submitter and their own runner progress.
+    pub fn with_commit_wake(submitter: Arc<dyn Submit>, wake: CommitWake) -> Self {
         Self {
             submitter,
-            wake: Arc::new(Notify::new()),
+            wake: wake.0,
             group: None,
             control: None,
             #[cfg(feature = "network")]
@@ -930,6 +943,54 @@ mod tests {
             assert!(client.wake.notified().now_or_never().is_some());
             assert!(client.wake.notified().now_or_never().is_none());
         }
+    }
+
+    #[tokio::test]
+    async fn a_commit_through_one_client_wakes_every_client_sharing_its_wake() {
+        let now = prns_groups_service::Timestamp(1_792_000_000);
+        let clock =
+            ClockReading::Trusted(prns_groups_service::ClockInterval::new(now, now).unwrap());
+        let identities = [
+            prns_host::IdentityHash::new([1; 16]),
+            prns_host::IdentityHash::new([2; 16]),
+        ];
+        let fixtures = crate::fixture::generate("Shared wake", &identities, now).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let db = redb::Database::create(directory.path().join("wake.redb")).unwrap();
+        let config = crate::fixture::load_and_install(&db, &fixtures[0], identities[0]).unwrap();
+        let owner = || {
+            let (sender, jobs) = tokio::sync::mpsc::unbounded_channel();
+            (
+                Arc::new(DeferredOwner(sender, InputBudget::default())),
+                jobs,
+            )
+        };
+        // An application lane and a runner lane of one store, and a client of
+        // its own.
+        let wake = CommitWake::default();
+        let (application_lane, mut jobs) = owner();
+        let application = Client::with_commit_wake(application_lane, wake.clone());
+        let runner = Client::with_commit_wake(owner().0, wake);
+        let separate = Client::new(owner().0);
+        assert!(!Arc::ptr_eq(&application.progress, &runner.progress));
+        let prepared = crate::test_support::text(
+            config.group,
+            crate::OriginalScope::Control {
+                control: config.control,
+                incarnation: config.incarnation,
+            },
+            crate::RequestToken::new(now.0, [8; 20])
+                .unwrap()
+                .into_bytes(),
+            "The runner sees a commit made through the application lane".into(),
+            clock,
+        );
+        drop(application.admit_execute(prepared.0, prepared.1).unwrap());
+        let mut session = StoreSession::open(&db, config).unwrap();
+        jobs.recv().await.unwrap().execute(&mut session);
+        assert!(runner.wake.notified().now_or_never().is_some());
+        assert!(application.wake.notified().now_or_never().is_none());
+        assert!(separate.wake.notified().now_or_never().is_none());
     }
 
     struct CompletionOwner(CompletionActivity, InputBudget);
