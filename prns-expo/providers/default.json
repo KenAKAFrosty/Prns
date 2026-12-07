@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "default",
+  "package": "prns-expo-image",
+  "libraryName": "prns_host_mobile",
+  "crateDirectory": "../image",
+  "features": [],
+  "generationFeatures": ["uniffi-bindgen"]
+}

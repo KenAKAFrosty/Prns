@@ -8,6 +8,7 @@ The implementations are at two different stages of their user journey:
 | --- | --- | --- |
 | Rust | Paved | `personal-rns` crate and the complete Rust example ladder |
 | TypeScript and JavaScript | Paved | One `personal-rns` package design for Node.js, Bun, and browsers |
+| Expo (React Native) | SDK preview | `personal-rns-expo` source package and standalone Expo example |
 | Python | SDK preview | Source adapter and registered live conformance suite |
 | .NET and C# | SDK preview | Source adapter and registered live conformance suite |
 | Go | SDK preview | Source module and registered live conformance suite |
@@ -72,9 +73,19 @@ npm --prefix prns-js run test:browser:full
 
 Read the [TypeScript and JavaScript guide](../prns-js/README.md) for host creation, tagged outcomes, event streams, persistence, and bounded browser resource transfer.
 
+## Expo (React Native)
+
+[`personal-rns-expo`](../prns-expo/README.md) lets an Expo app run a PRNS node
+on Android and iOS. It wraps the same Rust host through generated UniFFI
+bindings and uses the `personal-rns/contract` types. It is a source preview: you
+build the native library from this repository, it is not on npm yet, and it needs
+a custom development build rather than Expo Go. On the web it re-exports
+`personal-rns/browser`. The [SDK guide](../prns-expo/README.md) covers setup,
+permissions and current limits.
+
 ## Native SDK previews
 
-The native previews all sit above the generated [`prns_host.h`](../prns-host/abi/c/include/prns_host.h) contract. The adapters and native capsule are version-gated together; mixing arbitrary library and adapter versions is intentionally rejected.
+The following C-backed previews sit above the generated [`prns_host.h`](../prns-host/abi/c/include/prns_host.h) contract. The adapters and native capsule are version-gated together; mixing arbitrary library and adapter versions is intentionally rejected.
 
 On Linux, each registered suite builds the current native capsule and runs the language adapter through lifecycle, exclusive stream ownership, interface configuration, a real loopback connection, announce discovery, link establishment, request and response, bounded resource transfer, shutdown, restart, and persistence restoration.
 

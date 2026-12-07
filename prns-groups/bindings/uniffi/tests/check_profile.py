@@ -15,7 +15,7 @@ def main():
     packages = {package['id']: package['name'] for package in metadata['packages']}
     nodes = {packages[node['id']]: node for node in metadata['resolve']['nodes']}
     forbidden = {'prns-group-text', 'prns-host-runtime', 'prns-host-snapshot', 'prns-runtime-tokio', 'prns-interfaces-tokio',
-                 'personal-rns', 'prns-react-native', 'prns-lxmf', 'prns-app'}
+                 'personal-rns', 'prns-expo-android', 'prns-expo-image', 'prns-lxmf', 'prns-app'}
     if found := forbidden & nodes.keys():
         raise SystemExit(f'standalone group bindings acquired unrelated dependencies: {sorted(found)}')
     if set(nodes['tokio']['features']) != {'sync'}:

@@ -23,6 +23,7 @@ BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
 GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+EXPO_IMAGE_MANIFEST = "prns-expo/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -127,6 +128,9 @@ GRAPHS = (
     ("UniFFI host Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("UniFFI host Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
     ("UniFFI host iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Expo host", EXPO_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Expo Android", EXPO_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("Expo iOS", EXPO_IMAGE_MANIFEST, "aarch64-apple-ios"),
     ("UniFFI host connections Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("UniFFI host connections Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
     ("UniFFI host connections iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),

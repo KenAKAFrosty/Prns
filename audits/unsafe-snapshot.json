@@ -183,6 +183,21 @@
       "target": "aarch64-apple-ios"
     },
     {
+      "manifest": "prns-expo/image/Cargo.toml",
+      "name": "expo-host-linux",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "manifest": "prns-expo/image/Cargo.toml",
+      "name": "expo-android",
+      "target": "aarch64-linux-android"
+    },
+    {
+      "manifest": "prns-expo/image/Cargo.toml",
+      "name": "expo-ios",
+      "target": "aarch64-apple-ios"
+    },
+    {
       "features": [
         "redb"
       ],
@@ -363,6 +378,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -790,6 +808,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "default",
           "std"
@@ -913,6 +943,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-android": [],
@@ -951,6 +984,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -1145,6 +1181,21 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -1290,6 +1341,15 @@
           "alloc"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "alloc"
+        ],
+        "expo-android": [
+          "alloc"
+        ],
+        "expo-host-linux": [
+          "alloc"
+        ],
+        "expo-ios": [
           "alloc"
         ],
         "group-headless-peer": [
@@ -1535,6 +1595,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -1684,6 +1747,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
+          "std"
+        ],
         "host-c-linux": [
           "std"
         ],
@@ -1789,6 +1861,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -1868,6 +1943,15 @@
           "zeroize"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "zeroize"
+        ],
+        "expo-android": [
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "zeroize"
+        ],
+        "expo-ios": [
           "zeroize"
         ],
         "group-headless-peer": [
@@ -1979,6 +2063,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -2024,6 +2111,10 @@
           "default",
           "std"
         ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "host-c-macos": [
           "alloc",
           "std"
@@ -2056,6 +2147,11 @@
           "std"
         ],
         "desktop-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "default",
           "std"
@@ -2108,6 +2204,19 @@
           "tokio-stream"
         ],
         "desktop-linux": [
+          "bluetoothd",
+          "custom_debug",
+          "dbus",
+          "dbus-crossroads",
+          "dbus-tokio",
+          "default",
+          "displaydoc",
+          "l2cap",
+          "lazy_static",
+          "pin-project",
+          "tokio-stream"
+        ],
+        "expo-host-linux": [
           "bluetoothd",
           "custom_debug",
           "dbus",
@@ -2226,6 +2335,7 @@
     {
       "graphs": {
         "daemon-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -2248,6 +2358,7 @@
     {
       "graphs": {
         "daemon-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -2345,6 +2456,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -2541,6 +2655,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -2707,6 +2824,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -2841,6 +2970,15 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "default"
         ],
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-headless-peer": [
           "default"
         ],
@@ -2906,6 +3044,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -2976,6 +3117,15 @@
           "block-padding"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "block-padding"
+        ],
+        "expo-android": [
+          "block-padding"
+        ],
+        "expo-host-linux": [
+          "block-padding"
+        ],
+        "expo-ios": [
           "block-padding"
         ],
         "group-headless-peer": [
@@ -3129,6 +3279,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-ios": [],
@@ -3166,6 +3319,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -3198,6 +3352,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-appliance-manager": [],
         "host-c-linux": [],
         "host-c-macos": [],
@@ -3273,6 +3430,7 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -3356,6 +3514,18 @@
           "zeroize"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "rng",
+          "zeroize"
+        ],
+        "expo-android": [
+          "rng",
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "rng",
+          "zeroize"
+        ],
+        "expo-ios": [
           "rng",
           "zeroize"
         ],
@@ -3581,6 +3751,15 @@
           "block-padding"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "block-padding"
+        ],
+        "expo-android": [
+          "block-padding"
+        ],
+        "expo-host-linux": [
+          "block-padding"
+        ],
+        "expo-ios": [
           "block-padding"
         ],
         "group-headless-peer": [
@@ -3958,6 +4137,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -4038,6 +4220,12 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "bytes",
+          "default",
+          "std"
+        ],
         "host-uniffi-android": [
           "alloc",
           "bytes",
@@ -4123,6 +4311,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -4421,6 +4612,9 @@
         "desktop-macos": [],
         "desktop-windows": [],
         "engine": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -4485,6 +4679,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -4630,6 +4827,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "host-uniffi-android": [
           "default",
           "std"
@@ -4729,6 +4938,9 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "restore-state-u32"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -4835,6 +5047,18 @@
           "std"
         ],
         "desktop-windows": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -4947,6 +5171,18 @@
           "std"
         ],
         "desktop-windows": [
+          "alloc",
+          "std"
+        ],
+        "expo-android": [
+          "alloc",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "std"
         ],
@@ -5073,6 +5309,18 @@
           "std"
         ],
         "daemon-windows": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -5242,6 +5490,15 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
+          "std"
+        ],
         "group-headless-peer": [
           "std"
         ],
@@ -5358,6 +5615,15 @@
           "rand_core"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "rand_core"
+        ],
+        "expo-android": [
+          "rand_core"
+        ],
+        "expo-host-linux": [
+          "rand_core"
+        ],
+        "expo-ios": [
           "rand_core"
         ],
         "group-headless-peer": [
@@ -5489,6 +5755,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-appliance-manager": [],
         "halow-headless": [],
         "host-c-linux": [],
@@ -5694,6 +5963,27 @@
           "rand_core",
           "zeroize"
         ],
+        "expo-android": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
+        "expo-ios": [
+          "alloc",
+          "digest",
+          "precomputed-tables",
+          "rand_core",
+          "zeroize"
+        ],
         "group-headless-peer": [
           "alloc",
           "digest",
@@ -5888,6 +6178,7 @@
         "desktop-linux": [],
         "desktop-windows": [],
         "engine": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -5917,6 +6208,7 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -5940,6 +6232,7 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -6036,6 +6329,10 @@
           "suggestions"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "default",
+          "suggestions"
+        ],
+        "expo-host-linux": [
           "default",
           "suggestions"
         ],
@@ -6248,6 +6545,10 @@
           "suggestions"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "strsim",
+          "suggestions"
+        ],
+        "expo-host-linux": [
           "strsim",
           "suggestions"
         ],
@@ -6415,6 +6716,7 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -6489,6 +6791,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -6570,6 +6875,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -6654,6 +6974,12 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [
+          "futures",
+          "futures-channel",
+          "futures-util",
+          "vendored"
+        ],
         "group-headless-peer": [
           "futures",
           "futures-channel",
@@ -6712,6 +7038,7 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -6735,6 +7062,7 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -6912,6 +7240,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
+        "expo-ios": [
+          "alloc",
+          "oid",
+          "zeroize"
+        ],
         "group-headless-peer": [
           "alloc",
           "oid",
@@ -7098,6 +7441,27 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "block-buffer",
           "core-api"
+        ],
+        "expo-android": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "block-buffer",
+          "core-api",
+          "default",
+          "std"
         ],
         "group-headless-peer": [
           "alloc",
@@ -7352,6 +7716,27 @@
           "rand_core",
           "zeroize"
         ],
+        "expo-android": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
+        "expo-ios": [
+          "block-api",
+          "default",
+          "mac",
+          "rand_core",
+          "zeroize"
+        ],
         "group-headless-peer": [
           "block-api",
           "default",
@@ -7589,6 +7974,14 @@
           "objc2",
           "std"
         ],
+        "expo-ios": [
+          "alloc",
+          "block2",
+          "default",
+          "libc",
+          "objc2",
+          "std"
+        ],
         "host-c-macos": [
           "alloc",
           "block2",
@@ -7755,6 +8148,10 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -7786,6 +8183,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -7892,6 +8290,15 @@
           "default"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "default"
+        ],
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
           "default"
         ],
         "group-headless-peer": [
@@ -8109,6 +8516,15 @@
           "alloc"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "alloc"
+        ],
+        "expo-android": [
+          "alloc"
+        ],
+        "expo-host-linux": [
+          "alloc"
+        ],
+        "expo-ios": [
           "alloc"
         ],
         "group-headless-peer": [
@@ -8332,6 +8748,33 @@
           "zeroize"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "expo-android": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "batch",
+          "fast",
+          "rand_core",
+          "signature",
+          "strobe-rs",
+          "zeroize"
+        ],
+        "expo-ios": [
           "alloc",
           "batch",
           "fast",
@@ -8623,6 +9066,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "std",
+          "use_std"
+        ],
+        "expo-host-linux": [
+          "std",
+          "use_std"
+        ],
+        "expo-ios": [
+          "std",
+          "use_std"
+        ],
         "host-uniffi-android": [
           "std",
           "use_std"
@@ -8914,6 +9369,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-appliance-manager": [],
@@ -9129,6 +9587,30 @@
           "tcp",
           "udp"
         ],
+        "expo-android": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "expo-host-linux": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
+        "expo-ios": [
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "tcp",
+          "udp"
+        ],
         "group-headless-peer": [
           "medium-ethernet",
           "multicast",
@@ -9278,6 +9760,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -9323,6 +9808,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -9444,6 +9932,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -9493,6 +9984,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -9557,6 +10051,9 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "tick-hz-1_000_000"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -9631,6 +10128,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -9677,6 +10177,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -9947,6 +10450,9 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "unproven"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -9995,6 +10501,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10041,6 +10550,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10124,6 +10636,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -10168,6 +10683,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10213,6 +10731,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -10257,6 +10778,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10303,6 +10827,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10348,6 +10875,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -10393,6 +10923,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-appliance-manager": [],
         "host-c-linux": [],
         "host-c-macos": [],
@@ -10455,6 +10988,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-appliance-manager": [],
         "host-c-linux": [],
         "host-c-macos": [],
@@ -10667,6 +11203,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-c-macos": [],
@@ -10713,6 +11252,18 @@
           "std"
         ],
         "engine": [
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
           "std"
         ],
         "group-headless-peer": [
@@ -12369,6 +12920,21 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -12541,6 +13107,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-ios": [],
@@ -12843,6 +13412,10 @@
           "default",
           "std"
         ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -12993,6 +13566,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -13251,6 +13827,30 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "async-await",
+          "default",
+          "executor",
+          "futures-executor",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "async-await",
@@ -13511,6 +14111,27 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "futures-sink",
+          "sink",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -13728,6 +14349,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -13881,6 +14517,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
+          "std"
+        ],
         "group-headless-peer": [
           "std"
         ],
@@ -14052,6 +14697,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
+          "std"
+        ],
         "group-headless-peer": [
           "std"
         ],
@@ -14169,6 +14823,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-android": [],
@@ -14317,6 +14974,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -14496,6 +15168,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "std"
@@ -14943,6 +15627,51 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "async-await",
+          "async-await-macro",
+          "channel",
+          "futures-channel",
+          "futures-io",
+          "futures-macro",
+          "futures-sink",
+          "io",
+          "memchr",
+          "sink",
+          "slab",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "async-await",
@@ -15154,6 +15883,15 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "more_lengths"
         ],
+        "expo-android": [
+          "more_lengths"
+        ],
+        "expo-host-linux": [
+          "more_lengths"
+        ],
+        "expo-ios": [
+          "more_lengths"
+        ],
         "group-headless-peer": [
           "more_lengths"
         ],
@@ -15276,6 +16014,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -15320,6 +16061,15 @@
           "std"
         ],
         "engine": [
+          "std"
+        ],
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
           "std"
         ],
         "group-headless-peer": [
@@ -15424,6 +16174,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [
           "sys_rng",
           "wasm_js"
@@ -15583,6 +16336,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -15651,6 +16407,15 @@
         "daemon-windows": [
           "raw"
         ],
+        "expo-android": [
+          "raw"
+        ],
+        "expo-host-linux": [
+          "raw"
+        ],
+        "expo-ios": [
+          "raw"
+        ],
         "group-headless-peer": [
           "raw"
         ],
@@ -15717,6 +16482,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-c-macos": [],
@@ -15758,6 +16526,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -15814,6 +16585,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -15879,6 +16653,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -15916,6 +16693,11 @@
           "std"
         ],
         "desktop-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
           "alloc",
           "default",
           "std"
@@ -16010,6 +16792,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -16097,6 +16882,15 @@
           "zeroize"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "zeroize"
+        ],
+        "expo-android": [
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "zeroize"
+        ],
+        "expo-ios": [
           "zeroize"
         ],
         "group-headless-peer": [
@@ -16195,6 +16989,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -16382,6 +17179,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -16461,6 +17270,18 @@
           "std"
         ],
         "daemon-windows": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -16637,6 +17458,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "zeroize"
+        ],
+        "expo-ios": [
+          "zeroize"
+        ],
         "host-uniffi-android": [
           "zeroize"
         ],
@@ -16906,6 +17736,7 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -17008,6 +17839,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -17152,6 +17986,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "default",
           "std"
@@ -17274,6 +18120,15 @@
           "block-padding"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "block-padding"
+        ],
+        "expo-android": [
+          "block-padding"
+        ],
+        "expo-host-linux": [
+          "block-padding"
+        ],
+        "expo-ios": [
           "block-padding"
         ],
         "group-headless-peer": [
@@ -17488,6 +18343,14 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -17601,6 +18464,11 @@
           "use_alloc",
           "use_std"
         ],
+        "expo-host-linux": [
+          "default",
+          "use_alloc",
+          "use_std"
+        ],
         "group-headless-peer": [
           "default",
           "use_alloc",
@@ -17678,6 +18546,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -17757,6 +18628,9 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
         "host-uniffi-android": [
           "default"
         ],
@@ -17778,6 +18652,9 @@
     {
       "graphs": {
         "android": [
+          "default"
+        ],
+        "expo-android": [
           "default"
         ],
         "host-uniffi-android": [
@@ -17803,6 +18680,9 @@
         "android": [
           "default"
         ],
+        "expo-android": [
+          "default"
+        ],
         "host-uniffi-android": [
           "default"
         ],
@@ -17824,6 +18704,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -17841,6 +18722,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -17909,6 +18791,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-appliance-manager": [],
@@ -18005,6 +18890,7 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -18072,6 +18958,15 @@
           "rust-allocator"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "rust-allocator"
+        ],
+        "expo-android": [
+          "rust-allocator"
+        ],
+        "expo-host-linux": [
+          "rust-allocator"
+        ],
+        "expo-ios": [
           "rust-allocator"
         ],
         "group-headless-peer": [
@@ -18243,6 +19138,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "extra_traits",
+          "std"
+        ],
         "halow-headless": [
           "default",
           "extra_traits",
@@ -18388,6 +19298,12 @@
         "desktop-linux": [
           "default",
           "pkg-config"
+        ],
+        "expo-host-linux": [
+          "cc",
+          "default",
+          "pkg-config",
+          "vendored"
         ],
         "group-headless-peer": [
           "cc",
@@ -18540,6 +19456,34 @@
           "netlink",
           "no_std",
           "prctl",
+          "std",
+          "xdp"
+        ],
+        "expo-android": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
+          "std",
+          "xdp"
+        ],
+        "expo-host-linux": [
+          "auxvec",
+          "default",
+          "elf",
+          "errno",
+          "general",
+          "if_ether",
+          "ioctl",
+          "net",
+          "netlink",
+          "no_std",
           "std",
           "xdp"
         ],
@@ -18796,6 +19740,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -18883,6 +19830,18 @@
           "default"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "atomic_usize",
+          "default"
+        ],
+        "expo-android": [
+          "atomic_usize",
+          "default"
+        ],
+        "expo-host-linux": [
+          "atomic_usize",
+          "default"
+        ],
+        "expo-ios": [
           "atomic_usize",
           "default"
         ],
@@ -19065,6 +20024,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "std"
@@ -19172,6 +20143,14 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -19235,6 +20214,10 @@
           "std"
         ],
         "desktop-linux": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
           "default",
           "std"
         ],
@@ -19349,6 +20332,15 @@
           "map"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "map"
+        ],
+        "expo-android": [
+          "map"
+        ],
+        "expo-host-linux": [
+          "map"
+        ],
+        "expo-ios": [
           "map"
         ],
         "group-headless-peer": [
@@ -19788,6 +20780,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -20127,6 +21134,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "expo-host-linux": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
+        "expo-ios": [
+          "net",
+          "os-ext",
+          "os-poll"
+        ],
         "group-headless-peer": [
           "net",
           "os-ext",
@@ -20515,6 +21537,9 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "unstable"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -20563,6 +21588,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -20594,6 +21622,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -20700,6 +21729,18 @@
           "default",
           "gateway"
         ],
+        "expo-android": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
+        ],
+        "expo-host-linux": [
+          "android-extra",
+          "apple-system-configuration-extra",
+          "default",
+          "gateway"
+        ],
         "group-headless-peer": [
           "android-extra",
           "apple-system-configuration-extra",
@@ -20783,6 +21824,8 @@
         "android": [],
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-android": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -20809,6 +21852,8 @@
         "android": [],
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-android": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -20839,6 +21884,12 @@
           "default"
         ],
         "desktop-linux": [
+          "default"
+        ],
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
           "default"
         ],
         "group-headless-peer": [
@@ -20886,6 +21937,9 @@
           "ioctl"
         ],
         "desktop-linux": [
+          "ioctl"
+        ],
+        "expo-host-linux": [
           "ioctl"
         ],
         "group-headless-peer": [
@@ -20943,6 +21997,10 @@
           "sched",
           "signal",
           "time"
+        ],
+        "expo-host-linux": [
+          "process",
+          "sched"
         ],
         "group-headless-peer": [
           "process",
@@ -21179,6 +22237,7 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -21310,6 +22369,18 @@
           "std"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -21474,6 +22545,9 @@
         "daemon-windows": [
           "tokio"
         ],
+        "expo-host-linux": [
+          "tokio"
+        ],
         "group-headless-peer": [
           "tokio"
         ],
@@ -21519,6 +22593,10 @@
           "alloc",
           "std"
         ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "host-c-macos": [
           "alloc",
           "std"
@@ -21549,6 +22627,11 @@
           "alloc",
           "default",
           "relax-sign-encoding",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
           "std"
         ],
         "host-c-macos": [
@@ -21586,6 +22669,11 @@
           "std"
         ],
         "desktop-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "default",
           "std"
@@ -21744,6 +22832,22 @@
           "bitflags",
           "std"
         ],
+        "expo-ios": [
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDescriptor",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "std"
+        ],
         "host-c-macos": [
           "CBAdvertisementData",
           "CBAttribute",
@@ -21833,6 +22937,32 @@
           "std"
         ],
         "desktop-macos": [
+          "CBATTRequest",
+          "CBAdvertisementData",
+          "CBAttribute",
+          "CBCentral",
+          "CBCentralManager",
+          "CBCentralManagerConstants",
+          "CBCharacteristic",
+          "CBDefines",
+          "CBDescriptor",
+          "CBError",
+          "CBL2CAPChannel",
+          "CBManager",
+          "CBPeer",
+          "CBPeripheral",
+          "CBPeripheralManager",
+          "CBPeripheralManagerConstants",
+          "CBService",
+          "CBUUID",
+          "alloc",
+          "bitflags",
+          "default",
+          "dispatch2",
+          "objc2-core-foundation",
+          "std"
+        ],
+        "expo-ios": [
           "CBATTRequest",
           "CBAdvertisementData",
           "CBAttribute",
@@ -22051,6 +23181,61 @@
           "std"
         ],
         "desktop-macos": [
+          "CFArray",
+          "CFAttributedString",
+          "CFAvailability",
+          "CFBag",
+          "CFBinaryHeap",
+          "CFBitVector",
+          "CFBundle",
+          "CFByteOrder",
+          "CFCGTypes",
+          "CFCalendar",
+          "CFCharacterSet",
+          "CFData",
+          "CFDate",
+          "CFDateFormatter",
+          "CFDictionary",
+          "CFError",
+          "CFFileDescriptor",
+          "CFFileSecurity",
+          "CFLocale",
+          "CFMachPort",
+          "CFMessagePort",
+          "CFNotificationCenter",
+          "CFNumber",
+          "CFNumberFormatter",
+          "CFPlugIn",
+          "CFPlugInCOM",
+          "CFPreferences",
+          "CFPropertyList",
+          "CFRunLoop",
+          "CFSet",
+          "CFSocket",
+          "CFStream",
+          "CFString",
+          "CFStringEncodingExt",
+          "CFStringTokenizer",
+          "CFTimeZone",
+          "CFTree",
+          "CFURL",
+          "CFURLAccess",
+          "CFURLEnumerator",
+          "CFUUID",
+          "CFUserNotification",
+          "CFUtilities",
+          "CFXMLNode",
+          "CFXMLParser",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "dispatch2",
+          "libc",
+          "objc2",
+          "std"
+        ],
+        "expo-ios": [
           "CFArray",
           "CFAttributedString",
           "CFAvailability",
@@ -22462,6 +23647,10 @@
           "alloc",
           "std"
         ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "host-c-macos": [
           "alloc",
           "std"
@@ -22537,6 +23726,21 @@
           "block2",
           "default",
           "dispatch",
+          "std"
+        ],
+        "expo-ios": [
+          "NSArray",
+          "NSData",
+          "NSDictionary",
+          "NSEnumerator",
+          "NSError",
+          "NSObject",
+          "NSString",
+          "NSUUID",
+          "NSValue",
+          "alloc",
+          "bitflags",
+          "block2",
           "std"
         ],
         "host-c-macos": [
@@ -22778,6 +23982,185 @@
           "std"
         ],
         "desktop-macos": [
+          "FoundationErrors",
+          "FoundationLegacySwiftCompatibility",
+          "NSAffineTransform",
+          "NSAppleEventDescriptor",
+          "NSAppleEventManager",
+          "NSAppleScript",
+          "NSArchiver",
+          "NSArray",
+          "NSAttributedString",
+          "NSAutoreleasePool",
+          "NSBackgroundActivityScheduler",
+          "NSBundle",
+          "NSByteCountFormatter",
+          "NSByteOrder",
+          "NSCache",
+          "NSCalendar",
+          "NSCalendarDate",
+          "NSCharacterSet",
+          "NSClassDescription",
+          "NSCoder",
+          "NSComparisonPredicate",
+          "NSCompoundPredicate",
+          "NSConnection",
+          "NSData",
+          "NSDate",
+          "NSDateComponentsFormatter",
+          "NSDateFormatter",
+          "NSDateInterval",
+          "NSDateIntervalFormatter",
+          "NSDebug",
+          "NSDecimal",
+          "NSDecimalNumber",
+          "NSDictionary",
+          "NSDistantObject",
+          "NSDistributedLock",
+          "NSDistributedNotificationCenter",
+          "NSEnergyFormatter",
+          "NSEnumerator",
+          "NSError",
+          "NSException",
+          "NSExpression",
+          "NSExtensionContext",
+          "NSExtensionItem",
+          "NSExtensionRequestHandling",
+          "NSFileCoordinator",
+          "NSFileHandle",
+          "NSFileManager",
+          "NSFilePresenter",
+          "NSFileVersion",
+          "NSFileWrapper",
+          "NSFormatter",
+          "NSGarbageCollector",
+          "NSGeometry",
+          "NSHFSFileTypes",
+          "NSHTTPCookie",
+          "NSHTTPCookieStorage",
+          "NSHashTable",
+          "NSHost",
+          "NSISO8601DateFormatter",
+          "NSIndexPath",
+          "NSIndexSet",
+          "NSInflectionRule",
+          "NSInvocation",
+          "NSItemProvider",
+          "NSJSONSerialization",
+          "NSKeyValueCoding",
+          "NSKeyValueObserving",
+          "NSKeyValueSharedObservers",
+          "NSKeyedArchiver",
+          "NSLengthFormatter",
+          "NSLinguisticTagger",
+          "NSListFormatter",
+          "NSLocale",
+          "NSLocalizedNumberFormatRule",
+          "NSLock",
+          "NSMapTable",
+          "NSMassFormatter",
+          "NSMeasurement",
+          "NSMeasurementFormatter",
+          "NSMetadata",
+          "NSMetadataAttributes",
+          "NSMethodSignature",
+          "NSMorphology",
+          "NSNetServices",
+          "NSNotification",
+          "NSNotificationQueue",
+          "NSNull",
+          "NSNumberFormatter",
+          "NSObjCRuntime",
+          "NSObject",
+          "NSObjectScripting",
+          "NSOperation",
+          "NSOrderedCollectionChange",
+          "NSOrderedCollectionDifference",
+          "NSOrderedSet",
+          "NSOrthography",
+          "NSPathUtilities",
+          "NSPersonNameComponents",
+          "NSPersonNameComponentsFormatter",
+          "NSPointerArray",
+          "NSPointerFunctions",
+          "NSPort",
+          "NSPortCoder",
+          "NSPortMessage",
+          "NSPortNameServer",
+          "NSPredicate",
+          "NSProcessInfo",
+          "NSProgress",
+          "NSPropertyList",
+          "NSProtocolChecker",
+          "NSProxy",
+          "NSRange",
+          "NSRegularExpression",
+          "NSRelativeDateTimeFormatter",
+          "NSRunLoop",
+          "NSScanner",
+          "NSScriptClassDescription",
+          "NSScriptCoercionHandler",
+          "NSScriptCommand",
+          "NSScriptCommandDescription",
+          "NSScriptExecutionContext",
+          "NSScriptKeyValueCoding",
+          "NSScriptObjectSpecifiers",
+          "NSScriptStandardSuiteCommands",
+          "NSScriptSuiteRegistry",
+          "NSScriptWhoseTests",
+          "NSSet",
+          "NSSortDescriptor",
+          "NSSpellServer",
+          "NSStream",
+          "NSString",
+          "NSTask",
+          "NSTermOfAddress",
+          "NSTextCheckingResult",
+          "NSThread",
+          "NSTimeZone",
+          "NSTimer",
+          "NSURL",
+          "NSURLAuthenticationChallenge",
+          "NSURLCache",
+          "NSURLConnection",
+          "NSURLCredential",
+          "NSURLCredentialStorage",
+          "NSURLDownload",
+          "NSURLError",
+          "NSURLHandle",
+          "NSURLProtectionSpace",
+          "NSURLProtocol",
+          "NSURLRequest",
+          "NSURLResponse",
+          "NSURLSession",
+          "NSUUID",
+          "NSUbiquitousKeyValueStore",
+          "NSUndoManager",
+          "NSUnit",
+          "NSUserActivity",
+          "NSUserDefaults",
+          "NSUserNotification",
+          "NSUserScriptTask",
+          "NSValue",
+          "NSValueTransformer",
+          "NSXMLDTD",
+          "NSXMLDTDNode",
+          "NSXMLDocument",
+          "NSXMLElement",
+          "NSXMLNode",
+          "NSXMLNodeOptions",
+          "NSXMLParser",
+          "NSXPCConnection",
+          "NSZone",
+          "alloc",
+          "bitflags",
+          "block2",
+          "default",
+          "libc",
+          "objc2-core-foundation",
+          "std"
+        ],
+        "expo-ios": [
           "FoundationErrors",
           "FoundationLegacySwiftCompatibility",
           "NSAffineTransform",
@@ -23698,6 +25081,12 @@
           "serial",
           "std"
         ],
+        "expo-ios": [
+          "alloc",
+          "libc",
+          "serial",
+          "std"
+        ],
         "host-c-macos": [
           "alloc",
           "libc",
@@ -23962,6 +25351,24 @@
           "race",
           "std"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -24130,6 +25537,9 @@
     {
       "graphs": {
         "daemon-linux": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -24450,6 +25860,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -24488,6 +25901,8 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -25217,6 +26632,78 @@
           "usb",
           "wifi-auto"
         ],
+        "expo-android": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "expo-ios": [
+          "alloc",
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "pipe",
+          "rnode",
+          "serial",
+          "std",
+          "tcp",
+          "tokio-host",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
         "group-headless-peer": [
           "alloc",
           "ax25",
@@ -25578,6 +27065,7 @@
         "daemon-linux": [],
         "desktop-linux": [],
         "engine": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -25602,6 +27090,7 @@
         "daemon-linux": [],
         "desktop-linux": [],
         "engine": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -25639,6 +27128,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -25724,6 +27216,15 @@
           "alloc"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "alloc"
+        ],
+        "expo-android": [
+          "alloc"
+        ],
+        "expo-host-linux": [
+          "alloc"
+        ],
+        "expo-ios": [
           "alloc"
         ],
         "group-headless-peer": [
@@ -25834,6 +27335,7 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-connections-linux": [],
@@ -26141,6 +27643,24 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
+        "expo-host-linux": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
+        "expo-ios": [
+          "critical-section",
+          "default",
+          "fallback",
+          "std"
+        ],
         "group-headless-peer": [
           "critical-section",
           "default",
@@ -26352,6 +27872,18 @@
           "simd",
           "std"
         ],
+        "expo-android": [
+          "simd",
+          "std"
+        ],
+        "expo-host-linux": [
+          "simd",
+          "std"
+        ],
+        "expo-ios": [
+          "simd",
+          "std"
+        ],
         "group-headless-peer": [
           "simd",
           "std"
@@ -26485,6 +28017,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -26789,6 +28324,54 @@
           "external-alloc",
           "flash",
           "movable-frame-forwarding",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "expo-android": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
+          "resource-work-offload",
+          "rns-management-wire",
+          "std",
+          "tokio-host"
+        ],
+        "expo-ios": [
+          "alloc",
+          "crypto-precomputed",
+          "ed25519-batch",
+          "embassy-host",
+          "flash",
+          "i2p",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "parallel-persistence",
+          "parallel-resource-hash",
           "resource-work-offload",
           "rns-management-wire",
           "std",
@@ -27108,6 +28691,38 @@
     },
     {
       "graphs": {
+        "expo-android": []
+      },
+      "name": "prns-expo-android",
+      "source": "prns-expo/platform/android",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 11
+      },
+      "version": "0.3.8"
+    },
+    {
+      "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": []
+      },
+      "name": "prns-expo-image",
+      "source": "prns-expo/image",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.3.8"
+    },
+    {
+      "graphs": {
         "android": [
           "log"
         ],
@@ -27131,6 +28746,15 @@
         ],
         "engine": [
           "linux-packet",
+          "owned-async-fd"
+        ],
+        "expo-android": [
+          "owned-async-fd"
+        ],
+        "expo-host-linux": [
+          "owned-async-fd"
+        ],
+        "expo-ios": [
           "owned-async-fd"
         ],
         "group-headless-peer": [
@@ -27496,6 +29120,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-headless-peer": [
           "default"
         ],
@@ -27600,6 +29233,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "android-platform",
+          "default"
+        ],
+        "expo-host-linux": [
+          "android-platform",
+          "default"
+        ],
+        "expo-ios": [
+          "android-platform",
+          "default"
+        ],
         "group-headless-peer": [
           "default"
         ],
@@ -27657,6 +29302,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -27684,6 +29332,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "host-uniffi-android": [
           "default"
         ],
@@ -28046,6 +29703,24 @@
           "usb",
           "wifi-auto"
         ],
+        "expo-android": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "expo-host-linux": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
+        "expo-ios": [
+          "bluetooth-auto",
+          "tcp",
+          "usb",
+          "wifi-auto"
+        ],
         "group-headless-peer": [
           "bluetooth-auto",
           "tcp",
@@ -28364,6 +30039,69 @@
           "serial",
           "tcp",
           "usb",
+          "wifi-auto"
+        ],
+        "expo-android": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "expo-host-linux": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
+          "wifi-auto"
+        ],
+        "expo-ios": [
+          "ax25",
+          "backbone",
+          "bluetooth-auto",
+          "bluetooth-auto-runtime",
+          "config",
+          "i2p",
+          "interface-discovery",
+          "kiss",
+          "network-device-selection",
+          "pipe",
+          "rnode",
+          "serial",
+          "tcp",
+          "udp",
+          "usb",
+          "weave",
+          "websocket",
+          "websocket-server",
           "wifi-auto"
         ],
         "group-headless-peer": [
@@ -28687,6 +30425,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -28888,6 +30629,30 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "alloc",
           "external-alloc",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "expo-android": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "interface-discovery",
+          "movable-frame-forwarding",
+          "remote-control-wifi-host",
+          "resource-bzip2",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "interface-discovery",
           "movable-frame-forwarding",
           "remote-control-wifi-host",
           "resource-bzip2",
@@ -29109,6 +30874,9 @@
           "alloc",
           "log"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -29195,6 +30963,21 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "expo-host-linux": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
+        "expo-ios": [
+          "interface-discovery",
+          "parallel-persistence",
+          "parallel-resource-hash"
+        ],
         "group-headless-peer": [
           "interface-discovery",
           "parallel-persistence",
@@ -29617,6 +31400,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "proc-macro"
+        ],
+        "expo-host-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "expo-ios": [
+          "default",
+          "proc-macro"
+        ],
         "group-headless-peer": [
           "default",
           "proc-macro"
@@ -29975,6 +31770,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "proc-macro"
+        ],
+        "expo-host-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "expo-ios": [
+          "default",
+          "proc-macro"
+        ],
         "group-headless-peer": [
           "default",
           "proc-macro"
@@ -30154,6 +31961,33 @@
           "std_rng",
           "thread_rng"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "os_rng",
+          "small_rng",
+          "std",
+          "std_rng",
+          "thread_rng"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -30306,6 +32140,15 @@
         "engine": [
           "std"
         ],
+        "expo-android": [
+          "std"
+        ],
+        "expo-host-linux": [
+          "std"
+        ],
+        "expo-ios": [
+          "std"
+        ],
         "group-headless-peer": [
           "std"
         ],
@@ -30381,6 +32224,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -30480,6 +32326,18 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [
+          "os_rng",
+          "std"
+        ],
+        "expo-host-linux": [
+          "os_rng",
+          "std"
+        ],
+        "expo-ios": [
+          "os_rng",
+          "std"
+        ],
         "group-headless-peer": [
           "os_rng",
           "std"
@@ -30578,6 +32436,9 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -30613,6 +32474,9 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -30923,6 +32787,21 @@
           "default",
           "dev_urandom_fallback"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "dev_urandom_fallback"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -31154,6 +33033,9 @@
           "default",
           "std"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-appliance-manager": [
@@ -31217,6 +33099,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-appliance-manager": [],
@@ -31265,6 +33150,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -31326,6 +33214,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -31410,6 +33301,36 @@
           "mm",
           "net",
           "process",
+          "std",
+          "time"
+        ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
+          "std",
+          "time"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "event",
+          "fs",
+          "mm",
+          "net",
           "std",
           "time"
         ],
@@ -31653,6 +33574,18 @@
           "ring",
           "std"
         ],
+        "expo-android": [
+          "ring",
+          "std"
+        ],
+        "expo-host-linux": [
+          "ring",
+          "std"
+        ],
+        "expo-ios": [
+          "ring",
+          "std"
+        ],
         "group-headless-peer": [
           "ring",
           "std"
@@ -31722,6 +33655,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -31778,6 +33714,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -31868,6 +33819,21 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "expo-android": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "ring",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "ring",
           "std"
@@ -31981,6 +33947,7 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-connections-linux": [],
@@ -32044,6 +34011,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -32091,6 +34059,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -32433,6 +34404,18 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -32717,6 +34700,27 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "default",
@@ -32890,6 +34894,7 @@
     {
       "graphs": {
         "daemon-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -33028,6 +35033,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "result",
+          "std"
+        ],
         "group-headless-peer": [
           "alloc",
           "result",
@@ -33217,6 +35237,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-headless-peer": [
           "default"
         ],
@@ -33305,6 +35334,10 @@
           "std"
         ],
         "engine": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
           "default",
           "std"
         ],
@@ -33409,6 +35442,21 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "expo-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "serde",
           "std"
@@ -33569,6 +35617,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-android": [],
@@ -33626,6 +35677,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-android": [],
@@ -33657,6 +35711,18 @@
           "std"
         ],
         "daemon-windows": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -33817,6 +35883,15 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "zeroize"
         ],
+        "expo-android": [
+          "zeroize"
+        ],
+        "expo-host-linux": [
+          "zeroize"
+        ],
+        "expo-ios": [
+          "zeroize"
+        ],
         "group-headless-peer": [
           "zeroize"
         ],
@@ -33959,6 +36034,18 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -34049,6 +36136,18 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-headless-peer": [
           "default",
           "std"
@@ -34120,6 +36219,9 @@
         "daemon-macos": [],
         "desktop-linux": [],
         "desktop-macos": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -34208,6 +36310,18 @@
           "rand_core"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "alloc",
+          "rand_core"
+        ],
+        "expo-android": [
+          "alloc",
+          "rand_core"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "rand_core"
+        ],
+        "expo-ios": [
           "alloc",
           "rand_core"
         ],
@@ -34374,6 +36488,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "default",
           "std"
@@ -34489,6 +36615,18 @@
           "std"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "default",
+          "std"
+        ],
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
           "default",
           "std"
         ],
@@ -34637,6 +36775,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
         "host-uniffi-connections-ios": [],
@@ -34883,6 +37024,36 @@
           "socket",
           "socket-dhcpv4",
           "socket-dns",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "expo-android": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "expo-host-linux": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
+          "socket-tcp",
+          "socket-udp"
+        ],
+        "expo-ios": [
+          "async",
+          "medium-ethernet",
+          "multicast",
+          "proto-ipv4",
+          "proto-ipv6",
+          "socket",
           "socket-tcp",
           "socket-udp"
         ],
@@ -35134,6 +37305,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "all"
+        ],
+        "expo-host-linux": [
+          "all"
+        ],
+        "expo-ios": [
+          "all"
+        ],
         "group-headless-peer": [
           "all"
         ],
@@ -35413,6 +37593,15 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "alloc"
         ],
+        "expo-android": [
+          "alloc"
+        ],
+        "expo-host-linux": [
+          "alloc"
+        ],
+        "expo-ios": [
+          "alloc"
+        ],
         "halow-appliance-manager": [
           "alloc"
         ],
@@ -35597,6 +37786,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -35647,6 +37839,9 @@
         "desktop-macos": [],
         "desktop-windows": [],
         "engine": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -35695,6 +37890,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -35771,6 +37969,15 @@
           "default"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "default"
+        ],
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
           "default"
         ],
         "group-headless-peer": [
@@ -35868,6 +38075,7 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -35904,6 +38112,12 @@
           "strum_macros"
         ],
         "desktop-linux": [
+          "default",
+          "derive",
+          "std",
+          "strum_macros"
+        ],
+        "expo-host-linux": [
           "default",
           "derive",
           "std",
@@ -36013,6 +38227,7 @@
       "graphs": {
         "daemon-linux": [],
         "desktop-linux": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -36102,6 +38317,15 @@
           "const-generics"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "const-generics"
+        ],
+        "expo-android": [
+          "const-generics"
+        ],
+        "expo-host-linux": [
+          "const-generics"
+        ],
+        "expo-ios": [
           "const-generics"
         ],
         "group-headless-peer": [
@@ -36655,6 +38879,42 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "expo-host-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "expo-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
         "group-headless-peer": [
           "clone-impls",
           "default",
@@ -37048,6 +39308,36 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
+        "expo-host-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
+        "expo-ios": [
+          "clone-impls",
+          "default",
+          "derive",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit-mut"
+        ],
         "host-uniffi-android": [
           "clone-impls",
           "default",
@@ -37275,6 +39565,10 @@
           "default",
           "proc-macro"
         ],
+        "expo-host-linux": [
+          "default",
+          "proc-macro"
+        ],
         "group-headless-peer": [
           "default",
           "proc-macro"
@@ -37353,6 +39647,18 @@
           "getrandom"
         ],
         "engine": [
+          "default",
+          "getrandom"
+        ],
+        "expo-android": [
+          "default",
+          "getrandom"
+        ],
+        "expo-host-linux": [
+          "default",
+          "getrandom"
+        ],
+        "expo-ios": [
           "default",
           "getrandom"
         ],
@@ -37481,6 +39787,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -37573,6 +39880,18 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "std"
+        ],
         "halow-headless": [
           "default",
           "std"
@@ -37663,6 +39982,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -37719,6 +40039,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-headless": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": [],
@@ -38261,6 +40584,63 @@
           "tokio-macros",
           "windows-sys"
         ],
+        "expo-android": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "expo-host-linux": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "expo-ios": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "process",
+          "rt",
+          "rt-multi-thread",
+          "signal-hook-registry",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
         "group-headless-peer": [
           "bytes",
           "default",
@@ -38651,6 +41031,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -38677,6 +41060,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -38740,6 +41126,24 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "expo-host-linux": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
+        "expo-ios": [
+          "default",
+          "sync",
+          "time",
+          "tokio-util"
+        ],
         "group-headless-peer": [
           "default",
           "sync",
@@ -38855,6 +41259,39 @@
           "tokio-rustls"
         ],
         "daemon-windows": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "expo-android": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "expo-host-linux": [
+          "__rustls-tls",
+          "connect",
+          "handshake",
+          "rustls",
+          "rustls-native-certs",
+          "rustls-pki-types",
+          "rustls-tls-native-roots",
+          "stream",
+          "tokio-rustls"
+        ],
+        "expo-ios": [
           "__rustls-tls",
           "connect",
           "handshake",
@@ -39065,6 +41502,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-headless-peer": [
           "default"
         ],
@@ -39118,6 +41564,27 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "expo-host-linux": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "expo-ios": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "default",
           "display",
@@ -39237,6 +41704,21 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "serde",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "alloc",
           "serde",
@@ -39496,6 +41978,18 @@
           "default",
           "std"
         ],
+        "expo-android": [
+          "alloc",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "std"
+        ],
+        "expo-ios": [
+          "alloc",
+          "std"
+        ],
         "group-native-bindings-linux": [
           "alloc",
           "std"
@@ -39559,6 +42053,18 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "std"
+        ],
+        "expo-android": [
+          "alloc",
+          "std"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "std"
+        ],
+        "expo-ios": [
           "alloc",
           "std"
         ],
@@ -40187,6 +42693,36 @@
           "rustls-pki-types",
           "sha1"
         ],
+        "expo-android": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "expo-host-linux": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
+        "expo-ios": [
+          "__rustls-tls",
+          "data-encoding",
+          "handshake",
+          "http",
+          "httparse",
+          "rustls",
+          "rustls-pki-types",
+          "sha1"
+        ],
         "group-headless-peer": [
           "__rustls-tls",
           "data-encoding",
@@ -40403,6 +42939,15 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "const-generics"
         ],
+        "expo-android": [
+          "const-generics"
+        ],
+        "expo-host-linux": [
+          "const-generics"
+        ],
+        "expo-ios": [
+          "const-generics"
+        ],
         "group-headless-peer": [
           "const-generics"
         ],
@@ -40585,6 +43130,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "halow-appliance-manager": [],
         "host-c-linux": [],
         "host-c-macos": [],
@@ -40730,6 +43278,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -40754,6 +43305,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-native-bindings-linux": [
           "default"
         ],
@@ -40798,6 +43358,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-native-bindings-linux": [
           "default"
         ],
@@ -40842,6 +43411,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default"
+        ],
+        "expo-host-linux": [
+          "default"
+        ],
+        "expo-ios": [
+          "default"
+        ],
         "group-native-bindings-linux": [
           "default"
         ],
@@ -40886,6 +43464,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -40910,6 +43491,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -40980,6 +43564,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-c-linux": [],
@@ -41108,6 +43695,9 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -41371,6 +43961,24 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
+        "expo-host-linux": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
+        "expo-ios": [
+          "default",
+          "rng",
+          "std",
+          "v4"
+        ],
         "group-headless-peer": [
           "default",
           "rng",
@@ -41489,6 +44097,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -41545,6 +44156,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "halow-headless": [],
@@ -41607,6 +44221,7 @@
     {
       "graphs": {
         "android": [],
+        "expo-android": [],
         "host-uniffi-android": [],
         "host-uniffi-connections-android": []
       },
@@ -42478,6 +45093,9 @@
     },
     {
       "graphs": {
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -42612,6 +45230,9 @@
           "parser",
           "std"
         ],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-native-bindings-linux": [],
         "group-native-bindings-macos": [],
         "host-uniffi-android": [],
@@ -42736,6 +45357,18 @@
           "static_secrets"
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "expo-android": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "expo-host-linux": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "expo-ios": [
           "precomputed-tables",
           "static_secrets"
         ],
@@ -42876,6 +45509,7 @@
     },
     {
       "graphs": {
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "host-uniffi-connections-linux": [],
@@ -43214,6 +45848,15 @@
     },
     {
       "graphs": {
+        "expo-android": [
+          "simd"
+        ],
+        "expo-host-linux": [
+          "simd"
+        ],
+        "expo-ios": [
+          "simd"
+        ],
         "host-uniffi-android": [
           "simd"
         ],
@@ -43470,6 +46113,24 @@
           "derive",
           "zeroize_derive"
         ],
+        "expo-android": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "expo-host-linux": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
+        "expo-ios": [
+          "alloc",
+          "default",
+          "derive",
+          "zeroize_derive"
+        ],
         "halow-headless": [
           "alloc",
           "default",
@@ -43664,6 +46325,9 @@
         "desktop-linux": [],
         "desktop-macos": [],
         "desktop-windows": [],
+        "expo-android": [],
+        "expo-host-linux": [],
+        "expo-ios": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-mls-adapter": [],
@@ -43800,6 +46464,7 @@
         "daemon-linux": [],
         "daemon-macos": [],
         "daemon-windows": [],
+        "expo-host-linux": [],
         "group-headless-peer": [],
         "group-libraries": [],
         "group-native-bindings-linux": [],
@@ -43898,6 +46563,7 @@
     "personal-hopspot-esp32",
     "personal-hopspot-ios",
     "prns-core",
+    "prns-expo-android",
     "prns-ffi",
     "prns-host-c",
     "prns-runtime",

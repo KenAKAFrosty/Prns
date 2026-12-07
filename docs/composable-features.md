@@ -15,6 +15,14 @@ composition and lifetime. A row is added here when its owning crate lands.
 | Saved TCP relays and LAN discovery for a host | [Saved connections](../prns-host/impls/runtime/src/connections/README.md) | Initial profiles, the store path and when to bind a running host |
 | Encrypted records, enrollment and device receipts | [Groups](../prns-groups/README.md) | Group profiles, local budgets and optional network scheduling |
 | Text within group records | [Text profile](../prns-groups/profiles/text/README.md) | Conversation presentation and history policy |
+| Host access from an Expo app | [Expo SDK](../prns-expo/README.md) | Selected native image, platform permissions and application lifecycle |
 
 If a call's result is unknown, retry with the same request ID; a new ID would run
 the action twice.
+
+The [Expo SDK](../prns-expo/README.md) uses the default host image unless an
+app selects its own aggregate image through a provider file. The SDK owns
+JavaScript leases and platform callbacks; the app chooses storage paths,
+permissions and startup policy. An owned session can stop its host; a borrowed
+client can only release its own resources. Domain APIs stay in their own
+bindings rather than in the SDK wrapper.

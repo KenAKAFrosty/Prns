@@ -44,6 +44,8 @@ exclude = [
     "prns-interfaces/impls/tokio",
     "prns-interfaces/impls/embassy",
     "validation/integration",
+    "prns-expo/image",
+    "prns-expo/platform/android",
 ]
 resolver = "3"
 

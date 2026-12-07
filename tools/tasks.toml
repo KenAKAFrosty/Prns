@@ -63,6 +63,46 @@ entrypoint = ["bash", "tools/build/android.sh"]
 requires = ["bash", "cargo"]
 
 [[task]]
+id = "build.expo.package"
+summary = "Compile the Expo SDK's TypeScript to the dist/ JavaScript and declarations it publishes."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "package"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "build.expo.android"
+summary = "Build the Expo SDK's selected native image for Android into the package's jniLibs."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "android"]
+requires = ["cargo", "node", "npm", "python", "rustc"]
+
+[[task]]
+id = "build.expo.ios"
+summary = "Build the Expo SDK's selected native image as an iOS XCFramework."
+domain = "build"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "ios"]
+requires = ["cargo", "node", "npm", "python", "rustc", "xcodebuild"]
+
+[[task]]
+id = "build.expo.apple-test"
+summary = "Compile and run the Expo SDK's Swift lifecycle helper tests on macOS."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "apple-test"]
+requires = ["node", "python", "xcrun"]
+
+[[task]]
 id = "build.embedded.assurance"
 summary = "Compose embedded resource evidence with executable proof results."
 domain = "build"
@@ -458,6 +498,36 @@ platforms = ["any"]
 audience = ["developer", "ci"]
 entrypoint = ["python", "tools/repo/cargo-check.py"]
 requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.expo.generate"
+summary = "Regenerate the Expo SDK's committed bindings, image selection and shared Android sources."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/expo.py", "generate"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.expo.check"
+summary = "Verify the Expo SDK's committed generated output matches the pinned binding generator."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "check"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.expo.verify"
+summary = "Type-check, compile and test the Expo SDK and verify its pinned runtime and patch inputs."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "verify"]
+requires = ["node", "npm", "python"]
 
 [[task]]
 id = "repo.host-contract.generate"
@@ -1260,6 +1330,34 @@ setup = "Install Rust with rustup and the Xcode command-line tools. Pass --catal
 [[internal]]
 path = "tools/uniffi/tooling.py"
 reason = "Pinned UniFFI 0.31.2 generation, Kotlin checksum backport and Swift consumer compilation shared by the uniffi tasks and their tests."
+
+[[internal]]
+path = "tools/uniffi/react_native.py"
+reason = "Pinned uniffi-bindgen-react-native generator and npm runtime archives; builds the Expo SDK's TypeScript bindings and mobile images."
+
+[[internal]]
+path = "tools/uniffi/react-native.json"
+reason = "Expo SDK pins: generator revision and patches, npm runtime peers, their license notice and the mobile build tools."
+
+[[internal]]
+path = "tools/uniffi/patches/0001-exact-optional-properties.patch"
+reason = "Generator TypeScript emitter patch: keep explicit optional values under exactOptionalPropertyTypes."
+
+[[internal]]
+path = "tools/uniffi/patches/0002-jsi-native-object-lifetime.patch"
+reason = "Generator TypeScript emitter patch: guard native objects whose runtime was destroyed."
+
+[[internal]]
+path = "tools/uniffi/patches/0003-strict-error-override.patch"
+reason = "Generator TypeScript emitter patch: mark error subclass overrides for strict TypeScript."
+
+[[internal]]
+path = "tools/uniffi/patches/0004-ffi-argument-keywords.patch"
+reason = "Generator TypeScript emitter patch: escape FFI argument names that are TypeScript keywords."
+
+[[internal]]
+path = "tools/uniffi/licenses/ubrn-MPL-2.0.txt"
+reason = "MPL-2.0 notice of the uniffi-bindgen-react-native runtime packages, checked by digest."
 
 [[internal]]
 path = "tools/repo/host_contract/connections.py"

@@ -34,6 +34,7 @@ BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
 HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
 GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
 GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+EXPO_IMAGE_MANIFEST = "prns-expo/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("host-c-linux", "prns-host/abi/c/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -108,6 +109,9 @@ GRAPHS = (
     ("host-uniffi-linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
     ("host-uniffi-android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
     ("host-uniffi-ios", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("expo-host-linux", EXPO_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("expo-android", EXPO_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("expo-ios", EXPO_IMAGE_MANIFEST, "aarch64-apple-ios"),
     ("storage-redb", "prns-storage/Cargo.toml", "x86_64-unknown-linux-gnu"),
     (
         "host-runtime-connections-linux",
@@ -144,6 +148,7 @@ UNSAFE_EXCEPTIONS = {
     "prns-runtime",
     "prns-runtime-embassy",
     "prns-host-c",
+    "prns-expo-android",
     "personal-hopspot-android",
     "personal-hopspot-ios",
     "t-echo",

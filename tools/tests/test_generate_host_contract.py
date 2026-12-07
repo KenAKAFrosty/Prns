@@ -52,8 +52,8 @@ class GenerateHostContractTests(unittest.TestCase):
                 self.assertTrue(any(path == item or path.is_relative_to(item) for item in inputs),
                                 f'unregistered generator input/output: {path.relative_to(ROOT)}')
         self.assertIn(ROOT / 'prns-host/bindings/uniffi/typescript/host-adapter.generated.ts', outputs)
-        self.assertFalse(any(path.is_relative_to(ROOT / 'prns-react-native') for path in outputs))
-        self.assertFalse(any(value.startswith('prns-react-native/') for value in suite['inputs']))
+        self.assertFalse(any(path.is_relative_to(ROOT / 'prns-expo') for path in outputs))
+        self.assertFalse(any(value.startswith('prns-expo/') for value in suite['inputs']))
 
     def test_public_card_helpers_and_persistence_are_owned_declarations(self):
         from tools.repo.host_contract.remote_control import functions, load, generate, operations

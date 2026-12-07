@@ -63,17 +63,28 @@ LIBRARY_SUITE_GATES = (
     ("standalone-libraries", "standalone library suites"),
     ("group-libraries", "group library suites"),
 )
+# The Expo SDK's suites span several groups and CI jobs, so they are selected by ID.
+SDK_SUITE_PREFIX = "expo-"
+SDK_SUITE_GATE = "Expo SDK suites"
+# As in CI, the SDK's suites compile against the built JavaScript package, which the
+# JavaScript clean generated output gate removes earlier in the same run.
+SDK_PACKAGE_GATE = "Expo SDK JavaScript package build"
 HOST_PLATFORMS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
 
 
 def library_gates(paths: set[str], manifest: dict) -> tuple[Gate, ...]:
     host = HOST_PLATFORMS.get(host_platform.system())
+    members = [
+        (name, lambda suite, group=group: suite.get("group") == group)
+        for group, name in LIBRARY_SUITE_GATES
+    ]
+    members.append((SDK_SUITE_GATE, lambda suite: suite["id"].startswith(SDK_SUITE_PREFIX)))
     gates = []
-    for group, name in LIBRARY_SUITE_GATES:
+    for name, member in members:
         selected = tuple(
             suite["id"]
             for suite in manifest["suite"]
-            if suite.get("group") == group
+            if member(suite)
             and "pr" in suite["tiers"]
             and suite["platform"] in {"any", host}
             and any(
@@ -83,6 +94,8 @@ def library_gates(paths: set[str], manifest: dict) -> tuple[Gate, ...]:
             )
         )
         if selected:
+            if name == SDK_SUITE_GATE:
+                gates.append(Gate(SDK_PACKAGE_GATE, ("npm", "run", "build:code"), ROOT / "prns-js"))
             gates.append(Gate(name, validation_command(selected)))
     return tuple(gates)
 

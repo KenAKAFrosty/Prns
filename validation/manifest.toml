@@ -72,6 +72,8 @@ cargo_lock_workspaces = [
     "prns-groups/security/mls-rs",
     "prns-groups/tests/fixtures/local-consumer",
     "prns-groups/bindings/uniffi",
+    "prns-expo/image",
+    "prns-expo/platform/android",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -168,6 +170,8 @@ cargo_manifests = [
     "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
     "prns-groups/bindings/uniffi/Cargo.toml",
     "prns-groups/bindings/uniffi/image/Cargo.toml",
+    "prns-expo/image/Cargo.toml",
+    "prns-expo/platform/android/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -205,6 +209,8 @@ format_manifests = [
     "prns-groups/security/mls-rs/Cargo.toml",
     "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
     "prns-groups/bindings/uniffi/Cargo.toml",
+    "prns-expo/image/Cargo.toml",
+    "prns-expo/platform/android/Cargo.toml",
 ]
 
 [registry.format_package_overrides]
@@ -2785,3 +2791,63 @@ timeout_seconds = 900
 command = ["rustup", "run", "1.96.0", "cargo", "check", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--all-targets", "--features", "connections"]
 inputs = ["prns-host/impls/runtime", "prns-host/core", "prns-storage", "personal-rns", "prns-core", "prns-runtime", "prns-interfaces", "prns-ffi"]
 artifacts = "validation-artifacts/results/host-runtime-msrv"
+
+[[suite]]
+id = "expo-sdk"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.verify"]
+inputs = ["prns-expo", "prns-js/src", "prns-js/package.json", "prns-host/bindings/uniffi", "prns-host/schema", "tools/uniffi", "prns-host/platform/android/bluetooth", "tools/repo/expo.py"]
+artifacts = "validation-artifacts/results/expo-sdk"
+
+[[suite]]
+id = "expo-generated"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.check"]
+inputs = ["prns-expo", "prns-host", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/repo/expo.py"]
+artifacts = "validation-artifacts/results/expo-generated"
+
+[[suite]]
+id = "expo-apple-platform"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.apple-test"]
+inputs = ["prns-expo/ios", "prns-expo/scripts/test-apple.mjs", "prns-expo/tests/apple", "prns-expo/package.json", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-apple-platform"
+
+[[suite]]
+id = "expo-android-image"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 3600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.android", "--", "--targets", "arm64-v8a"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-android-image"
+
+[[suite]]
+id = "expo-apple-image"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 3600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.ios", "--", "--sim-only", "--targets", "aarch64-apple-ios-sim"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-apple-image"

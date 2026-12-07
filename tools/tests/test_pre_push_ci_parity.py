@@ -37,6 +37,9 @@ class PrePushCiParityTests(unittest.TestCase):
     def group_suites(self, paths: set[str], system: str) -> set[str]:
         return self.library_suites(paths, system, "group library suites")
 
+    def sdk_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "Expo SDK suites")
+
     def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
         contact_card = {
             "contact-card-tests",
@@ -132,6 +135,32 @@ class PrePushCiParityTests(unittest.TestCase):
             {"group-native-bindings-swift", "group-native-bindings-kotlin"},
         )
         self.assertEqual(self.group_suites({"docs/index.md"}, "Darwin"), set())
+
+    def test_sdk_suites_follow_the_registered_source_and_platform_inputs(self) -> None:
+        manifest = parity.tomllib.loads((ROOT / "validation/manifest.toml").read_text())
+        for platform, tag in (("Linux", "linux"), ("Darwin", "macos"), ("Windows", "windows")):
+            for path in ("prns-expo/src/index.native.ts", "tools/uniffi/react-native.json",
+                         "prns-expo/image/Cargo.toml"):
+                expected = {
+                    suite["id"] for suite in manifest["suite"]
+                    if suite["id"].startswith("expo-") and "pr" in suite["tiers"]
+                    and suite["platform"] in {"any", tag}
+                    and any(path == source or path.startswith(source.rstrip("/") + "/")
+                            for source in suite["inputs"])
+                }
+                with self.subTest(platform=platform, path=path):
+                    self.assertEqual(self.sdk_suites({path}, platform), expected)
+
+    def test_sdk_suites_build_the_javascript_package_first(self) -> None:
+        with mock.patch.object(parity.host_platform, "system", return_value="Darwin"):
+            gates = parity.plan_for_paths({"prns-expo/src/index.native.ts", "prns-js/src/index.ts"}).gates
+        names = [gate.name for gate in gates]
+        build = names.index("Expo SDK JavaScript package build")
+        self.assertLess(names.index("JavaScript clean generated output"), build)
+        self.assertEqual(names[build + 1], "Expo SDK suites")
+        self.assertEqual(gates[build].command, ("npm", "run", "build:code"))
+        self.assertEqual(gates[build].cwd, parity.ROOT / "prns-js")
+        self.assertNotIn("Expo SDK JavaScript package build", self.gate_names({"docs/index.md"}))
 
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})
