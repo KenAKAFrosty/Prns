@@ -408,6 +408,9 @@ const fn stack_gap_name(kind: StackAnalysisGapKindIdentity) -> &'static str {
             "frame-evidence-without-function"
         }
         StackAnalysisGapKindIdentity::UnsupportedCfaRule => "unsupported-cfa-rule",
+        StackAnalysisGapKindIdentity::UnresolvedStackPointerAdjustment => {
+            "unresolved-stack-pointer-adjustment"
+        }
         StackAnalysisGapKindIdentity::CallSiteOutsideFunction => "call-site-outside-function",
         StackAnalysisGapKindIdentity::DirectCallOutsideFunctions => "direct-call-outside-functions",
         StackAnalysisGapKindIdentity::UnresolvedDirectCall => "unresolved-direct-call",

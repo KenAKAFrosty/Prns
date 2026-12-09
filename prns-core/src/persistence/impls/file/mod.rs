@@ -50,7 +50,9 @@ impl FileStore {
         self.dir.join(region_file_name(region))
     }
 
-    fn ensure_dir(&mut self) -> Result<(), FileStoreError> {
+    /// Creates the store directory owner-only and confirms its durable path, once per store.
+    /// An owner can take a lock inside the directory before any snapshot is written.
+    pub fn prepare_directory(&mut self) -> Result<(), FileStoreError> {
         if self.dir_ready {
             return Ok(());
         }
@@ -60,10 +62,17 @@ impl FileStore {
         #[cfg(unix)]
         {
             // A previous failed attempt may already have created any of these directories.
-            // Confirm the full chain before caching readiness, including on retries.
+            // Confirm the full chain before caching readiness, including on retries. Mobile
+            // sandboxes deny access to ancestors outside the app container; the chain the
+            // process can confirm ends at the first such ancestor.
             let absolute = fs::canonicalize(&self.dir)?;
-            for directory in absolute.ancestors() {
-                sync_directory(directory)?;
+            sync_directory(&absolute)?;
+            for ancestor in absolute.ancestors().skip(1) {
+                match confirm_directory(ancestor) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == ErrorKind::PermissionDenied => break,
+                    Err(error) => return Err(FileStoreError::DurabilityUnconfirmed(error)),
+                }
             }
         }
         self.dir_ready = true;
@@ -76,7 +85,7 @@ impl FileStore {
         snapshot: &[u8],
         confirm: impl FnOnce(&Path) -> std::io::Result<()>,
     ) -> Result<(), FileStoreError> {
-        self.ensure_dir()?;
+        self.prepare_directory()?;
         let final_path = self.path_for(region);
         let staging_path = self.dir.join(format!(
             ".{}.{}.staging",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "interfaces": [
     {
       "kind": "AutoLan",
@@ -120,6 +120,10 @@
     {
       "kind": "BrowserRendezvous",
       "url": "ws://fixture.invalid/rendezvous"
+    },
+    {
+      "kind": "ConfiguredBluetoothLe",
+      "discoveryGroups": ["work", "reticulum"]
     }
   ]
 }

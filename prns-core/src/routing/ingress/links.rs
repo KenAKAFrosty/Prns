@@ -6,7 +6,8 @@ use super::outcome::LinkRttOwed;
 use super::outcome::{IgnoreReason, IngestPacketOutcome};
 use crate::crypto::X25519PublicKey;
 use crate::engine::{
-    DeliveryEvidence, EngineState, InstantMillis, LinkClosedReason, PacketReceiptDelivered,
+    DeliveryEvidence, EngineState, InstantMillis, LinkClosedReason, LinkHandshakeIngress,
+    LinkHandshakePhase, PacketReceiptDelivered,
 };
 use crate::interfaces::{AttachedInterfaces, InterfaceId, InterfaceKind};
 use crate::routing::dedup::{PacketHash, PacketHashHistory, RememberPacketOutcome};
@@ -31,7 +32,7 @@ use crate::routing::links::transported::{
 use crate::routing::links::LinkId;
 use crate::routing::proof::{LinkProofOwed, ProofObligation};
 use crate::routing::routes::RouteEvidenceHandle;
-use crate::routing::upstream_app_destinations::{LinkRequestPolicy, ProofStrategy};
+use crate::routing::upstream_app_destinations::{LinkRequestPolicy, ProofStrategy, SingleIngress};
 use crate::routing::NextHop;
 use crate::storage::StorageLayout;
 use crate::units::RttMillis;
@@ -59,6 +60,76 @@ pub(super) enum RelayOutcome {
         fire_on: InterfaceId,
     },
     NotTransportedByUs,
+}
+
+/// Every result link-proof ingress can produce, so its handshake disposition is exhaustive.
+/// It moves into an [`IngestPacketOutcome`] of the same size, so boxing would only add allocation.
+#[allow(clippy::large_enum_variant)]
+enum LinkProofVerdict<'p> {
+    VerificationOwed(LinkProofVerifyOwed),
+    #[cfg(test)]
+    RttOwed(LinkRttOwed),
+    Forward(PacketToForward<'p>),
+    Ignored(IgnoreReason),
+}
+
+impl<'p> LinkProofVerdict<'p> {
+    fn disposition(&self) -> LinkHandshakeIngress {
+        match self {
+            Self::VerificationOwed(_) => LinkHandshakeIngress::VerificationPending,
+            #[cfg(test)]
+            Self::RttOwed(_) => LinkHandshakeIngress::Accepted,
+            Self::Forward(_) => LinkHandshakeIngress::Forwarded,
+            Self::Ignored(reason) => LinkHandshakeIngress::Ignored(*reason),
+        }
+    }
+
+    fn into_outcome(self) -> IngestPacketOutcome<'p> {
+        match self {
+            Self::VerificationOwed(owed) => IngestPacketOutcome::OwesLinkProofVerify(owed),
+            #[cfg(test)]
+            Self::RttOwed(owed) => IngestPacketOutcome::OwesLinkRtt(owed),
+            Self::Forward(packet) => IngestPacketOutcome::Forward(packet),
+            Self::Ignored(reason) => IngestPacketOutcome::Ignored(reason),
+        }
+    }
+}
+
+/// Every result link-request ingress can produce, so its handshake disposition is exhaustive.
+enum LinkRequestVerdict {
+    ProofOwed(AcceptedLinkRequest),
+    Transported {
+        header: WirePacketHeader,
+        body: ForwardedLinkRequestBody,
+        fire_on: InterfaceId,
+    },
+    Ignored(IgnoreReason),
+}
+
+impl LinkRequestVerdict {
+    fn disposition(&self) -> LinkHandshakeIngress {
+        match self {
+            Self::ProofOwed(_) => LinkHandshakeIngress::Accepted,
+            Self::Transported { .. } => LinkHandshakeIngress::Forwarded,
+            Self::Ignored(reason) => LinkHandshakeIngress::Ignored(*reason),
+        }
+    }
+
+    fn into_outcome(self) -> IngestPacketOutcome<'static> {
+        match self {
+            Self::ProofOwed(accepted) => IngestPacketOutcome::OwesLinkProof(accepted),
+            Self::Transported {
+                header,
+                body,
+                fire_on,
+            } => IngestPacketOutcome::TransportedLinkRequest {
+                header,
+                body,
+                fire_on,
+            },
+            Self::Ignored(reason) => IngestPacketOutcome::Ignored(reason),
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -220,7 +291,7 @@ impl<S: StorageLayout> EngineState<S> {
         received_hops: u8,
         source_interface: InterfaceId,
         arrived_at: InstantMillis,
-    ) -> IngestPacketOutcome<'p> {
+    ) -> LinkProofVerdict<'p> {
         let accepted = match self.accept_transported_link_proof(
             link_id,
             payload,
@@ -229,7 +300,7 @@ impl<S: StorageLayout> EngineState<S> {
             arrived_at,
         ) {
             Ok(accepted) => accepted,
-            Err(reason) => return IngestPacketOutcome::Ignored(reason),
+            Err(reason) => return LinkProofVerdict::Ignored(reason),
         };
         self.mark_interface_dirty(accepted.next_hop_interface);
         self.mark_interface_dirty(accepted.received_interface);
@@ -250,7 +321,7 @@ impl<S: StorageLayout> EngineState<S> {
         let mut route_evidence = accepted.route_evidence;
         self.routing_table
             .apply_route_evidence(&mut route_evidence, arrived_at);
-        IngestPacketOutcome::Forward(PacketToForward {
+        LinkProofVerdict::Forward(PacketToForward {
             header: WirePacketHeader {
                 ifac_flag: IfacFlag::Open,
                 context_flag: ContextFlag::Unset,
@@ -342,7 +413,7 @@ impl<S: StorageLayout> EngineState<S> {
         header: &WirePacketHeader,
         request: &LinkRequest,
         arrival: LinkRequestArrival<'_>,
-    ) -> IngestPacketOutcome<'static> {
+    ) -> LinkRequestVerdict {
         let routed_through_us =
             self.network_transport_enabled() && header.transport_id == self.transport_id();
 
@@ -351,12 +422,12 @@ impl<S: StorageLayout> EngineState<S> {
             || self.routes_via_local_client(&request.destination);
 
         if !routed_through_us && !is_local_client_transit {
-            return IngestPacketOutcome::Ignored(IgnoreReason::NotForUs);
+            return LinkRequestVerdict::Ignored(IgnoreReason::NotForUs);
         }
 
         match self.packet_hash_history.remember(arrival.packet_hash) {
             RememberPacketOutcome::AlreadyKnown => {
-                return IngestPacketOutcome::Ignored(IgnoreReason::Duplicate)
+                return LinkRequestVerdict::Ignored(IgnoreReason::Duplicate)
             }
             RememberPacketOutcome::StoredFresh | RememberPacketOutcome::StoredAfterRotation => {}
         }
@@ -365,15 +436,18 @@ impl<S: StorageLayout> EngineState<S> {
             .routing_table
             .forwarding_route_for(&request.destination)
         else {
-            return IngestPacketOutcome::Ignored(IgnoreReason::NoRoute);
+            return LinkRequestVerdict::Ignored(IgnoreReason::NoRoute);
         };
         let Some(route_evidence) = self
             .routing_table
             .route_evidence_handle_for(&request.destination)
         else {
-            return IngestPacketOutcome::Ignored(IgnoreReason::NoRoute);
+            return LinkRequestVerdict::Ignored(IgnoreReason::NoRoute);
         };
         let fire_on = route.receiving_interface;
+        if !arrival.interfaces.availability_allows(fire_on) {
+            return LinkRequestVerdict::Ignored(IgnoreReason::NoRoute);
+        }
         let remaining_hops = route.hops.0;
         let forwarded_hops = self.hops_across_local_boundary(
             arrival.received_hops,
@@ -382,7 +456,7 @@ impl<S: StorageLayout> EngineState<S> {
         );
         let forwarded_header = if remaining_hops > 1 {
             let NextHop::Via(next) = route.next_hop else {
-                return IngestPacketOutcome::Ignored(IgnoreReason::NoRoute);
+                return LinkRequestVerdict::Ignored(IgnoreReason::NoRoute);
             };
             WirePacketHeader {
                 hops: forwarded_hops,
@@ -463,13 +537,29 @@ impl<S: StorageLayout> EngineState<S> {
         }) {
             Ok(()) => {}
             Err(TrackTransportedLinkError::AlreadyTracked) => {
-                return IngestPacketOutcome::Ignored(IgnoreReason::Duplicate)
+                return LinkRequestVerdict::Ignored(IgnoreReason::Duplicate)
             }
             Err(TrackTransportedLinkError::TableFull) => {
-                return IngestPacketOutcome::Ignored(IgnoreReason::CapacityExhausted)
+                return LinkRequestVerdict::Ignored(IgnoreReason::CapacityExhausted)
             }
         }
-        IngestPacketOutcome::TransportedLinkRequest {
+        self.link_handshake_diagnostics.observe(
+            Some(arrival.arrived_at),
+            Some(request.link_id),
+            None,
+            Some(fire_on),
+            LinkHandshakePhase::RelayPending {
+                timeout_at: proof_timeout,
+                remaining_hops,
+                taken_hops: arrival.received_hops,
+                bitrate: arrival
+                    .interfaces
+                    .descriptor_for(fire_on)
+                    .map(|descriptor| descriptor.bitrate),
+                route_generation: route_evidence.id.get(),
+            },
+        );
+        LinkRequestVerdict::Transported {
             header: forwarded_header,
             body,
             fire_on,
@@ -485,6 +575,40 @@ impl<S: StorageLayout> EngineState<S> {
         arrived_at: InstantMillis,
         crypto: IngressCryptoMode,
     ) -> IngestPacketOutcome<'p> {
+        let command =
+            if let Some(LinkPhase::Pending { command_id, .. }) = self.links.phase_for(&link_id) {
+                Some(*command_id)
+            } else {
+                None
+            };
+        let verdict = self.ingest_link_proof_inner(
+            link_id,
+            payload,
+            received_hops,
+            source_interface,
+            arrived_at,
+            crypto,
+        );
+        let disposition = verdict.disposition();
+        self.link_handshake_diagnostics.observe(
+            Some(arrived_at),
+            Some(link_id),
+            command,
+            Some(source_interface),
+            LinkHandshakePhase::ProofIngress(disposition),
+        );
+        verdict.into_outcome()
+    }
+
+    fn ingest_link_proof_inner<'p>(
+        &mut self,
+        link_id: LinkId,
+        payload: &'p [u8],
+        received_hops: u8,
+        source_interface: InterfaceId,
+        arrived_at: InstantMillis,
+        crypto: IngressCryptoMode,
+    ) -> LinkProofVerdict<'p> {
         let Some(LinkPhase::Pending {
             destination: link_destination,
             mode,
@@ -503,7 +627,7 @@ impl<S: StorageLayout> EngineState<S> {
             );
         };
         let Some(stored) = self.routing_table.stored_announce_for(link_destination) else {
-            return IngestPacketOutcome::Ignored(IgnoreReason::UnknownIdentity);
+            return LinkProofVerdict::Ignored(IgnoreReason::UnknownIdentity);
         };
         let responder_signing = *stored.announce.public_keys.signing.as_ed25519();
         let requested_at = *requested_at;
@@ -512,12 +636,12 @@ impl<S: StorageLayout> EngineState<S> {
         match crypto {
             IngressCryptoMode::Owed => {
                 let Ok(parsed) = link_proof_parse(&link_id, payload, &responder_signing) else {
-                    return IngestPacketOutcome::Ignored(IgnoreReason::ProofInvalid);
+                    return LinkProofVerdict::Ignored(IgnoreReason::ProofInvalid);
                 };
                 if parsed.proof.mode != mode {
-                    return IngestPacketOutcome::Ignored(IgnoreReason::ProofInvalid);
+                    return LinkProofVerdict::Ignored(IgnoreReason::ProofInvalid);
                 }
-                IngestPacketOutcome::OwesLinkProofVerify(LinkProofVerifyOwed {
+                LinkProofVerdict::VerificationOwed(LinkProofVerifyOwed {
                     link_id,
                     source_interface,
                     received_hops,
@@ -540,12 +664,12 @@ impl<S: StorageLayout> EngineState<S> {
             #[cfg(test)]
             IngressCryptoMode::Inline => {
                 let Ok(proof) = link_proof_from(&link_id, payload, &responder_signing) else {
-                    return IngestPacketOutcome::Ignored(IgnoreReason::ProofInvalid);
+                    return LinkProofVerdict::Ignored(IgnoreReason::ProofInvalid);
                 };
                 if proof.mode != mode {
-                    return IngestPacketOutcome::Ignored(IgnoreReason::ProofInvalid);
+                    return LinkProofVerdict::Ignored(IgnoreReason::ProofInvalid);
                 }
-                IngestPacketOutcome::OwesLinkRtt(LinkRttOwed {
+                LinkProofVerdict::RttOwed(LinkRttOwed {
                     link_id,
                     received_hops,
                     responder_encryption: proof.responder_encryption,
@@ -636,6 +760,10 @@ impl<S: StorageLayout> EngineState<S> {
         let Some(LinkPhase::Active { key, role, .. }) = self.links.phase_for(&link_id) else {
             return IngestPacketOutcome::Ignored(IgnoreReason::LinkPhaseMismatch);
         };
+        let local_destination = match role {
+            LinkRole::Initiator { .. } => None,
+            LinkRole::Responder { destination, .. } => Some(*destination),
+        };
         let owed = match role {
             LinkRole::Initiator { .. } => None,
             LinkRole::Responder {
@@ -659,6 +787,7 @@ impl<S: StorageLayout> EngineState<S> {
         IngestPacketOutcome::Delivery {
             delivery: Delivery::Link(LinkDelivery {
                 link_id,
+                local_destination,
                 plaintext,
                 arrived_at,
                 source_interface,
@@ -900,32 +1029,72 @@ impl<S: StorageLayout> EngineState<S> {
         arrival: LinkRequestArrival<'_>,
     ) -> IngestPacketOutcome<'static> {
         if header.destination_type != DestinationType::Single {
+            self.link_handshake_diagnostics.observe(
+                Some(arrival.arrived_at),
+                None,
+                None,
+                Some(arrival.source_interface),
+                LinkHandshakePhase::RequestIngress(LinkHandshakeIngress::Ignored(
+                    IgnoreReason::Malformed,
+                )),
+            );
             return IngestPacketOutcome::Ignored(IgnoreReason::Malformed);
         }
         let Ok(request) = link_request_from(header, payload) else {
+            self.link_handshake_diagnostics.observe(
+                Some(arrival.arrived_at),
+                None,
+                None,
+                Some(arrival.source_interface),
+                LinkHandshakePhase::RequestIngress(LinkHandshakeIngress::Ignored(
+                    IgnoreReason::Malformed,
+                )),
+            );
             return IngestPacketOutcome::Ignored(IgnoreReason::Malformed);
         };
+        let link_id = request.link_id;
+        let verdict = self.ingest_parsed_link_request(header, request, arrival);
+        let disposition = verdict.disposition();
+        self.link_handshake_diagnostics.observe(
+            Some(arrival.arrived_at),
+            Some(link_id),
+            None,
+            Some(arrival.source_interface),
+            LinkHandshakePhase::RequestIngress(disposition),
+        );
+        verdict.into_outcome()
+    }
+
+    fn ingest_parsed_link_request(
+        &mut self,
+        header: &WirePacketHeader,
+        request: LinkRequest,
+        arrival: LinkRequestArrival<'_>,
+    ) -> LinkRequestVerdict {
         let Some(registered) = self
             .upstream_app_destinations
             .lookup_single(&request.destination)
         else {
             return self.ingest_transported_link_request(header, &request, arrival);
         };
+        if registered.ingress == SingleIngress::Staged {
+            return LinkRequestVerdict::Ignored(IgnoreReason::LinkRequestsRefused);
+        }
         match registered.link_request_policy {
             LinkRequestPolicy::AcceptNone => {
-                return IngestPacketOutcome::Ignored(IgnoreReason::LinkRequestsRefused)
+                return LinkRequestVerdict::Ignored(IgnoreReason::LinkRequestsRefused)
             }
             LinkRequestPolicy::AcceptDirect | LinkRequestPolicy::AcceptDirectFrom { .. }
                 if header.hops != 0
                     || header.propagation != PropagationType::Broadcast
                     || header.transport_id.is_some() =>
             {
-                return IngestPacketOutcome::Ignored(IgnoreReason::LinkRequestsRefused)
+                return LinkRequestVerdict::Ignored(IgnoreReason::LinkRequestsRefused)
             }
             LinkRequestPolicy::AcceptDirectFrom { interface }
                 if arrival.source_interface != interface =>
             {
-                return IngestPacketOutcome::Ignored(IgnoreReason::LinkRequestsRefused)
+                return LinkRequestVerdict::Ignored(IgnoreReason::LinkRequestsRefused)
             }
             LinkRequestPolicy::AcceptAll
             | LinkRequestPolicy::AcceptDirect
@@ -933,21 +1102,21 @@ impl<S: StorageLayout> EngineState<S> {
         }
         if let Some(transport_id) = header.transport_id {
             if self.transport_id() != Some(transport_id) {
-                return IngestPacketOutcome::Ignored(IgnoreReason::OtherInstance);
+                return LinkRequestVerdict::Ignored(IgnoreReason::OtherInstance);
             }
         }
         if self.held_identities.get(&registered.identity).is_none() {
-            return IngestPacketOutcome::Ignored(IgnoreReason::UnknownIdentity);
+            return LinkRequestVerdict::Ignored(IgnoreReason::UnknownIdentity);
         }
 
         match self.packet_hash_history.remember(arrival.packet_hash) {
             RememberPacketOutcome::AlreadyKnown => {
-                return IngestPacketOutcome::Ignored(IgnoreReason::Duplicate)
+                return LinkRequestVerdict::Ignored(IgnoreReason::Duplicate)
             }
             RememberPacketOutcome::StoredFresh | RememberPacketOutcome::StoredAfterRotation => {}
         }
 
-        IngestPacketOutcome::OwesLinkProof(AcceptedLinkRequest {
+        LinkRequestVerdict::ProofOwed(AcceptedLinkRequest {
             request,
             identity: registered.identity,
             proof_strategy: registered.proof_strategy,

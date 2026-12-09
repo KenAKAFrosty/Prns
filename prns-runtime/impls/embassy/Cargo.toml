@@ -27,6 +27,8 @@ external-alloc = ["alloc", "prns-runtime/external-alloc"]
 std = ["alloc", "prns-runtime/std"]
 log = ["dep:log"]
 large-static-responses = ["prns-core/large-static-responses"]
+# Bounded Link handshake observer in the engine.
+link-diagnostics = ["prns-core/link-diagnostics"]
 
 [dependencies]
 prns-core = { version = "=0.3.8", path = "../../../prns-core", default-features = false, features = ["embassy-host", "flash"] }

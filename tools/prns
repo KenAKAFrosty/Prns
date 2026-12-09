@@ -29,7 +29,7 @@ except ModuleNotFoundError:  # pragma: no cover - repository Python includes tom
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "tools" / "tasks.toml"
-TOOL_DOMAINS = ("build", "device", "guide", "release", "repo")
+TOOL_DOMAINS = ("build", "device", "guide", "release", "repo", "uniffi")
 DOMAIN_ROOTS = tuple(ROOT / "tools" / name for name in TOOL_DOMAINS)
 VALID_EFFECTS = {
     "read-only",
@@ -44,7 +44,7 @@ VALID_PLATFORMS = {"any", "linux", "macos", "windows"}
 VALID_AUDIENCES = {"developer", "operator", "ci", "release"}
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:[.-][a-z0-9]+)*$")
 INTERNAL_CALL_PATTERN = re.compile(
-    r"(?:^|[\s\"'])\.?/?tools/(?:build|device|guide|release|repo)/"
+    r"(?:^|[\s\"'])\.?/?tools/(?:" + "|".join(TOOL_DOMAINS) + r")/"
 )
 LEGACY_CALL_PATTERN = re.compile(r"(?:^|[\s\"'])(?:\./)?scripts/")
 VERSION_PATTERN = re.compile(r"(?<![0-9])([0-9]+)\.([0-9]+)(?:\.([0-9]+))?")

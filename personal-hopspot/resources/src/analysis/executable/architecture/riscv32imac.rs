@@ -4,7 +4,7 @@ use personal_hopspot_memory::MemoryProfile;
 
 use super::{
     direct_operand, entry_section, executable_section, parse_instruction, require_symbol,
-    AssuranceAdapter, CallTarget, DecodedInstruction, StackReservation,
+    AssuranceAdapter, CallTarget, DecodedInstruction, StackAdjustmentAudit, StackReservation,
 };
 use crate::analysis::executable::{
     ExecutableError, ExecutableSection, StartupAnchor, StartupAnchorRole, StartupStructure,
@@ -20,7 +20,8 @@ pub(super) static ADAPTER: AssuranceAdapter = AssuranceAdapter {
     startup,
     decoded_instruction,
     call_target,
-    stack_reservation: StackReservation::Undeclared,
+    stack_reservation: StackReservation::RuntimeReservation("minimum-runtime-stack"),
+    stack_adjustment_audit: StackAdjustmentAudit::NotAudited,
     dwarf_cfa_registers: &[2],
 };
 
