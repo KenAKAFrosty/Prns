@@ -106,13 +106,14 @@ jobs:
         with:
           toolchain: 1.96.0
           components: rustfmt
-      - run: cargo fmt --manifest-path prns-host/impls/native/Cargo.toml -- --check
+      - run: cargo fmt --manifest-path prns-host/impls/runtime/Cargo.toml -- --check
       - run: cargo fmt --manifest-path prns-host/abi/c/Cargo.toml -- --check
       - run: python3 validation/run.py verify
 
   contract:
     needs: preflight
-    runs-on: ubuntu-latest
+    # The pinned Swift 6.3.3 installer supports Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -129,7 +130,7 @@ jobs:
         with:
           workspaces: |
             prns-host/abi/c
-            prns-host/impls/native
+            prns-host/impls/runtime
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
@@ -150,8 +151,8 @@ jobs:
       - uses: ./.github/actions/setup-swift
         with:
           swift-version: "6.3.3"
-      - run: cargo clippy --manifest-path prns-host/impls/native/Cargo.toml --all-targets --locked -- -D warnings
-      - run: cargo test --manifest-path prns-host/impls/native/Cargo.toml --locked
+      - run: cargo clippy --manifest-path prns-host/impls/runtime/Cargo.toml --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path prns-host/impls/runtime/Cargo.toml --locked
       - run: cargo clippy --manifest-path prns-host/abi/c/Cargo.toml --all-targets --locked -- -D warnings
       - run: cargo test --manifest-path prns-host/abi/c/Cargo.toml --locked
       - run: cargo build --manifest-path prns-host/abi/c/Cargo.toml --locked

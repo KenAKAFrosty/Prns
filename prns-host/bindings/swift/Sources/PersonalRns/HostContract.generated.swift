@@ -2,7 +2,7 @@ import Foundation
 
 public enum HostContract {
     public static let abi: UInt32 = 1
-    public static let schemaVersion: UInt32 = 1
+    public static let schemaVersion: UInt32 = 2
     public static let productVersion = "0.3.8"
     public static let destinationHashLength = 16
     public static let identityHashLength = 16
@@ -386,6 +386,31 @@ public enum EventField: UInt32, Sendable {
     case persistenceCause = 38
     case persistenceTarget = 39
     case appData = 40
+    case localDestination = 41
+    case arrivedAtMillis = 42
+}
+
+public enum InterfaceConfigKind: UInt32, Sendable {
+    case autoLan = 1
+    case tcpClient = 2
+    case tcpServer = 3
+    case udp = 4
+    case serial = 5
+    case kiss = 6
+    case ax25Kiss = 7
+    case rNode = 8
+    case multiRNode = 9
+    case pipe = 10
+    case backboneClient = 11
+    case backboneServer = 12
+    case i2p = 13
+    case weave = 14
+    case automaticUsb = 15
+    case automaticBluetoothLe = 16
+    case webSocketClient = 17
+    case webSocketServer = 18
+    case browserRendezvous = 19
+    case configuredBluetoothLe = 20
 }
 
 public struct DestinationHash: Hashable, Sendable {
@@ -762,6 +787,7 @@ public enum InterfaceConfig: Sendable {
     case webSocketClient(target: String, framing: WebSocketFramingSelection)
     case webSocketServer(bind: String, framing: WebSocketFramingSelection)
     case browserRendezvous(url: String)
+    case configuredBluetoothLe(discoveryGroups: [String])
 }
 
 public enum DestinationIdentityConfig: Sendable {
@@ -900,7 +926,7 @@ public enum ApplicationEvent: Sendable {
     case resourceSegment(linkId: LinkId, originalHash: ResourceHash, segmentIndex: UInt64, totalSegments: UInt64, metadata: [UInt8]?, data: [UInt8])
     case resourceNeedsDecompression(linkId: LinkId, hash: ResourceHash, stream: [UInt8], uncompressedDataBytes: UInt64)
     case channelMessage(linkId: LinkId, messageType: UInt16, data: [UInt8])
-    case linkDelivery(linkId: LinkId, sourceInterface: InterfaceId, plaintext: [UInt8])
+    case linkDelivery(linkId: LinkId, sourceInterface: InterfaceId, plaintext: [UInt8], localDestination: DestinationHash?, arrivedAtMillis: UInt64)
 }
 
 public enum DiagnosticEvent: Sendable {

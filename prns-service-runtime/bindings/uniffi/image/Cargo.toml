@@ -1,0 +1,31 @@
+[package]
+name = "prns-service-runtime-uniffi-image"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "prns_service_runtime_image"
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi_bindgen.rs"
+required-features = ["uniffi-bindgen"]
+
+[features]
+default = []
+archive = ["prns-service-runtime-uniffi/archive"]
+connections = ["prns-service-runtime-uniffi/connections"]
+contact-card = ["prns-service-runtime-uniffi/contact-card"]
+text = ["prns-service-runtime-uniffi/text"]
+uniffi-bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
+
+[dependencies]
+prns-service-runtime-uniffi = { path = ".." }
+uniffi = { version = "=0.31.2", default-features = false }
+
+[lints]
+workspace = true

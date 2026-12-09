@@ -30,7 +30,7 @@ xtensa-esp32s3 = ["dep:personal-hopspot-xtensa-qemu"]
 embassy-futures = { version = "0.1", default-features = false }
 embedded-hal = { version = "1", default-features = false }
 embedded-hal-async = { version = "1", default-features = false }
-prns-core = { path = "../../prns-core", default-features = false, features = ["embassy-host"] }
+prns-core = { path = "../../prns-core", default-features = false, features = ["crypto-precomputed", "embassy-host"] }
 prns-interfaces-embassy = { path = "../../prns-interfaces/impls/embassy", default-features = false, features = ["lora"] }
 cortex-m-rt = { version = "0.7", optional = true }
 cortex-m-semihosting = { version = "0.5", optional = true }

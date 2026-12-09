@@ -23,13 +23,13 @@ Commands from the repository root:
 
 ```console
 cargo fmt --all --check
-cargo fmt --manifest-path prns-host/impls/native/Cargo.toml --check
+cargo fmt --manifest-path prns-host/impls/runtime/Cargo.toml --check
 cargo fmt --manifest-path prns-napi/Cargo.toml --check
 cargo fmt --manifest-path prns-wasm/Cargo.toml --check
 cargo test --locked -p prns-core routing::links::resources::settlement
 cargo clippy --locked -p prns-core -p prns-simulation --all-targets --features controlled-time -- -D warnings
 cargo check --locked -p prns-core --no-default-features
-cargo check --locked --manifest-path prns-host/impls/native/Cargo.toml --all-targets
+cargo check --locked --manifest-path prns-host/impls/runtime/Cargo.toml --all-targets
 cargo check --locked --manifest-path prns-napi/Cargo.toml --all-targets
 cargo check --locked --manifest-path prns-wasm/Cargo.toml --target wasm32-unknown-unknown
 cargo test --locked
@@ -64,3 +64,7 @@ APIs, HCI controllers, or RF. No firmware builds, board resource contracts,
 Miri/ISA checks, hardware tests, other host platforms, full PR lane, or scheduled
 mutation/fuzz campaign were run for this slice. No persistent buffer was added;
 that is not a measurement of firmware RAM, stack, throughput, or fleet scale.
+
+The timeout orderings were measured before a `LinkDefault` request Resource's
+response wait was deferred until its upload is proven
+(`ReceiptDeadline::AwaitingRequestUpload`), as in RNS `Link.py`.

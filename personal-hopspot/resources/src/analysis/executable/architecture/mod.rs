@@ -30,6 +30,12 @@ pub(super) enum StackReservation {
     Undeclared,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum StackAdjustmentAudit {
+    XtensaMovsp,
+    NotAudited,
+}
+
 pub(super) struct AssuranceAdapter {
     pub(super) id: &'static str,
     pub(super) object_architecture: object::Architecture,
@@ -38,6 +44,7 @@ pub(super) struct AssuranceAdapter {
     pub(super) decoded_instruction: InstructionDecoder,
     pub(super) call_target: CallDecoder,
     pub(super) stack_reservation: StackReservation,
+    pub(super) stack_adjustment_audit: StackAdjustmentAudit,
     pub(super) dwarf_cfa_registers: &'static [u16],
 }
 
@@ -83,6 +90,10 @@ impl AssuranceAdapter {
 
     pub(super) const fn stack_reservation(&self) -> StackReservation {
         self.stack_reservation
+    }
+
+    pub(super) const fn stack_adjustment_audit(&self) -> StackAdjustmentAudit {
+        self.stack_adjustment_audit
     }
 
     pub(super) const fn dwarf_cfa_registers(&self) -> &'static [u16] {

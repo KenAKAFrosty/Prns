@@ -19,6 +19,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 ABOUT = ROOT / "about.toml"
+BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
+HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
+GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
+GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -44,7 +49,7 @@ GRAPHS = (
     ("Node addon Windows", "prns-napi/Cargo.toml", "x86_64-pc-windows-msvc"),
     (
         "Host SDK native",
-        "prns-host/impls/native/Cargo.toml",
+        "prns-host/impls/runtime/Cargo.toml",
         "x86_64-unknown-linux-gnu",
     ),
     ("nRF52840", "personal-hopspot/embedded/nrf52840/Cargo.toml", "thumbv7em-none-eabihf"),
@@ -116,7 +121,39 @@ GRAPHS = (
         "personal-hopspot/flasher/Cargo.toml",
         "x86_64-pc-windows-msvc",
     ),
+    ("identity catalog Linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("identity catalog macOS", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
+    ("identity bindings Linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("identity bindings macOS", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
+    ("UniFFI host Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("UniFFI host connections Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host connections Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host connections iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Group libraries", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group headless peer", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group MLS adapter", "prns-groups/security/mls-rs/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer Linux", GROUP_LOCAL_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer macOS", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
+    ("Group native bindings Linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group native bindings macOS", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
+    ("Service runtime bindings Android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("Service runtime bindings iOS", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
 )
+# Optional features a graph enables on its manifest's root package.
+GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
+    "identity catalog Linux": ("contact-card", "owner"),
+    "identity catalog macOS": ("contact-card", "owner"),
+    "identity bindings Linux": ("catalog", "contact-card"),
+    "identity bindings macOS": ("catalog", "contact-card"),
+    "UniFFI host connections Linux": ("connections",),
+    "UniFFI host connections Android": ("connections",),
+    "UniFFI host connections iOS": ("connections",),
+    "Group headless peer": ("headless",),
+    "Service runtime bindings Android": ("archive", "text", "contact-card", "connections"),
+    "Service runtime bindings iOS": ("archive", "text", "contact-card", "connections"),
+}
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),
     ("com.github.mik3y:usb-serial-for-android:3.7.0", "MIT"),
@@ -310,6 +347,7 @@ def generate_graph(
     directory: Path,
     cargo_home: Path,
     binary: str,
+    features: tuple[str, ...],
 ) -> dict:
     output = directory / f"about-{len(list(directory.iterdir()))}.json"
     command = [
@@ -329,6 +367,8 @@ def generate_graph(
         "--output-file",
         str(output),
     ]
+    if features:
+        command.extend(["--features", ",".join(features)])
     process = subprocess.run(
         command,
         cwd=ROOT,
@@ -358,7 +398,9 @@ def notice_bundle() -> str:
             if manifest not in fetched_manifests:
                 fetch_manifest(manifest, cargo_home)
                 fetched_manifests.add(manifest)
-            data = generate_graph(manifest, target, directory, cargo_home, binary)
+            data = generate_graph(
+                manifest, target, directory, cargo_home, binary, GRAPH_FEATURES.get(graph, ())
+            )
             for license_info in data["licenses"]:
                 text = normalized_notice_text(license_info["text"])
                 key = (license_info["id"], text)
@@ -417,7 +459,8 @@ def notice_bundle() -> str:
         "",
     ]
     for graph, manifest, target in GRAPHS:
-        lines.append(f"- {graph}: `{manifest}` (`{target}`, locked resolution)")
+        features = "".join(f", feature `{feature}`" for feature in GRAPH_FEATURES.get(graph, ()))
+        lines.append(f"- {graph}: `{manifest}` (`{target}`{features}, locked resolution)")
     lines.extend(["", "## Website JavaScript runtime", ""])
     lines.extend(
         [

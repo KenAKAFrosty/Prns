@@ -123,6 +123,68 @@ jobs:
       - name: Compile-check every host-compatible Cargo workspace
         run: ${{ matrix.command }}
 
+  host-runtime:
+    name: Host runtime (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: macos
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: clippy,rustfmt
+      - name: Install Linux native development packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: host-runtime-v1
+          workspaces: |
+            .
+            prns-host/impls/runtime
+            prns-host/bindings/uniffi
+            prns-host/bindings/uniffi/image
+      - name: Check host ownership and management
+        run: >-
+          python3 validation/run.py run
+          --suite host-contract-generated
+          --suite host-contract-generator-tests
+          --suite host-native-session
+          --suite host-uniffi-session
+          --suite host-native-connections
+          --suite host-native-connections-clippy
+          --suite host-runtime-msrv
+          --expected-sha "$GITHUB_SHA"
+      - name: Check canonical Swift consumers
+        if: runner.os == 'macOS'
+        run: >-
+          python3 validation/run.py run
+          --suite native-host-swift
+          --suite native-host-connections-swift
+          --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: host-runtime-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
   feature-core:
     # Core allocation and metrics features.
     runs-on: ubuntu-latest
@@ -457,6 +519,189 @@ jobs:
       - name: Release critical-path preflight
         run: python3 validation/run.py run --suite release-contracts --expected-sha "$GITHUB_SHA"
 
+  standalone-libraries:
+    name: Standalone libraries (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            suites: >-
+              --suite contact-card-tests
+              --suite contact-card-clippy
+              --suite contact-card-no-std
+              --suite contact-card-example
+              --suite identities-tests-linux
+              --suite identities-clippy
+              --suite identities-no-std
+              --suite identity-bindings-tests
+              --suite identity-bindings-clippy
+              --suite identity-bindings-clippy-all-profiles
+              --suite native-storage-tests
+          - platform: macos
+            runner: macos-latest
+            suites: >-
+              --suite identities-tests-macos
+              --suite identity-bindings-swift-keys
+              --suite identity-bindings-swift-catalog
+              --suite identity-bindings-swift-key-card
+              --suite identity-bindings-swift-catalog-card
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: 1.96.0
+          components: clippy
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: standalone-libraries-v1
+          workspaces: |
+            .
+            prns-identities
+            prns-identities/bindings/uniffi
+      - name: Run registered validation suites
+        run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standalone-libraries-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
+  group-libraries:
+    name: Group libraries (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            suites: >-
+              --suite group-communication-tests
+              --suite group-communication-clippy
+              --suite group-headless-process
+              --suite group-local-consumer
+              --suite group-mls-adapter-tests
+              --suite group-mls-adapter-clippy
+              --suite group-mls-adapter-portable-thumb
+              --suite group-mls-adapter-portable-riscv
+              --suite group-native-bindings
+          - platform: macos
+            runner: macos-latest
+            suites: >-
+              --suite group-native-bindings-swift
+              --suite group-native-bindings-kotlin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: clippy
+          targets: thumbv7em-none-eabihf,riscv32imac-unknown-none-elf
+      - name: Install Linux native development packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: group-libraries-v1
+          workspaces: |
+            prns-groups
+            prns-groups/security/mls-rs
+            prns-groups/bindings/uniffi
+            prns-groups/tests/fixtures/local-consumer
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9
+        if: runner.os == 'macOS'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        if: runner.os == 'macOS'
+        with:
+          gradle-version: "9.3.1"
+      - name: Run registered validation suites
+        run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: group-libraries-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
+  service-runtime:
+    name: Service runtime (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            suites: >-
+              --suite service-runtime-tests
+              --suite service-runtime-tests-default
+              --suite service-runtime-clippy
+              --suite service-runtime-clippy-default
+              --suite service-runtime-bindings-tests
+              --suite service-runtime-bindings-clippy
+              --suite service-runtime-bindings-clippy-default
+          - platform: macos
+            runner: macos-latest
+            suites: >-
+              --suite service-runtime-bindings-swift
+              --suite service-runtime-bindings-connections-swift
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: clippy
+      - name: Install Linux native development packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: service-runtime-v1
+          workspaces: |
+            prns-service-runtime
+            prns-service-runtime/bindings/uniffi
+      - name: Run registered validation suites
+        run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: service-runtime-${{ matrix.platform }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: validation-artifacts/results/
+
   msrv:
     # The declared MSRV (workspace `rust-version`) must actually build. Pinned to the
     # declared workspace floor (1.96); catches a feature or a dependency bump that
@@ -480,6 +725,8 @@ jobs:
           workspaces: |
             .
             prns-config
+            prns-identities
+            prns-identities/bindings/uniffi
             prns-napi
             prnsd
       - name: Prove and check the advertised MSRV
@@ -493,6 +740,10 @@ jobs:
         working-directory: prns-napi
       - run: cargo check --workspace --locked
         working-directory: prnsd
+      - run: cargo check --workspace --all-features --locked
+        working-directory: prns-identities
+      - run: cargo check --workspace --features catalog,contact-card --locked
+        working-directory: prns-identities/bindings/uniffi
 
   embedded-resource-selection:
     runs-on: ubuntu-24.04
@@ -947,6 +1198,9 @@ jobs:
           submodules: false
       - name: Install Linux native development packages
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9
+        with:
+          version: "1.12.6"
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: 1.96.0
@@ -1030,10 +1284,14 @@ jobs:
       - clippy
       - test
       - cargo-check
+      - host-runtime
       - feature-configs
       - integration-capstones
       - flasher-contracts
       - release-workflow-contracts
+      - standalone-libraries
+      - group-libraries
+      - service-runtime
       - msrv
       - embedded-resource-selection
       - no-std-embedded
@@ -1054,10 +1312,14 @@ jobs:
       CLIPPY_RESULT: ${{ needs.clippy.result }}
       TEST_RESULT: ${{ needs.test.result }}
       CARGO_CHECK_RESULT: ${{ needs.cargo-check.result }}
+      HOST_RUNTIME_RESULT: ${{ needs.host-runtime.result }}
       FEATURES_RESULT: ${{ needs.feature-configs.result }}
       INTEGRATION_CAPSTONES_RESULT: ${{ needs.integration-capstones.result }}
       FLASHER_RESULT: ${{ needs.flasher-contracts.result }}
       WORKFLOWS_RESULT: ${{ needs.release-workflow-contracts.result }}
+      STANDALONE_LIBRARIES_RESULT: ${{ needs.standalone-libraries.result }}
+      GROUP_LIBRARIES_RESULT: ${{ needs.group-libraries.result }}
+      SERVICE_RUNTIME_RESULT: ${{ needs.service-runtime.result }}
       MSRV_RESULT: ${{ needs.msrv.result }}
       EMBEDDED_SELECTION_RESULT: ${{ needs.embedded-resource-selection.result }}
       EMBEDDED_REQUIRED: ${{ needs.embedded-resource-selection.outputs.required }}
@@ -1084,10 +1346,14 @@ jobs:
             "$CLIPPY_RESULT" \
             "$TEST_RESULT" \
             "$CARGO_CHECK_RESULT" \
+            "$HOST_RUNTIME_RESULT" \
             "$FEATURES_RESULT" \
             "$INTEGRATION_CAPSTONES_RESULT" \
             "$FLASHER_RESULT" \
             "$WORKFLOWS_RESULT" \
+            "$STANDALONE_LIBRARIES_RESULT" \
+            "$GROUP_LIBRARIES_RESULT" \
+            "$SERVICE_RUNTIME_RESULT" \
             "$MSRV_RESULT" \
             "$EMBEDDED_SELECTION_RESULT" \
             "$ANDROID_RESULT" \

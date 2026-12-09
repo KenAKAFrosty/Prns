@@ -92,6 +92,7 @@ mod tests {
     use crate::routing::links::resources::ResourceStrategy;
     use crate::routing::upstream_app_destinations::LinkRequestPolicy;
     use crate::routing::upstream_app_destinations::ProofStrategy;
+    use crate::routing::upstream_app_destinations::SingleIngress;
     use crate::wire::{DOTTED_NAME_HASH_BYTE_LEN, TRUNCATED_HASH_BYTE_LEN};
 
     #[test]
@@ -103,6 +104,8 @@ mod tests {
             let upserted = table.upsert(
                 DestinationHash::new([n; TRUNCATED_HASH_BYTE_LEN]),
                 UpstreamAppDestinationKind::Single {
+                    registration_generation: 1,
+                    ingress: SingleIngress::Accepting,
                     identity: IdentityHash::new([n; 16]),
                     proof_strategy: ProofStrategy::ProveNone,
                     link_request_policy: LinkRequestPolicy::AcceptAll,

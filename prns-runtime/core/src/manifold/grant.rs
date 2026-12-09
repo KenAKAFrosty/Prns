@@ -14,6 +14,9 @@ pub struct FrameSlot<const FRAME: usize> {
     pub len: usize,
     pub bytes: [u8; FRAME],
     pub packet_phy: PacketPhyStats,
+    /// Administrative generation of a locally bound lane; never transmitted.
+    /// The lane stamps this from grant admission, not from commit time.
+    pub lane_generation: Option<u32>,
 }
 
 impl<const FRAME: usize> FrameSlot<FRAME> {
@@ -21,6 +24,7 @@ impl<const FRAME: usize> FrameSlot<FRAME> {
         Self {
             target: FrameTarget::Direct(InterfaceId::new([0u8; INTERFACE_ID_LEN])),
             len: 0,
+            lane_generation: None,
             bytes: [0u8; FRAME],
             packet_phy: PacketPhyStats {
                 rssi: None,
@@ -31,6 +35,7 @@ impl<const FRAME: usize> FrameSlot<FRAME> {
     }
 
     fn fill(&mut self, frame: &[u8]) {
+        self.lane_generation = None;
         self.packet_phy = PacketPhyStats::default();
         debug_assert!(
             frame.len() <= FRAME,
@@ -65,6 +70,7 @@ impl<const FRAME: usize> FrameSlot<FRAME> {
 /// As a [`FrameSink`] the slot is a streaming deframer's destination: `len` is the accumulation cursor, and the committer stamps `target` when the frame is done.
 impl<const FRAME: usize> FrameSink for FrameSlot<FRAME> {
     fn clear(&mut self) {
+        self.lane_generation = None;
         self.len = 0;
         self.packet_phy = PacketPhyStats::default();
     }
@@ -125,4 +131,28 @@ pub enum LaneWriteOutcome {
 
 pub trait ManifoldLaneWriter: Send {
     fn try_write(&mut self, target: FrameTarget, frame: &[u8]) -> LaneWriteOutcome;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_frame_reuse_path_clears_the_lane_generation() {
+        let mut slot = FrameSlot::<512>::empty();
+        assert_eq!(slot.lane_generation, None);
+        let id = InterfaceId::new(*b"radio000");
+        slot.lane_generation = Some(7);
+        slot.fill_for(id, &[0xA5; 508]);
+        assert_eq!(slot.lane_generation, None);
+        slot.lane_generation = Some(7);
+        slot.fill_for_fan(FanTarget::All, &[0xB5; 508]);
+        assert_eq!(slot.lane_generation, None);
+        slot.lane_generation = Some(7);
+        slot.clear();
+        slot.extend_from_slice(&[0xC5; 508]).unwrap();
+        slot.push(0xD5).unwrap();
+        assert_eq!(slot.lane_generation, None);
+        assert_eq!(slot.frame_len(), 509);
+    }
 }

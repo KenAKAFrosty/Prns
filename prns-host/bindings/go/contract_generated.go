@@ -2,7 +2,7 @@ package prns
 
 const (
 	HostContractABI uint32 = 1
-	HostSchemaVersion uint32 = 1
+	HostSchemaVersion uint32 = 2
 	ProductVersion = "0.3.8"
 )
 
@@ -458,6 +458,33 @@ const (
 	EventFieldPersistenceCause EventField = 38
 	EventFieldPersistenceTarget EventField = 39
 	EventFieldAppData EventField = 40
+	EventFieldLocalDestination EventField = 41
+	EventFieldArrivedAtMillis EventField = 42
+)
+
+type InterfaceConfigKind uint32
+
+const (
+	InterfaceConfigKindAutoLan InterfaceConfigKind = 1
+	InterfaceConfigKindTcpClient InterfaceConfigKind = 2
+	InterfaceConfigKindTcpServer InterfaceConfigKind = 3
+	InterfaceConfigKindUdp InterfaceConfigKind = 4
+	InterfaceConfigKindSerial InterfaceConfigKind = 5
+	InterfaceConfigKindKiss InterfaceConfigKind = 6
+	InterfaceConfigKindAx25Kiss InterfaceConfigKind = 7
+	InterfaceConfigKindRNode InterfaceConfigKind = 8
+	InterfaceConfigKindMultiRNode InterfaceConfigKind = 9
+	InterfaceConfigKindPipe InterfaceConfigKind = 10
+	InterfaceConfigKindBackboneClient InterfaceConfigKind = 11
+	InterfaceConfigKindBackboneServer InterfaceConfigKind = 12
+	InterfaceConfigKindI2p InterfaceConfigKind = 13
+	InterfaceConfigKindWeave InterfaceConfigKind = 14
+	InterfaceConfigKindAutomaticUsb InterfaceConfigKind = 15
+	InterfaceConfigKindAutomaticBluetoothLe InterfaceConfigKind = 16
+	InterfaceConfigKindWebSocketClient InterfaceConfigKind = 17
+	InterfaceConfigKindWebSocketServer InterfaceConfigKind = 18
+	InterfaceConfigKindBrowserRendezvous InterfaceConfigKind = 19
+	InterfaceConfigKindConfiguredBluetoothLe InterfaceConfigKind = 20
 )
 
 type DestinationHash [DestinationHashLength]byte
@@ -786,6 +813,12 @@ type InterfaceConfigBrowserRendezvous struct {
 }
 
 func (InterfaceConfigBrowserRendezvous) interfaceConfig() {}
+
+type InterfaceConfigConfiguredBluetoothLe struct {
+	DiscoveryGroups []string
+}
+
+func (InterfaceConfigConfiguredBluetoothLe) interfaceConfig() {}
 
 type DestinationIdentityConfig interface {
 	destinationIdentityConfig()
@@ -1418,6 +1451,8 @@ type ApplicationEventLinkDelivery struct {
 	LinkId LinkId
 	SourceInterface InterfaceId
 	Plaintext []byte
+	LocalDestination *DestinationHash
+	ArrivedAtMillis uint64
 }
 
 func (ApplicationEventLinkDelivery) applicationEvent() {}

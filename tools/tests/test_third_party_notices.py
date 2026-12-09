@@ -194,6 +194,7 @@ class ThirdPartyNoticeTests(unittest.TestCase):
                     output,
                     cargo_home,
                     "/tools/cargo-about",
+                    ("contact-card",),
                 )
 
         self.assertEqual(result, {"licenses": []})
@@ -206,6 +207,7 @@ class ThirdPartyNoticeTests(unittest.TestCase):
             command[command.index("--target") + 1],
             "x86_64-unknown-linux-gnu",
         )
+        self.assertEqual(command[command.index("--features") + 1], "contact-card")
         self.assertEqual(run.call_args.kwargs["env"]["CARGO_HOME"], str(cargo_home))
 
     def test_mismatch_reports_the_exact_unified_diff(self) -> None:
