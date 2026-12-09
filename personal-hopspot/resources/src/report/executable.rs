@@ -310,6 +310,9 @@ const fn stack_gap_identity(
         analysis::executable::StackAnalysisGapKind::UnsupportedCfaRule => {
             StackAnalysisGapKindIdentity::UnsupportedCfaRule
         }
+        analysis::executable::StackAnalysisGapKind::UnresolvedStackPointerAdjustment => {
+            StackAnalysisGapKindIdentity::UnresolvedStackPointerAdjustment
+        }
         analysis::executable::StackAnalysisGapKind::CallSiteOutsideFunction => {
             StackAnalysisGapKindIdentity::CallSiteOutsideFunction
         }

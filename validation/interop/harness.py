@@ -472,8 +472,11 @@ def cargo_binary(manifest: Path, binary: str) -> Path:
     return _cargo_artifact(manifest, ("--bin", binary), (), binary)
 
 
-def cargo_example(manifest: Path, example: str) -> Path:
-    return _cargo_artifact(manifest, ("--example", example), ("examples",), example)
+def cargo_example(manifest: Path, example: str, features: Sequence[str] = ()) -> Path:
+    selection = ("--example", example)
+    if features:
+        selection += ("--features", ",".join(features))
+    return _cargo_artifact(manifest, selection, ("examples",), example)
 
 
 def candidate_peer() -> Path:

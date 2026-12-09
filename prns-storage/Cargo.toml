@@ -1,0 +1,24 @@
+[package]
+name = "prns-storage"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+publish = false
+description = "A bounded single-thread worker for blocking storage jobs, private-file helpers and an optional private redb database"
+
+[features]
+default = []
+# A private redb database opened on the worker (the `database` module).
+redb = ["dep:redb"]
+
+[dependencies]
+redb = { version = "=4.2.0", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["fs", "process", "std"] }
+
+[lints]
+workspace = true

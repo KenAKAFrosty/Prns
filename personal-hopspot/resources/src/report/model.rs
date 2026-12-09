@@ -463,6 +463,7 @@ pub(super) enum StackAnalysisGapKindIdentity {
     ForeignOrAssemblyFrames,
     FrameEvidenceWithoutFunction,
     UnsupportedCfaRule,
+    UnresolvedStackPointerAdjustment,
     CallSiteOutsideFunction,
     DirectCallOutsideFunctions,
     UnresolvedDirectCall,

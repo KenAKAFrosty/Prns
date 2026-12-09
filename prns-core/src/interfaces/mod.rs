@@ -37,6 +37,7 @@ pub mod wifi_halow;
 pub use descriptor::IndexedAttachedInterfaces;
 pub use descriptor::{
     hardware_mtu_for_bitrate, AttachedInterfaces, BitrateBps, Egress, InterfaceDescriptor,
+    InterfaceGeneration,
 };
 pub use discovery_groups::{
     DiscoveryGroupApplyOutcome, DiscoveryGroupConfigurationEntry,

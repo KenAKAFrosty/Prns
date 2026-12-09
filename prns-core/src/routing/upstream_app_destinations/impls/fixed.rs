@@ -116,6 +116,7 @@ mod tests {
     use crate::routing::links::resources::ResourceStrategy;
     use crate::routing::upstream_app_destinations::LinkRequestPolicy;
     use crate::routing::upstream_app_destinations::ProofStrategy;
+    use crate::routing::upstream_app_destinations::SingleIngress;
 
     fn dest(byte: u8) -> DestinationHash {
         DestinationHash::new([byte; TRUNCATED_HASH_BYTE_LEN])
@@ -144,6 +145,8 @@ mod tests {
             table.upsert(
                 dest(2),
                 UpstreamAppDestinationKind::Single {
+                    registration_generation: 1,
+                    ingress: SingleIngress::Accepting,
                     identity: IdentityHash::new([2; 16]),
                     proof_strategy: ProofStrategy::ProveAll,
                     link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -173,6 +176,8 @@ mod tests {
             &[
                 UpstreamAppDestinationKind::Plain,
                 UpstreamAppDestinationKind::Single {
+                    registration_generation: 1,
+                    ingress: SingleIngress::Accepting,
                     identity: IdentityHash::new([2; 16]),
                     proof_strategy: ProofStrategy::ProveAll,
                     link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -192,6 +197,8 @@ mod tests {
             .upsert(
                 dest(1),
                 UpstreamAppDestinationKind::Single {
+                    registration_generation: 1,
+                    ingress: SingleIngress::Accepting,
                     identity: IdentityHash::new([1; 16]),
                     proof_strategy: ProofStrategy::ProveNone,
                     link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -207,6 +214,8 @@ mod tests {
             table.upsert(
                 dest(1),
                 UpstreamAppDestinationKind::Single {
+                    registration_generation: 1,
+                    ingress: SingleIngress::Accepting,
                     identity: IdentityHash::new([1; 16]),
                     proof_strategy: ProofStrategy::ProveAll,
                     link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -225,6 +234,8 @@ mod tests {
         assert_eq!(
             table.kinds(),
             &[UpstreamAppDestinationKind::Single {
+                registration_generation: 1,
+                ingress: SingleIngress::Accepting,
                 identity: IdentityHash::new([1; 16]),
                 proof_strategy: ProofStrategy::ProveAll,
                 link_request_policy: LinkRequestPolicy::AcceptAll,

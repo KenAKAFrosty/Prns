@@ -91,7 +91,9 @@ Reticulum moves bytes between destinations. It doesn't define what a "message" i
 
 Sideband and Columba are examples of apps that speak LXMF. NomadNet speaks it too, while also adding its own standard for serving and browsing small, basic pages over Reticulum directly.
 
-Prns sits below all of this, at the Reticulum/RNS layer. Because LXMF rides entirely on top of Reticulum, a running Prns daemon provides transport for those LXMF apps out of the box. 
+Prns sits below all of this, at the Reticulum/RNS layer. Because LXMF rides entirely on top of Reticulum, a running Prns daemon provides transport for those LXMF apps out of the box.
+
+A Prns application can also speak LXMF itself with [`prns-lxmf`](../prns-lxmf/README.md), so it can exchange messages with people who use those apps.
 
 
 ## Hardware you'll hear about

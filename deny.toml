@@ -43,6 +43,15 @@ exceptions = [
     # espflash 4.5.0's library serial engine requires serialport. Keep its file-level MPL
     # obligations quarantined to this exact transport crate instead of widening the policy.
     { allow = ["MPL-2.0"], crate = "serialport@4.9.0" },
+    # prns-identities' optional Swift and Kotlin bindings are generated with UniFFI 0.31.2.
+    # Its runtime crates are MPL-2.0 per file; they are used unmodified, and an upgrade
+    # needs a new review of these exact packages.
+    { allow = ["MPL-2.0"], crate = "uniffi@0.31.2" },
+    { allow = ["MPL-2.0"], crate = "uniffi_core@0.31.2" },
+    { allow = ["MPL-2.0"], crate = "uniffi_internal_macros@0.31.2" },
+    { allow = ["MPL-2.0"], crate = "uniffi_macros@0.31.2" },
+    { allow = ["MPL-2.0"], crate = "uniffi_meta@0.31.2" },
+    { allow = ["MPL-2.0"], crate = "uniffi_pipeline@0.31.2" },
 ]
 
 # `unescaper` declares the malformed/deprecated SPDX expression "GPL-3.0/MIT". It is
@@ -82,7 +91,22 @@ yanked = "deny"
 # Real security VULNERABILITIES are always denied,
 # regardless of this setting.
 unmaintained = "workspace"
-ignore = []
+# heapless 0.8.0 has no patched release; 0.9.4 fixes these, and every 0.9 copy in the
+# graphs is 0.9.4. prns-core, prns-runtime, the embassy crates, Hopspot and usb-device
+# use 0.8's Vec, String, Deque push/pop and FnvIndexMap insert/get. No element type has a
+# panicking Drop, maps hold at most a few dozen entries, and nothing calls the other
+# affected functions. Moving to 0.9 changes heapless types in prns-core's public API.
+ignore = [
+    { id = "RUSTSEC-2026-0574", reason = "heapless 0.8: SortedLinkedList is not used" },
+    { id = "RUSTSEC-2026-0575", reason = "heapless 0.8: spsc is not used" },
+    { id = "RUSTSEC-2026-0576", reason = "heapless 0.8: IndexMap::truncate is not called" },
+    { id = "RUSTSEC-2026-0577", reason = "heapless 0.8: no element type has a panicking Drop" },
+    { id = "RUSTSEC-2026-0578", reason = "heapless 0.8: SortedLinkedList is not used" },
+    { id = "RUSTSEC-2026-0579", reason = "heapless 0.8: Deque::try_from is not called" },
+    { id = "RUSTSEC-2026-0580", reason = "heapless 0.8: the pool modules are not used" },
+    { id = "RUSTSEC-2026-0581", reason = "heapless 0.8: Deque::make_contiguous is not called" },
+    { id = "RUSTSEC-2026-0582", reason = "heapless 0.8: no IndexMap approaches u16::MAX entries" },
+]
 
 [bans]
 # Duplicate versions bloat embedded binaries — surface them (warn), don't block yet.

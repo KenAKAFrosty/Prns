@@ -1,5 +1,6 @@
 mod call_graph;
 mod frames;
+mod movsp;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -8,7 +9,9 @@ use personal_hopspot_builder::architecture::StackFrameEvidence;
 use personal_hopspot_memory::MemoryProfile;
 use thiserror::Error;
 
-use super::architecture::{AssuranceAdapter, DecodedInstruction, StackReservation};
+use super::architecture::{
+    AssuranceAdapter, DecodedInstruction, StackAdjustmentAudit, StackReservation,
+};
 use super::{FunctionAnalysis, LoadSegment, StartupStructure};
 
 const LARGEST_FRAME_LIMIT: usize = 20;
@@ -98,6 +101,7 @@ pub(crate) enum StackAnalysisGapKind {
     ForeignOrAssemblyFrames,
     FrameEvidenceWithoutFunction,
     UnsupportedCfaRule,
+    UnresolvedStackPointerAdjustment,
     CallSiteOutsideFunction,
     DirectCallOutsideFunctions,
     UnresolvedDirectCall,
@@ -161,6 +165,17 @@ pub(super) fn analyze(
         &mut gaps,
         StackAnalysisGapKind::UnsupportedCfaRule,
         frames.unsupported_records,
+    );
+    let unresolved_adjustments = match input.adapter.stack_adjustment_audit() {
+        StackAdjustmentAudit::XtensaMovsp => {
+            movsp::verify_alignment(&input.functions.boundaries, input.instructions)?
+        }
+        StackAdjustmentAudit::NotAudited => 0,
+    };
+    add_gap(
+        &mut gaps,
+        StackAnalysisGapKind::UnresolvedStackPointerAdjustment,
+        unresolved_adjustments,
     );
     add_gap(
         &mut gaps,
@@ -297,6 +312,21 @@ pub(crate) enum StackMetadataError {
     CountOverflow { evidence: &'static str },
     #[error("modeled direct-call chain frame total overflowed")]
     ModeledChainOverflow,
+    #[error("disassembly has no instructions inside function symbols")]
+    NoFunctionInstructions,
+    #[error("could not parse Xtensa stack adjustment at {address:#x}: {instruction}")]
+    UnparseableStackAdjustment { address: u64, instruction: String },
+    #[error(
+        "{misaligned} Xtensa MOVSP stack adjustments are not multiples of 16 bytes ({aligned} aligned, {unresolved} unresolved); first in {function} at {address:#x} moves a1 by {bytes}"
+    )]
+    MisalignedStackAdjustment {
+        misaligned: u64,
+        aligned: u64,
+        unresolved: u64,
+        function: String,
+        address: u64,
+        bytes: i32,
+    },
     #[error("memory profile {profile:?} has no stack reservation {reservation:?}")]
     MissingReservation {
         profile: String,
