@@ -4,7 +4,7 @@ import java.math.BigInteger
 
 object HostContract {
     const val ABI: Int = 1
-    const val SCHEMA_VERSION: Int = 1
+    const val SCHEMA_VERSION: Int = 2
     const val PRODUCT_VERSION = "0.3.8"
     const val DESTINATION_HASH_LENGTH = 16
     const val IDENTITY_HASH_LENGTH = 16
@@ -515,10 +515,39 @@ enum class EventField(val rawValue: Int) {
     DROPPED(37),
     PERSISTENCE_CAUSE(38),
     PERSISTENCE_TARGET(39),
-    APP_DATA(40);
+    APP_DATA(40),
+    LOCAL_DESTINATION(41),
+    ARRIVED_AT_MILLIS(42);
 
     companion object {
         fun fromRawValue(value: Int): EventField? = entries.firstOrNull { it.rawValue == value }
+    }
+}
+
+enum class InterfaceConfigKind(val rawValue: Int) {
+    AUTO_LAN(1),
+    TCP_CLIENT(2),
+    TCP_SERVER(3),
+    UDP(4),
+    SERIAL(5),
+    KISS(6),
+    AX25_KISS(7),
+    R_NODE(8),
+    MULTI_R_NODE(9),
+    PIPE(10),
+    BACKBONE_CLIENT(11),
+    BACKBONE_SERVER(12),
+    I2P(13),
+    WEAVE(14),
+    AUTOMATIC_USB(15),
+    AUTOMATIC_BLUETOOTH_LE(16),
+    WEB_SOCKET_CLIENT(17),
+    WEB_SOCKET_SERVER(18),
+    BROWSER_RENDEZVOUS(19),
+    CONFIGURED_BLUETOOTH_LE(20);
+
+    companion object {
+        fun fromRawValue(value: Int): InterfaceConfigKind? = entries.firstOrNull { it.rawValue == value }
     }
 }
 
@@ -903,6 +932,10 @@ data class InterfaceConfigWebSocketServer(
 
 data class InterfaceConfigBrowserRendezvous(
     val url: String
+) : InterfaceConfig
+
+data class InterfaceConfigConfiguredBluetoothLe(
+    val discoveryGroups: List<String>
 ) : InterfaceConfig
 
 sealed interface DestinationIdentityConfig
@@ -1299,7 +1332,9 @@ data class ApplicationEventChannelMessage(
 data class ApplicationEventLinkDelivery(
     val linkId: LinkId,
     val sourceInterface: InterfaceId,
-    val plaintext: Bytes
+    val plaintext: Bytes,
+    val localDestination: DestinationHash?,
+    val arrivedAtMillis: Long
 ) : ApplicationEvent
 
 sealed interface DiagnosticEvent

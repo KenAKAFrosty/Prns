@@ -1,0 +1,12 @@
+/ios/*.xcframework/
+/ios/generated/
+/android/src/main/jniLibs/
+/android/generated/
+/.ubrn-*.yaml
+/example/ios/
+/example/android/
+/example/.expo/
+
+example/public/prns/
+/build/
+/dist/

@@ -152,6 +152,47 @@ def validate_ci_compiler_environment(text: str) -> list[str]:
     return errors
 
 
+def validate_release_sdk_bootstrap(text: str) -> list[str]:
+    """SDK suites belong to the deterministic group but need their own npm setup."""
+    qualify = dict(workflow_jobs(text)).get("qualify", "")
+    steps = re.split(r"(?m)(?=^      - )", qualify)
+    setup = next((step for step in steps if "npm --prefix prns-expo ci" in step), "")
+    condition = "if: matrix.id == 'expo-sdk' || matrix.id == 'expo-generated' || matrix.id == 'expo-notices'"
+    if condition not in setup:
+        return ["release-readiness.yml must bootstrap all standalone SDK source suite IDs"]
+
+    toolchain = json.loads((ROOT / "tools/uniffi/react-native.json").read_text())["toolchain"]
+    commands = (
+        f'npm install --global npm@{toolchain["npm"]}',
+        f'test "$(node --version)" = "v{toolchain["node"]}"',
+        f'test "$(npm --version)" = "{toolchain["npm"]}"',
+        "npm --prefix prns-js ci --ignore-scripts --no-audit --no-fund",
+        "npm --prefix prns-js run build:code",
+        "npm --prefix prns-expo ci --ignore-scripts --no-audit --no-fund",
+        "npm --prefix prns-expo run patch:runtime",
+    )
+    positions = [setup.find(command) for command in commands]
+    errors = []
+    if -1 in positions or positions != sorted(positions):
+        errors.append(
+            "release-readiness.yml must select the pinned npm, build the core contract, "
+            "then install and patch the Expo SDK dependencies"
+        )
+    node = qualify.find("uses: actions/setup-node@")
+    bootstrap = qualify.find(setup)
+    execution = qualify.find("name: Run exact-SHA suite")
+    if not 0 <= node < bootstrap < execution:
+        errors.append("release-readiness.yml must bootstrap the SDK before running its suite")
+    collector = next((step for step in steps if "name: Prepare selected SDK notice collector" in step), "")
+    if ("if: matrix.id == 'expo-notices'" not in collector
+            or "cargo install cargo-about --version 0.9.1 --locked --features cli" not in collector
+            or not bootstrap < qualify.find(collector) < execution):
+        errors.append("release-readiness.yml must prepare the selected SDK notice collector before its suite")
+    if f'RUSTUP_TOOLCHAIN: {toolchain["rust"]}' not in qualify:
+        errors.append("release-readiness.yml must run SDK suites with the reviewed Rust toolchain")
+    return errors
+
+
 def validate() -> list[str]:
     errors: list[str] = []
     lock_path = ROOT / "release" / "flash" / "action-pins.json"
@@ -375,6 +416,7 @@ def validate() -> list[str]:
     readiness = (
         ROOT / ".github" / "workflows" / "release-readiness.yml"
     ).read_text(encoding="utf-8")
+    errors.extend(validate_release_sdk_bootstrap(readiness))
     for preflight_fragment in (
         "./tools/prns repo notices check-inputs",
         "astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86",
@@ -716,6 +758,44 @@ def validate() -> list[str]:
                     f"ci.yml {resource_job_name} does not upload {evidence}"
                 )
     release_critical = ci_jobs.get("release-critical", "")
+    for job, result in (
+        ("expo-sdk", "EXPO_SDK_RESULT"),
+        ("expo-apple-platform", "EXPO_APPLE_RESULT"),
+        ("expo-android", "EXPO_ANDROID_RESULT"),
+        ("expo-apple-image", "EXPO_IMAGE_RESULT"),
+    ):
+        if not ci_jobs.get(job) or any(gate not in release_critical for gate in (
+            f"- {job}", f"{result}: ${{{{ needs.{job}.result }}}}", f'"${result}"',
+        )):
+            errors.append(f"release-critical does not require standalone SDK lane {job}")
+    sdk_job = ci_jobs.get("expo-sdk", "")
+    if "cargo install cargo-about --version 0.9.1 --locked --features cli" not in sdk_job:
+        errors.append("standalone SDK CI omits the selected notice collector")
+    for suite in ("expo-sdk", "expo-generated", "expo-notices", "host-native-session",
+                  "host-uniffi-session", "host-uniffi-conformance"):
+        if f"--suite {suite}" not in sdk_job:
+            errors.append(f"standalone SDK CI omits validation suite {suite}")
+    for job, suites in (
+        ("expo-apple-platform", ("expo-apple-platform",)),
+        ("expo-android", ("expo-android-image", "expo-android-consumer")),
+        ("expo-apple-image", ("expo-apple-image", "expo-mobile-archive",
+                                      "expo-apple-consumer")),
+    ):
+        for suite in suites:
+            if f"--suite {suite}" not in ci_jobs.get(job, ""):
+                errors.append(f"standalone SDK lane {job} omits validation suite {suite}")
+    sdk_toolchain = json.loads((ROOT / "tools/uniffi/react-native.json").read_text())["toolchain"]
+    android_job = ci_jobs.get("expo-android", "")
+    for pinned_tool in (f'ndk;{sdk_toolchain["androidNdk"]}',
+                        f'cargo install cargo-ndk --locked --version {sdk_toolchain["cargoNdk"]}'):
+        if pinned_tool not in android_job:
+            errors.append(f"standalone Android SDK CI lacks pinned tool {pinned_tool}")
+    for job in ("expo-sdk", "expo-android", "expo-apple-image"):
+        if f'RUSTUP_TOOLCHAIN: "{sdk_toolchain["rust"]}"' not in ci_jobs.get(job, ""):
+            errors.append(f"standalone SDK lane {job} differs from the reviewed Rust toolchain")
+    for job in ("expo-android", "expo-apple-image"):
+        if "name: expo-android-image-${{ github.sha }}" not in ci_jobs.get(job, ""):
+            errors.append(f"standalone SDK lane {job} lacks exact-commit Android artifact custody")
     for capstone_gate in (
         "- integration-capstones",
         "INTEGRATION_CAPSTONES_RESULT: ${{ needs.integration-capstones.result }}",

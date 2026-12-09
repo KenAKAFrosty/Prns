@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -443,6 +444,35 @@ class WorkflowSchedulingTests(unittest.TestCase):
             (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
         ))
 
+    def test_library_suites_run_once_on_their_platform(self) -> None:
+        manifest = tomllib.loads((ROOT / "validation/manifest.toml").read_text())
+        # Each library suite group has a CI job of the same name.
+        for group in ("standalone-libraries", "group-libraries"):
+            with self.subTest(group=group):
+                registered = {
+                    suite["id"]: suite["platform"]
+                    for suite in manifest["suite"]
+                    if suite.get("group") == group and "pr" in suite["tiers"]
+                }
+                job = self.workflow_jobs("ci.yml")[group]
+                rows = re.findall(
+                    r"(?m)^          - platform: (\w+)\n            runner: ([^\n]+)\n"
+                    r"            suites: >-\n((?:              --suite [\w-]+\n)+)",
+                    job,
+                )
+                scheduled: dict[str, str] = {}
+                for platform, runner, suites in rows:
+                    self.assertEqual(runner.startswith("macos-"), platform == "macos")
+                    for suite in re.findall(r"--suite ([\w-]+)", suites):
+                        self.assertNotIn(suite, scheduled, f"{suite} runs in more than one row")
+                        self.assertIn(registered.get(suite), {"any", platform}, suite)
+                        scheduled[suite] = platform
+                self.assertEqual(set(scheduled), set(registered))
+                self.assertIn(
+                    'run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"',
+                    job,
+                )
+
     def needs(self, block: str) -> set[str]:
         match = re.search(r"(?m)^    needs: (.+)$", block)
         self.assertIsNotNone(match, "job must declare its prerequisites")
@@ -513,6 +543,7 @@ class WorkflowSchedulingTests(unittest.TestCase):
             "wasm-auto-wifi", "wasm-casework", "wasm-events", "wasm-websocket",
             "flasher-web", "esp32-firmware-check", "shipping-firmware",
             "dependency-audit", "release-contracts",
+            "expo-sdk", "expo-notices", "expo-generated",
         })
         self.assertEqual(selected["uv"], {
             suite["id"] for suite in suites if suite["domain"] in {"oracles", "interop"}
@@ -645,6 +676,53 @@ class WorkflowSchedulingTests(unittest.TestCase):
         self.assertIn("- javascript-hosts\n", jobs["napi-release-critical"])
         self.assertIn("napi-release-critical", self.needs(jobs["npm-stage"]))
         self.assertEqual(self.needs(jobs["napi-publish"]), {"npm-stage"})
+
+
+class ReleaseSdkBootstrapTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.workflow = (ROOT / ".github/workflows/release-readiness.yml").read_text()
+
+    def test_current_release_workflow_bootstraps_sdk(self) -> None:
+        self.assertEqual(contracts.validate_release_sdk_bootstrap(self.workflow), [])
+
+    def test_rejects_missing_selected_sdk_notice_collector(self) -> None:
+        workflow = self.workflow.replace("if: matrix.id == 'expo-notices'", "if: false")
+        self.assertIn(
+            "release-readiness.yml must prepare the selected SDK notice collector before its suite",
+            contracts.validate_release_sdk_bootstrap(workflow),
+        )
+
+    def test_rejects_running_sdk_suites_with_another_rust_toolchain(self) -> None:
+        workflow = self.workflow.replace("      RUSTUP_TOOLCHAIN: 1.96.0\n", "      RUSTUP_TOOLCHAIN: 1.98.1\n")
+        self.assertIn(
+            "release-readiness.yml must run SDK suites with the reviewed Rust toolchain",
+            contracts.validate_release_sdk_bootstrap(workflow),
+        )
+
+    def test_rejects_nonexistent_sdk_matrix_group(self) -> None:
+        workflow = self.workflow.replace(
+            "matrix.id == 'expo-sdk' || matrix.id == 'expo-generated' || matrix.id == 'expo-notices'",
+            "matrix.group == 'expo-sdk'",
+        )
+        self.assertEqual(
+            contracts.validate_release_sdk_bootstrap(workflow),
+            ["release-readiness.yml must bootstrap all standalone SDK source suite IDs"],
+        )
+
+    def test_rejects_missing_or_late_core_contract_build(self) -> None:
+        command = "          npm --prefix prns-js run build:code\n"
+        for case, workflow in (
+            ("missing", self.workflow.replace(command, "")),
+            ("after SDK install", self.workflow.replace(command, "").replace(
+                "      - uses: astral-sh/setup-uv@", command + "      - uses: astral-sh/setup-uv@"
+            )),
+        ):
+            with self.subTest(case=case):
+                self.assertIn(
+                    "release-readiness.yml must select the pinned npm, build the core contract, "
+                    "then install and patch the Expo SDK dependencies",
+                    contracts.validate_release_sdk_bootstrap(workflow),
+                )
 
 
 if __name__ == "__main__":

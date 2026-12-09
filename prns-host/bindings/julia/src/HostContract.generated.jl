@@ -1,5 +1,5 @@
 const HOST_CONTRACT_ABI = UInt32(1)
-const HOST_SCHEMA_VERSION = UInt32(1)
+const HOST_SCHEMA_VERSION = UInt32(2)
 const PRODUCT_VERSION = "0.3.8"
 const DESTINATION_HASH_LENGTH = 16
 const IDENTITY_HASH_LENGTH = 16
@@ -382,6 +382,31 @@ end
     EventFieldPersistenceCause = 38
     EventFieldPersistenceTarget = 39
     EventFieldAppData = 40
+    EventFieldLocalDestination = 41
+    EventFieldArrivedAtMillis = 42
+end
+
+@enum InterfaceConfigKind::UInt32 begin
+    InterfaceConfigKindAutoLan = 1
+    InterfaceConfigKindTcpClient = 2
+    InterfaceConfigKindTcpServer = 3
+    InterfaceConfigKindUdp = 4
+    InterfaceConfigKindSerial = 5
+    InterfaceConfigKindKiss = 6
+    InterfaceConfigKindAx25Kiss = 7
+    InterfaceConfigKindRNode = 8
+    InterfaceConfigKindMultiRNode = 9
+    InterfaceConfigKindPipe = 10
+    InterfaceConfigKindBackboneClient = 11
+    InterfaceConfigKindBackboneServer = 12
+    InterfaceConfigKindI2p = 13
+    InterfaceConfigKindWeave = 14
+    InterfaceConfigKindAutomaticUsb = 15
+    InterfaceConfigKindAutomaticBluetoothLe = 16
+    InterfaceConfigKindWebSocketClient = 17
+    InterfaceConfigKindWebSocketServer = 18
+    InterfaceConfigKindBrowserRendezvous = 19
+    InterfaceConfigKindConfiguredBluetoothLe = 20
 end
 
 struct DestinationHash
@@ -743,6 +768,10 @@ end
 
 struct InterfaceConfigBrowserRendezvous <: InterfaceConfig
     url::String
+end
+
+struct InterfaceConfigConfiguredBluetoothLe <: InterfaceConfig
+    discovery_groups::Vector{String}
 end
 
 struct DestinationIdentityConfigHostIdentity <: DestinationIdentityConfig
@@ -1181,6 +1210,8 @@ struct ApplicationEventLinkDelivery <: ApplicationEvent
     link_id::LinkId
     source_interface::InterfaceId
     plaintext::Vector{UInt8}
+    local_destination::Union{Nothing,DestinationHash}
+    arrived_at_millis::UInt64
 end
 
 struct DiagnosticEventAnnounceHeard <: DiagnosticEvent
