@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform as host_platform
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -54,6 +56,29 @@ def validation_command(suites: tuple[str, ...]) -> tuple[str, ...]:
     for suite in suites:
         command.extend(("--suite", suite))
     return tuple(command)
+
+
+STANDALONE_LIBRARY_GROUP = "standalone-libraries"
+HOST_PLATFORMS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
+
+
+def standalone_library_gates(paths: set[str], manifest: dict) -> tuple[Gate, ...]:
+    host = HOST_PLATFORMS.get(host_platform.system())
+    selected = tuple(
+        suite["id"]
+        for suite in manifest["suite"]
+        if suite.get("group") == STANDALONE_LIBRARY_GROUP
+        and "pr" in suite["tiers"]
+        and suite["platform"] in {"any", host}
+        and any(
+            path == source or path.startswith(source.rstrip("/") + "/")
+            for path in paths
+            for source in suite["inputs"]
+        )
+    )
+    if not selected:
+        return ()
+    return (Gate("standalone library suites", validation_command(selected)),)
 
 
 def plan_for_paths(paths: set[str]) -> PrePushPlan:
@@ -109,10 +134,12 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             paths,
             (
                 "personal-rns/",
+                "prns-contact-card/",
                 "prns-core/",
                 "prns-macros/",
                 "prns-host/core/",
                 "prns-runtime/core/",
+                "prns-storage/",
                 "personal-hopspot/core/",
                 "personal-hopspot/sdk/hopspot/",
                 "prns-flash-manifest/",
@@ -588,6 +615,8 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             )
         )
 
+    manifest = tomllib.loads((ROOT / "validation/manifest.toml").read_text(encoding="utf-8"))
+    gates.extend(standalone_library_gates(paths, manifest))
     return PrePushPlan(tuple(gates), embedded)
 
 

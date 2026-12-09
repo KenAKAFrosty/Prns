@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -442,6 +443,32 @@ class WorkflowSchedulingTests(unittest.TestCase):
         return dict(contracts.workflow_jobs(
             (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
         ))
+
+    def test_standalone_library_suites_run_once_on_their_platform(self) -> None:
+        manifest = tomllib.loads((ROOT / "validation/manifest.toml").read_text())
+        registered = {
+            suite["id"]: suite["platform"]
+            for suite in manifest["suite"]
+            if suite.get("group") == "standalone-libraries" and "pr" in suite["tiers"]
+        }
+        job = self.workflow_jobs("ci.yml")["standalone-libraries"]
+        rows = re.findall(
+            r"(?m)^          - platform: (\w+)\n            runner: ([^\n]+)\n"
+            r"            suites: >-\n((?:              --suite [\w-]+\n)+)",
+            job,
+        )
+        scheduled: dict[str, str] = {}
+        for platform, runner, suites in rows:
+            self.assertEqual(runner.startswith("macos-"), platform == "macos")
+            for suite in re.findall(r"--suite ([\w-]+)", suites):
+                self.assertNotIn(suite, scheduled, f"{suite} runs in more than one row")
+                self.assertIn(registered.get(suite), {"any", platform}, suite)
+                scheduled[suite] = platform
+        self.assertEqual(set(scheduled), set(registered))
+        self.assertIn(
+            'run: python3 validation/run.py run ${{ matrix.suites }} --expected-sha "$GITHUB_SHA"',
+            job,
+        )
 
     def needs(self, block: str) -> set[str]:
         match = re.search(r"(?m)^    needs: (.+)$", block)

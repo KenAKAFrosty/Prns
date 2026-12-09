@@ -14,6 +14,7 @@ fi
 
 python3 "$root/validation/security/license-policy-parity.py"
 
+# name|manifest|target|optional comma-separated features
 graphs=(
     "engine|Cargo.toml|x86_64-unknown-linux-gnu"
     "daemon-linux|prnsd/Cargo.toml|x86_64-unknown-linux-gnu"
@@ -44,16 +45,23 @@ graphs=(
     "flasher-linux-x64|personal-hopspot/flasher/Cargo.toml|x86_64-unknown-linux-gnu"
     "flasher-linux-arm64|personal-hopspot/flasher/Cargo.toml|aarch64-unknown-linux-gnu"
     "flasher-windows-x64|personal-hopspot/flasher/Cargo.toml|x86_64-pc-windows-msvc"
+    "identity-catalog-linux|prns-identities/Cargo.toml|x86_64-unknown-linux-gnu|contact-card,owner"
+    "identity-catalog-macos|prns-identities/Cargo.toml|aarch64-apple-darwin|contact-card,owner"
+    "identity-bindings-linux|prns-identities/bindings/uniffi/Cargo.toml|x86_64-unknown-linux-gnu|catalog,contact-card"
+    "identity-bindings-macos|prns-identities/bindings/uniffi/Cargo.toml|aarch64-apple-darwin|catalog,contact-card"
 )
 
 for graph in "${graphs[@]}"; do
-    IFS='|' read -r name manifest target <<<"$graph"
-    echo "[dependency-audit] $name ($target)"
+    IFS='|' read -r name manifest target features <<<"$graph"
+    deny_args=(--manifest-path "$root/$manifest" --target "$target" --locked --exclude-dev)
+    if [[ -n "$features" ]]; then
+        deny_args+=(--features "$features")
+        echo "[dependency-audit] $name ($target, features $features)"
+    else
+        echo "[dependency-audit] $name ($target)"
+    fi
     cargo deny \
-        --manifest-path "$root/$manifest" \
-        --target "$target" \
-        --locked \
-        --exclude-dev \
+        "${deny_args[@]}" \
         check \
         --config "$root/deny.toml" \
         advisories licenses sources bans

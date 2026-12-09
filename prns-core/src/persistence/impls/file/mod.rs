@@ -60,10 +60,17 @@ impl FileStore {
         #[cfg(unix)]
         {
             // A previous failed attempt may already have created any of these directories.
-            // Confirm the full chain before caching readiness, including on retries.
+            // Confirm the full chain before caching readiness, including on retries. Mobile
+            // sandboxes deny access to ancestors outside the app container; the chain the
+            // process can confirm ends at the first such ancestor.
             let absolute = fs::canonicalize(&self.dir)?;
-            for directory in absolute.ancestors() {
-                sync_directory(directory)?;
+            sync_directory(&absolute)?;
+            for ancestor in absolute.ancestors().skip(1) {
+                match confirm_directory(ancestor) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == ErrorKind::PermissionDenied => break,
+                    Err(error) => return Err(FileStoreError::DurabilityUnconfirmed(error)),
+                }
             }
         }
         self.dir_ready = true;

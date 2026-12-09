@@ -54,6 +54,8 @@ cargo_lock_workspaces = [
     "prns-host/impls/native",
     "prns-host/impls/snapshot",
     "prns-host/impls/tokio",
+    "prns-identities",
+    "prns-identities/bindings/uniffi",
     "prns-interfaces/impls/embassy",
     "prns-interfaces/impls/tokio",
     "prns-napi",
@@ -110,6 +112,7 @@ cargo_manifests = [
     "personal-hopspot/sdk/hopspot/Cargo.toml",
     "personal-rns/Cargo.toml",
     "prns-config/Cargo.toml",
+    "prns-contact-card/Cargo.toml",
     "prns-core/Cargo.toml",
     "prns-ffi/Cargo.toml",
     "prns-flash-manifest/Cargo.toml",
@@ -119,6 +122,12 @@ cargo_manifests = [
     "prns-host/impls/native/Cargo.toml",
     "prns-host/impls/snapshot/Cargo.toml",
     "prns-host/impls/tokio/Cargo.toml",
+    "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
+    "prns-identities/codec/Cargo.toml",
+    "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-macros/Cargo.toml",
@@ -128,6 +137,7 @@ cargo_manifests = [
     "prns-runtime/core/Cargo.toml",
     "prns-runtime/impls/embassy/Cargo.toml",
     "prns-runtime/impls/tokio/Cargo.toml",
+    "prns-storage/Cargo.toml",
     "prns-wasm/Cargo.toml",
     "prnsd/Cargo.toml",
     "prnsd/command/Cargo.toml",
@@ -154,6 +164,12 @@ format_manifests = [
     "prns-host/abi/c/Cargo.toml",
     "prns-host/impls/native/Cargo.toml",
     "prns-host/impls/snapshot/Cargo.toml",
+    "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
+    "prns-identities/codec/Cargo.toml",
+    "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-napi/Cargo.toml",
@@ -664,7 +680,7 @@ platform = "linux"
 toolchain = "python"
 timeout_seconds = 600
 command = ["bash", "validation/release/contracts.sh"]
-inputs = ["tools/tests", "tools/release", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
+inputs = ["tools/tests", "tools/release", "tools/uniffi", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
 artifacts = "validation-artifacts/results/release-contracts"
 
 [[suite]]
@@ -2329,3 +2345,183 @@ timeout_seconds = 1800
 command = ["cargo", "test", "--locked", "-p", "prns-simulation", "--features", "controlled-time,heap-profile", "--test", "halow", "thirty_two_cycles_release_halow_owners", "--", "--ignored", "--nocapture"]
 inputs = ["validation/simulation", "personal-rns", "prns-core", "prns-runtime", "prns-interfaces/impls/tokio", "personal-hopspot/core"]
 artifacts = "validation-artifacts/results/halow-resource-stability"
+
+[[suite]]
+id = "contact-card-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "test", "--locked", "-p", "prns-contact-card", "--all-targets", "--all-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card", "prns-core"]
+artifacts = "validation-artifacts/results/contact-card-tests"
+
+[[suite]]
+id = "contact-card-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "clippy", "--locked", "-p", "prns-contact-card", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card", "prns-core"]
+artifacts = "validation-artifacts/results/contact-card-clippy"
+
+[[suite]]
+id = "contact-card-no-std"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "build", "--locked", "-p", "prns-contact-card", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card"]
+artifacts = "validation-artifacts/results/contact-card-no-std"
+
+[[suite]]
+id = "contact-card-example"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "run", "--locked", "-p", "prns-contact-card", "--example", "telemetry_contact", "--no-default-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card"]
+artifacts = "validation-artifacts/results/contact-card-example"
+
+[[suite]]
+id = "identities-tests-linux"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-tests-linux"
+
+[[suite]]
+id = "identities-tests-macos"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-tests-macos"
+
+[[suite]]
+id = "identities-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-clippy"
+
+[[suite]]
+id = "identities-no-std"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "build", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "-p", "prns-identities-core", "-p", "prns-identities-codec", "-p", "prns-identities-runtime", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
+inputs = ["prns-identities/Cargo.toml", "prns-identities/Cargo.lock", "prns-identities/core", "prns-identities/codec", "prns-identities/runtime", "prns-core", "prns-macros"]
+artifacts = "validation-artifacts/results/identities-no-std"
+
+[[suite]]
+id = "identity-bindings-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-tests"
+
+[[suite]]
+id = "identity-bindings-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy"
+
+[[suite]]
+id = "identity-bindings-clippy-all-profiles"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy-all-profiles"
+
+[[suite]]
+id = "identity-bindings-swift-keys"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-keys"
+
+[[suite]]
+id = "identity-bindings-swift-catalog"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog"
+
+[[suite]]
+id = "identity-bindings-swift-key-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-key-card"
+
+[[suite]]
+id = "identity-bindings-swift-catalog-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog-card"

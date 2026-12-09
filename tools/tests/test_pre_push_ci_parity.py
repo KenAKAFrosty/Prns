@@ -23,6 +23,70 @@ class PrePushCiParityTests(unittest.TestCase):
     def gate_names(self, paths: set[str]) -> set[str]:
         return {gate.name for gate in parity.plan_for_paths(paths).gates}
 
+    def standalone_suites(self, paths: set[str], system: str) -> set[str]:
+        with mock.patch.object(parity.host_platform, "system", return_value=system):
+            gates = parity.plan_for_paths(paths).gates
+        selected = [gate for gate in gates if gate.name == "standalone library suites"]
+        if not selected:
+            return set()
+        return set(selected[0].command[4::2])
+
+    def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
+        contact_card = {
+            "contact-card-tests",
+            "contact-card-clippy",
+            "contact-card-no-std",
+            "contact-card-example",
+        }
+        identities = {
+            "identities-clippy",
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
+        swift = {
+            "identity-bindings-swift-keys",
+            "identity-bindings-swift-catalog",
+            "identity-bindings-swift-key-card",
+            "identity-bindings-swift-catalog-card",
+        }
+        for system, host_identities in (
+            ("Linux", {"identities-tests-linux"}),
+            ("Darwin", {"identities-tests-macos"} | swift),
+            ("Windows", set()),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.standalone_suites({"prns-contact-card/src/lib.rs"}, system),
+                    contact_card | identities | host_identities,
+                )
+        self.assertIn("root Clippy", self.gate_names({"prns-contact-card/src/lib.rs"}))
+
+    def test_identities_change_selects_only_identities_suites(self) -> None:
+        bindings = {
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
+        self.assertEqual(
+            self.standalone_suites({"prns-identities/core/src/lib.rs"}, "Linux"),
+            {"identities-clippy", "identities-tests-linux", "identities-no-std"} | bindings,
+        )
+
+    def test_uniffi_tooling_change_selects_only_the_swift_checks(self) -> None:
+        self.assertEqual(
+            self.standalone_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {
+                "identity-bindings-swift-keys",
+                "identity-bindings-swift-catalog",
+                "identity-bindings-swift-key-card",
+                "identity-bindings-swift-catalog-card",
+            },
+        )
+
+    def test_unrelated_change_selects_no_standalone_suites(self) -> None:
+        self.assertEqual(self.standalone_suites({"docs/index.md"}, "Linux"), set())
+
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})
 

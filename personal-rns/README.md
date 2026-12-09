@@ -55,6 +55,7 @@ Feature names keep platform costs explicit. Common choices include:
 | --- | --- |
 | Native async host | `tokio-host` |
 | Embedded async host | `embassy-host` |
+| Precomputed curve tables on `no_std` targets | `crypto-precomputed` |
 | TCP | `tcp` |
 | Automatic LAN discovery | `wifi-auto` |
 | Native dual-transport DNS-SD discovery for the stock AutoInterface profile | `wifi-auto-mdns` |

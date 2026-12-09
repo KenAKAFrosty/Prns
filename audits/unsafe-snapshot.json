@@ -125,6 +125,42 @@
       "manifest": "prns-nrf-dfu-wasm/Cargo.toml",
       "name": "nrf-dfu-browser",
       "target": "wasm32-unknown-unknown"
+    },
+    {
+      "features": [
+        "contact-card",
+        "owner"
+      ],
+      "manifest": "prns-identities/Cargo.toml",
+      "name": "identity-catalog-linux",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "features": [
+        "contact-card",
+        "owner"
+      ],
+      "manifest": "prns-identities/Cargo.toml",
+      "name": "identity-catalog-macos",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "features": [
+        "catalog",
+        "contact-card"
+      ],
+      "manifest": "prns-identities/bindings/uniffi/Cargo.toml",
+      "name": "identity-bindings-linux",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "features": [
+        "catalog",
+        "contact-card"
+      ],
+      "manifest": "prns-identities/bindings/uniffi/Cargo.toml",
+      "name": "identity-bindings-macos",
+      "target": "aarch64-apple-darwin"
     }
   ],
   "packages": [
@@ -185,6 +221,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -491,6 +531,28 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "anyhow",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 68,
+        "externs": 1,
+        "functions": 32,
+        "impls": 2,
+        "tokens": 108
+      },
+      "version": "1.0.104"
+    },
+    {
+      "graphs": {
         "daemon-linux": [],
         "desktop-linux": []
       },
@@ -578,6 +640,8 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
         "ios": [],
         "nrf52840": []
       },
@@ -1150,6 +1214,18 @@
       "graphs": {
         "halow-headless": [
           "std"
+        ],
+        "identity-bindings-linux": [
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "std"
+        ],
+        "identity-catalog-linux": [
+          "std"
+        ],
+        "identity-catalog-macos": [
+          "std"
         ]
       },
       "name": "bitflags",
@@ -1258,6 +1334,18 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "identity-bindings-linux": [
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "zeroize"
+        ],
         "ios": [
           "zeroize"
         ],
@@ -1302,6 +1390,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -1728,6 +1820,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -1886,6 +1982,14 @@
         "host-c-windows": [
           "default",
           "std"
+        ],
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
         ]
       },
       "name": "bytes",
@@ -1984,6 +2088,22 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "camino",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 32,
+        "externs": 0,
+        "functions": 4,
+        "impls": 0,
+        "tokens": 36
+      },
+      "version": "1.2.5"
+    },
+    {
+      "graphs": {
         "android": [
           "block-padding"
         ],
@@ -2045,6 +2165,18 @@
           "block-padding"
         ],
         "host-c-windows": [
+          "block-padding"
+        ],
+        "identity-bindings-linux": [
+          "block-padding"
+        ],
+        "identity-bindings-macos": [
+          "block-padding"
+        ],
+        "identity-catalog-linux": [
+          "block-padding"
+        ],
+        "identity-catalog-macos": [
           "block-padding"
         ],
         "ios": [
@@ -2180,7 +2312,11 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
       },
       "name": "cfg-if",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -2314,6 +2450,22 @@
           "rng",
           "zeroize"
         ],
+        "identity-bindings-linux": [
+          "rng",
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "rng",
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "rng",
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "rng",
+          "zeroize"
+        ],
         "ios": [
           "rng",
           "zeroize"
@@ -2401,6 +2553,18 @@
           "block-padding"
         ],
         "host-c-windows": [
+          "block-padding"
+        ],
+        "identity-bindings-linux": [
+          "block-padding"
+        ],
+        "identity-bindings-macos": [
+          "block-padding"
+        ],
+        "identity-catalog-linux": [
+          "block-padding"
+        ],
+        "identity-catalog-macos": [
           "block-padding"
         ],
         "ios": [
@@ -2672,6 +2836,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -3052,6 +3220,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": []
       },
       "name": "cpufeatures",
@@ -3090,6 +3262,24 @@
         "tokens": 11
       },
       "version": "0.3.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
+      },
+      "name": "cpufeatures",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 8,
+        "externs": 0,
+        "functions": 3,
+        "impls": 0,
+        "tokens": 11
+      },
+      "version": "0.3.1"
     },
     {
       "graphs": {
@@ -3547,6 +3737,10 @@
         "host-c-windows": [
           "std"
         ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -3627,6 +3821,10 @@
         "host-c-windows": [
           "rand_core"
         ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [
           "rand_core"
         ],
@@ -3669,6 +3867,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -3682,7 +3884,7 @@
         "impls": 0,
         "tokens": 0
       },
-      "version": "0.4.2"
+      "version": "0.4.4"
     },
     {
       "graphs": {
@@ -3857,6 +4059,26 @@
           "rand_core",
           "zeroize"
         ],
+        "identity-bindings-linux": [
+          "digest",
+          "precomputed-tables",
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "digest",
+          "precomputed-tables",
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "digest",
+          "precomputed-tables",
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "digest",
+          "precomputed-tables",
+          "zeroize"
+        ],
         "ios": [
           "alloc",
           "digest",
@@ -3886,7 +4108,7 @@
         "impls": 0,
         "tokens": 33
       },
-      "version": "5.0.0"
+      "version": "5.1.0"
     },
     {
       "graphs": {
@@ -3896,7 +4118,9 @@
         "desktop-windows": [],
         "engine": [],
         "host-c-linux": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-catalog-linux": []
       },
       "name": "curve25519-dalek-derive",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4980,6 +5204,30 @@
           "rand_core",
           "zeroize"
         ],
+        "identity-bindings-linux": [
+          "block-api",
+          "default",
+          "mac",
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "block-api",
+          "default",
+          "mac",
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "block-api",
+          "default",
+          "mac",
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "block-api",
+          "default",
+          "mac",
+          "zeroize"
+        ],
         "ios": [
           "block-api",
           "default",
@@ -5419,6 +5667,10 @@
         "host-c-windows": [
           "alloc"
         ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [
           "alloc"
         ],
@@ -5627,6 +5879,22 @@
           "rand_core",
           "signature",
           "strobe-rs",
+          "zeroize"
+        ],
+        "identity-bindings-linux": [
+          "fast",
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "fast",
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "fast",
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "fast",
           "zeroize"
         ],
         "ios": [
@@ -7340,7 +7608,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
-        "host-c-macos": []
+        "host-c-macos": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
       },
       "name": "equivalent",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -7391,6 +7661,18 @@
         ],
         "host-c-macos": [
           "default",
+          "std"
+        ],
+        "identity-bindings-linux": [
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "std"
+        ],
+        "identity-catalog-linux": [
+          "std"
+        ],
+        "identity-catalog-macos": [
           "std"
         ],
         "ios": [
@@ -8985,6 +9267,16 @@
           "default",
           "std"
         ],
+        "identity-bindings-linux": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "default",
+          "std"
+        ],
         "ios": [
           "alloc",
           "default",
@@ -9388,7 +9680,23 @@
         "impls": 0,
         "tokens": 2
       },
-      "version": "1.2.2"
+      "version": "1.2.3"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "fs-err",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "2.11.0"
     },
     {
       "graphs": {
@@ -10964,6 +11272,18 @@
         "host-c-windows": [
           "more_lengths"
         ],
+        "identity-bindings-linux": [
+          "more_lengths"
+        ],
+        "identity-bindings-macos": [
+          "more_lengths"
+        ],
+        "identity-catalog-linux": [
+          "more_lengths"
+        ],
+        "identity-catalog-macos": [
+          "more_lengths"
+        ],
         "ios": [
           "more_lengths"
         ],
@@ -11063,7 +11383,11 @@
         ],
         "host-c-windows": [
           "std"
-        ]
+        ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
       },
       "name": "getrandom",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11119,6 +11443,8 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
         "ios": [],
         "nrf52840": []
       },
@@ -11171,6 +11497,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -11252,7 +11582,9 @@
         "esp32-s3-heltec-wireless-stick-lite-v3": [],
         "esp32-s3-tbeam": [],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
-        "host-c-macos": []
+        "host-c-macos": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
       },
       "name": "hashbrown",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11288,6 +11620,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -11331,13 +11667,13 @@
       "name": "heapless",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "unsafe": {
-        "blocks": 211,
+        "blocks": 258,
         "externs": 0,
-        "functions": 55,
+        "functions": 59,
         "impls": 20,
-        "tokens": 286
+        "tokens": 337
       },
-      "version": "0.9.3"
+      "version": "0.9.4"
     },
     {
       "graphs": {
@@ -11378,7 +11714,9 @@
         "esp32-s3-xiao-esp32s3-wio-sx1262": [],
         "halow-appliance-manager": [],
         "halow-headless": [],
-        "host-c-linux": []
+        "host-c-linux": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
       },
       "name": "heck",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -11453,6 +11791,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -11531,6 +11873,18 @@
           "zeroize"
         ],
         "host-c-windows": [
+          "zeroize"
+        ],
+        "identity-bindings-linux": [
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
           "zeroize"
         ],
         "ios": [
@@ -11906,6 +12260,18 @@
     {
       "graphs": {
         "halow-headless": [
+          "zeroize"
+        ],
+        "identity-bindings-linux": [
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
           "zeroize"
         ]
       },
@@ -12320,6 +12686,28 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "indexmap",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 13,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 13
+      },
+      "version": "2.14.2"
+    },
+    {
+      "graphs": {
         "esp32-c6": [],
         "esp32-s3-heltec": [],
         "esp32-s3-heltec-e290": [],
@@ -12403,6 +12791,18 @@
           "block-padding"
         ],
         "host-c-windows": [
+          "block-padding"
+        ],
+        "identity-bindings-linux": [
+          "block-padding"
+        ],
+        "identity-bindings-macos": [
+          "block-padding"
+        ],
+        "identity-catalog-linux": [
+          "block-padding"
+        ],
+        "identity-catalog-macos": [
           "block-padding"
         ],
         "ios": [
@@ -13133,6 +13533,32 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "std"
+        ],
+        "identity-catalog-linux": [
+          "std"
+        ],
+        "identity-catalog-macos": [
+          "std"
+        ]
+      },
+      "name": "libc",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 160,
+        "externs": 210,
+        "functions": 412,
+        "impls": 10,
+        "tokens": 800
+      },
+      "version": "0.2.190"
+    },
+    {
+      "graphs": {
         "daemon-linux": [
           "cc",
           "default",
@@ -13257,6 +13683,7 @@
           "net",
           "netlink",
           "no_std",
+          "prctl",
           "std",
           "xdp"
         ],
@@ -13271,6 +13698,7 @@
           "net",
           "netlink",
           "no_std",
+          "prctl",
           "std",
           "xdp"
         ],
@@ -13295,6 +13723,24 @@
           "no_std",
           "std",
           "xdp"
+        ],
+        "identity-bindings-linux": [
+          "auxvec",
+          "elf",
+          "errno",
+          "general",
+          "ioctl",
+          "no_std",
+          "prctl"
+        ],
+        "identity-catalog-linux": [
+          "auxvec",
+          "elf",
+          "errno",
+          "general",
+          "ioctl",
+          "no_std",
+          "prctl"
         ]
       },
       "name": "linux-raw-sys",
@@ -17146,6 +17592,18 @@
           "race",
           "std"
         ],
+        "identity-bindings-linux": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "default",
+          "race",
+          "std"
+        ],
         "ios": [
           "alloc",
           "default",
@@ -18119,6 +18577,7 @@
         ],
         "wasm": [
           "alloc",
+          "crypto-precomputed",
           "flash",
           "resource-work-offload"
         ]
@@ -18192,6 +18651,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -18202,10 +18665,10 @@
         "blocks": 44,
         "externs": 0,
         "functions": 2,
-        "impls": 0,
-        "tokens": 46
+        "impls": 2,
+        "tokens": 49
       },
-      "version": "0.2.17"
+      "version": "0.2.19"
     },
     {
       "graphs": {
@@ -18720,8 +19183,43 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "alloc",
+          "default",
+          "prns-identity",
+          "uniffi-bindings"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "default",
+          "prns-identity",
+          "uniffi-bindings"
+        ],
+        "identity-catalog-linux": [
+          "default",
+          "prns-identity"
+        ],
+        "identity-catalog-macos": [
+          "default",
+          "prns-identity"
+        ]
+      },
+      "name": "prns-contact-card",
+      "source": "prns-contact-card",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
         "android": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18736,6 +19234,7 @@
         ],
         "daemon-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18755,6 +19254,7 @@
         ],
         "daemon-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18774,6 +19274,7 @@
         ],
         "daemon-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18793,6 +19294,7 @@
         ],
         "desktop-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18807,6 +19309,7 @@
         ],
         "desktop-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18821,6 +19324,7 @@
         ],
         "desktop-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18835,6 +19339,7 @@
         ],
         "engine": [
           "alloc",
+          "crypto-precomputed",
           "default",
           "ed25519-batch",
           "embassy-host",
@@ -18850,6 +19355,7 @@
         ],
         "esp32-c6": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18862,6 +19368,7 @@
         ],
         "esp32-s3-heltec": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18874,6 +19381,7 @@
         ],
         "esp32-s3-heltec-e290": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18886,6 +19394,7 @@
         ],
         "esp32-s3-heltec-r8": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18898,6 +19407,7 @@
         ],
         "esp32-s3-heltec-v3": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18910,6 +19420,7 @@
         ],
         "esp32-s3-heltec-wireless-stick-lite-v3": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18922,6 +19433,7 @@
         ],
         "esp32-s3-tbeam": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18934,6 +19446,7 @@
         ],
         "esp32-s3-xiao-esp32s3-wio-sx1262": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "external-alloc",
@@ -18946,6 +19459,7 @@
         ],
         "halow-appliance-manager": [
           "alloc",
+          "crypto-precomputed",
           "default",
           "ed25519-batch",
           "embassy-host",
@@ -18961,6 +19475,7 @@
         ],
         "halow-headless": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18972,6 +19487,7 @@
         ],
         "host-c-linux": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -18987,6 +19503,7 @@
         ],
         "host-c-macos": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19002,6 +19519,7 @@
         ],
         "host-c-windows": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19015,8 +19533,21 @@
           "std",
           "tokio-host"
         ],
+        "identity-bindings-linux": [
+          "crypto-precomputed"
+        ],
+        "identity-bindings-macos": [
+          "crypto-precomputed"
+        ],
+        "identity-catalog-linux": [
+          "crypto-precomputed"
+        ],
+        "identity-catalog-macos": [
+          "crypto-precomputed"
+        ],
         "ios": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19030,6 +19561,7 @@
         ],
         "nrf52840": [
           "alloc",
+          "crypto-precomputed",
           "ed25519-batch",
           "embassy-host",
           "flash",
@@ -19041,6 +19573,7 @@
         ],
         "wasm": [
           "alloc",
+          "crypto-precomputed",
           "flash",
           "resource-work-offload",
           "rns-management-wire",
@@ -19082,11 +19615,18 @@
           "log"
         ],
         "engine": [
-          "linux-packet"
+          "linux-packet",
+          "owned-async-fd"
         ],
-        "host-c-linux": [],
-        "host-c-macos": [],
-        "host-c-windows": [],
+        "host-c-linux": [
+          "owned-async-fd"
+        ],
+        "host-c-macos": [
+          "owned-async-fd"
+        ],
+        "host-c-windows": [
+          "owned-async-fd"
+        ],
         "ios": [
           "default"
         ]
@@ -19094,11 +19634,11 @@
       "name": "prns-ffi",
       "source": "prns-ffi",
       "unsafe": {
-        "blocks": 173,
+        "blocks": 174,
         "externs": 7,
         "functions": 0,
         "impls": 21,
-        "tokens": 233
+        "tokens": 234
       },
       "version": "0.3.8"
     },
@@ -19200,6 +19740,140 @@
         "tokens": 0
       },
       "version": "0.3.8"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "contact-card",
+          "default",
+          "owner",
+          "uniffi-bindings"
+        ],
+        "identity-bindings-macos": [
+          "contact-card",
+          "default",
+          "owner",
+          "uniffi-bindings"
+        ],
+        "identity-catalog-linux": [
+          "contact-card",
+          "default",
+          "owner"
+        ],
+        "identity-catalog-macos": [
+          "contact-card",
+          "default",
+          "owner"
+        ]
+      },
+      "name": "prns-identities",
+      "source": "prns-identities",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
+      },
+      "name": "prns-identities-codec",
+      "source": "prns-identities/codec",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "identity-catalog-linux": [
+          "default"
+        ],
+        "identity-catalog-macos": [
+          "default"
+        ]
+      },
+      "name": "prns-identities-core",
+      "source": "prns-identities/core",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "uniffi-bindings"
+        ],
+        "identity-catalog-linux": [
+          "default"
+        ],
+        "identity-catalog-macos": [
+          "default"
+        ]
+      },
+      "name": "prns-identities-runtime",
+      "source": "prns-identities/runtime",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "catalog",
+          "contact-card",
+          "default"
+        ],
+        "identity-bindings-macos": [
+          "catalog",
+          "contact-card",
+          "default"
+        ]
+      },
+      "name": "prns-identities-uniffi",
+      "source": "prns-identities/bindings/uniffi",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
     },
     {
       "graphs": {
@@ -19720,6 +20394,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -20138,6 +20816,24 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
+      },
+      "name": "prns-storage",
+      "source": "prns-storage",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.1.0"
+    },
+    {
+      "graphs": {
         "wasm": [
           "default"
         ]
@@ -20418,6 +21114,22 @@
           "proc-macro"
         ],
         "host-c-windows": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-bindings-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-catalog-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-catalog-macos": [
           "default",
           "proc-macro"
         ]
@@ -20702,6 +21414,22 @@
         "host-c-windows": [
           "default",
           "proc-macro"
+        ],
+        "identity-bindings-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-catalog-linux": [
+          "default",
+          "proc-macro"
+        ],
+        "identity-catalog-macos": [
+          "default",
+          "proc-macro"
         ]
       },
       "name": "quote",
@@ -20902,6 +21630,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -21609,6 +22341,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -21668,6 +22404,7 @@
           "fs",
           "mm",
           "net",
+          "process",
           "std",
           "time"
         ],
@@ -21678,8 +22415,15 @@
           "fs",
           "mm",
           "net",
+          "process",
           "std",
           "time"
+        ],
+        "halow-headless": [
+          "alloc",
+          "default",
+          "fs",
+          "std"
         ],
         "host-c-linux": [
           "alloc",
@@ -21701,6 +22445,32 @@
           "std",
           "time"
         ],
+        "identity-bindings-linux": [
+          "alloc",
+          "default",
+          "fs",
+          "process",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "default",
+          "fs",
+          "process",
+          "std"
+        ],
+        "identity-catalog-linux": [
+          "alloc",
+          "fs",
+          "process",
+          "std"
+        ],
+        "identity-catalog-macos": [
+          "alloc",
+          "fs",
+          "process",
+          "std"
+        ],
         "ios": [
           "alloc",
           "default",
@@ -21711,33 +22481,13 @@
       "name": "rustix",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "unsafe": {
-        "blocks": 1050,
+        "blocks": 1068,
         "externs": 8,
         "functions": 510,
         "impls": 22,
-        "tokens": 1592
+        "tokens": 1610
       },
-      "version": "1.1.4"
-    },
-    {
-      "graphs": {
-        "halow-headless": [
-          "alloc",
-          "default",
-          "fs",
-          "std"
-        ]
-      },
-      "name": "rustix",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "unsafe": {
-        "blocks": 1050,
-        "externs": 8,
-        "functions": 510,
-        "impls": 22,
-        "tokens": 1592
-      },
-      "version": "1.1.5"
+      "version": "1.1.6"
     },
     {
       "graphs": {
@@ -21897,7 +22647,7 @@
         "impls": 0,
         "tokens": 0
       },
-      "version": "0.103.15"
+      "version": "0.103.16"
     },
     {
       "graphs": {
@@ -22287,6 +23037,22 @@
           "default",
           "std"
         ],
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
+        ],
+        "identity-catalog-linux": [
+          "default",
+          "std"
+        ],
+        "identity-catalog-macos": [
+          "default",
+          "std"
+        ],
         "ios": [
           "default",
           "std"
@@ -22498,6 +23264,18 @@
           "derive",
           "serde_derive",
           "std"
+        ],
+        "identity-bindings-linux": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
         ]
       },
       "name": "serde",
@@ -22509,7 +23287,7 @@
         "impls": 0,
         "tokens": 2
       },
-      "version": "1.0.229"
+      "version": "1.0.230"
     },
     {
       "graphs": {
@@ -22680,6 +23458,16 @@
           "alloc",
           "result",
           "std"
+        ],
+        "identity-bindings-linux": [
+          "alloc",
+          "result",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "result",
+          "std"
         ]
       },
       "name": "serde_core",
@@ -22691,7 +23479,7 @@
         "impls": 0,
         "tokens": 2
       },
-      "version": "1.0.229"
+      "version": "1.0.230"
     },
     {
       "graphs": {
@@ -22774,6 +23562,12 @@
         ],
         "host-c-windows": [
           "default"
+        ],
+        "identity-bindings-linux": [
+          "default"
+        ],
+        "identity-bindings-macos": [
+          "default"
         ]
       },
       "name": "serde_derive",
@@ -22785,7 +23579,7 @@
         "impls": 0,
         "tokens": 0
       },
-      "version": "1.0.229"
+      "version": "1.0.230"
     },
     {
       "graphs": {
@@ -22812,21 +23606,7 @@
         "halow-appliance-manager": [
           "default",
           "std"
-        ]
-      },
-      "name": "serde_json",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "unsafe": {
-        "blocks": 12,
-        "externs": 0,
-        "functions": 0,
-        "impls": 0,
-        "tokens": 12
-      },
-      "version": "1.0.150"
-    },
-    {
-      "graphs": {
+        ],
         "halow-headless": [
           "default",
           "std"
@@ -22845,7 +23625,7 @@
         "impls": 0,
         "tokens": 17
       },
-      "version": "1.0.151"
+      "version": "1.0.157"
     },
     {
       "graphs": {
@@ -22876,6 +23656,16 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "identity-bindings-linux": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "identity-bindings-macos": [
           "alloc",
           "serde",
           "std"
@@ -23123,6 +23913,18 @@
         "host-c-windows": [
           "zeroize"
         ],
+        "identity-bindings-linux": [
+          "zeroize"
+        ],
+        "identity-bindings-macos": [
+          "zeroize"
+        ],
+        "identity-catalog-linux": [
+          "zeroize"
+        ],
+        "identity-catalog-macos": [
+          "zeroize"
+        ],
         "ios": [
           "zeroize"
         ],
@@ -23360,6 +24162,10 @@
           "alloc",
           "rand_core"
         ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [
           "alloc",
           "rand_core"
@@ -23429,6 +24235,28 @@
         "tokens": 36
       },
       "version": "0.3.9"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "siphasher",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 0,
+        "functions": 1,
+        "impls": 0,
+        "tokens": 12
+      },
+      "version": "1.0.3"
     },
     {
       "graphs": {
@@ -24251,6 +25079,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -24278,7 +25110,9 @@
         "halow-appliance-manager": [],
         "host-c-linux": [],
         "host-c-macos": [],
-        "host-c-windows": []
+        "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
       },
       "name": "static_assertions",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -24638,6 +25472,18 @@
           "const-generics"
         ],
         "host-c-windows": [
+          "const-generics"
+        ],
+        "identity-bindings-linux": [
+          "const-generics"
+        ],
+        "identity-bindings-macos": [
+          "const-generics"
+        ],
+        "identity-catalog-linux": [
+          "const-generics"
+        ],
+        "identity-catalog-macos": [
           "const-generics"
         ],
         "ios": [
@@ -25158,6 +26004,52 @@
           "proc-macro",
           "visit",
           "visit-mut"
+        ],
+        "identity-bindings-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "identity-bindings-macos": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit",
+          "visit-mut"
+        ],
+        "identity-catalog-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit"
+        ],
+        "identity-catalog-macos": [
+          "clone-impls",
+          "default",
+          "derive",
+          "extra-traits",
+          "full",
+          "parsing",
+          "printing",
+          "proc-macro",
+          "visit"
         ]
       },
       "name": "syn",
@@ -25282,6 +26174,36 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "clone-impls",
+          "default",
+          "derive",
+          "parsing",
+          "printing",
+          "proc-macro"
+        ],
+        "identity-bindings-macos": [
+          "clone-impls",
+          "default",
+          "derive",
+          "parsing",
+          "printing",
+          "proc-macro"
+        ]
+      },
+      "name": "syn",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 39,
+        "externs": 0,
+        "functions": 2,
+        "impls": 3,
+        "tokens": 78
+      },
+      "version": "3.0.9"
+    },
+    {
+      "graphs": {
         "daemon-linux": [
           "default",
           "proc-macro"
@@ -25372,6 +26294,14 @@
           "getrandom"
         ],
         "host-c-windows": [
+          "default",
+          "getrandom"
+        ],
+        "identity-bindings-linux": [
+          "default",
+          "getrandom"
+        ],
+        "identity-bindings-macos": [
           "default",
           "getrandom"
         ],
@@ -25516,6 +26446,28 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "std"
+        ]
+      },
+      "name": "thiserror",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "2.0.21"
+    },
+    {
+      "graphs": {
         "android": []
       },
       "name": "thiserror-impl",
@@ -25581,6 +26533,22 @@
         "tokens": 0
       },
       "version": "2.0.20"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "thiserror-impl",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "2.0.21"
     },
     {
       "graphs": {
@@ -26082,53 +27050,6 @@
           "tokio-macros",
           "windows-sys"
         ],
-        "ios": [
-          "bytes",
-          "default",
-          "fs",
-          "io-util",
-          "libc",
-          "macros",
-          "mio",
-          "net",
-          "rt",
-          "rt-multi-thread",
-          "socket2",
-          "sync",
-          "time",
-          "tokio-macros",
-          "windows-sys"
-        ],
-        "nrf52840": [
-          "bytes",
-          "default",
-          "fs",
-          "io-util",
-          "libc",
-          "macros",
-          "mio",
-          "net",
-          "rt",
-          "socket2",
-          "sync",
-          "time",
-          "tokio-macros",
-          "windows-sys"
-        ]
-      },
-      "name": "tokio",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "unsafe": {
-        "blocks": 748,
-        "externs": 2,
-        "functions": 208,
-        "impls": 121,
-        "tokens": 1082
-      },
-      "version": "1.52.3"
-    },
-    {
-      "graphs": {
         "halow-headless": [
           "bytes",
           "default",
@@ -26204,18 +27125,63 @@
           "time",
           "tokio-macros",
           "windows-sys"
+        ],
+        "identity-bindings-linux": [
+          "sync"
+        ],
+        "identity-bindings-macos": [
+          "sync"
+        ],
+        "identity-catalog-linux": [
+          "sync"
+        ],
+        "identity-catalog-macos": [
+          "sync"
+        ],
+        "ios": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "rt",
+          "rt-multi-thread",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
+        ],
+        "nrf52840": [
+          "bytes",
+          "default",
+          "fs",
+          "io-util",
+          "libc",
+          "macros",
+          "mio",
+          "net",
+          "rt",
+          "socket2",
+          "sync",
+          "time",
+          "tokio-macros",
+          "windows-sys"
         ]
       },
       "name": "tokio",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "unsafe": {
-        "blocks": 764,
+        "blocks": 803,
         "externs": 2,
-        "functions": 209,
-        "impls": 121,
-        "tokens": 1099
+        "functions": 208,
+        "impls": 122,
+        "tokens": 1138
       },
-      "version": "1.53.1"
+      "version": "1.53.3"
     },
     {
       "graphs": {
@@ -26517,6 +27483,34 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "default",
+          "display",
+          "parse",
+          "serde",
+          "std"
+        ]
+      },
+      "name": "toml",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.9.12+spec-1.1.0"
+    },
+    {
+      "graphs": {
         "daemon-linux": [
           "default",
           "display",
@@ -26549,6 +27543,30 @@
         "tokens": 0
       },
       "version": "1.1.4+spec-1.1.0"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "alloc",
+          "serde",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "serde",
+          "std"
+        ]
+      },
+      "name": "toml_datetime",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.7.5+spec-1.1.0"
     },
     {
       "graphs": {
@@ -26746,6 +27764,14 @@
           "alloc",
           "default",
           "std"
+        ],
+        "identity-bindings-linux": [
+          "alloc",
+          "std"
+        ],
+        "identity-bindings-macos": [
+          "alloc",
+          "std"
         ]
       },
       "name": "toml_parser",
@@ -26770,6 +27796,14 @@
           "std"
         ],
         "daemon-windows": [
+          "alloc",
+          "std"
+        ],
+        "identity-bindings-linux": [
+          "alloc",
+          "std"
+        ],
+        "identity-bindings-macos": [
           "alloc",
           "std"
         ]
@@ -27486,6 +28520,18 @@
         "host-c-windows": [
           "const-generics"
         ],
+        "identity-bindings-linux": [
+          "const-generics"
+        ],
+        "identity-bindings-macos": [
+          "const-generics"
+        ],
+        "identity-catalog-linux": [
+          "const-generics"
+        ],
+        "identity-catalog-macos": [
+          "const-generics"
+        ],
         "ios": [
           "const-generics"
         ],
@@ -27621,7 +28667,9 @@
     },
     {
       "graphs": {
-        "halow-headless": []
+        "halow-headless": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": []
       },
       "name": "unicode-ident",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -27633,6 +28681,22 @@
         "tokens": 2
       },
       "version": "1.0.26"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "unicode-ident",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 2,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 2
+      },
+      "version": "1.0.27"
     },
     {
       "graphs": {
@@ -27711,6 +28775,114 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "uniffi",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default"
+        ],
+        "identity-bindings-macos": [
+          "default"
+        ]
+      },
+      "name": "uniffi_core",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 30,
+        "externs": 0,
+        "functions": 23,
+        "impls": 34,
+        "tokens": 97
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default"
+        ],
+        "identity-bindings-macos": [
+          "default"
+        ]
+      },
+      "name": "uniffi_internal_macros",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [
+          "default"
+        ],
+        "identity-bindings-macos": [
+          "default"
+        ]
+      },
+      "name": "uniffi_macros",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 11,
+        "externs": 13,
+        "functions": 0,
+        "impls": 3,
+        "tokens": 61
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "uniffi_meta",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "uniffi_pipeline",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 0,
+        "externs": 0,
+        "functions": 0,
+        "impls": 0,
+        "tokens": 0
+      },
+      "version": "0.31.2"
+    },
+    {
+      "graphs": {
         "esp32-c6": [],
         "esp32-s3-heltec": [],
         "esp32-s3-heltec-e290": [],
@@ -27779,7 +28951,7 @@
         "impls": 0,
         "tokens": 1
       },
-      "version": "2.5.8"
+      "version": "2.5.9"
     },
     {
       "graphs": {
@@ -28156,6 +29328,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "ios": [],
         "nrf52840": [],
         "wasm": []
@@ -28756,10 +29932,17 @@
           "Win32_Graphics_Dwm",
           "Win32_Graphics_Gdi",
           "Win32_Media",
+          "Win32_Networking",
+          "Win32_Networking_WinSock",
           "Win32_Security",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
           "Win32_System",
           "Win32_System_Com",
           "Win32_System_Com_StructuredStorage",
+          "Win32_System_Console",
+          "Win32_System_Diagnostics",
+          "Win32_System_Diagnostics_Debug",
           "Win32_System_LibraryLoader",
           "Win32_System_Ole",
           "Win32_System_SystemInformation",
@@ -28779,6 +29962,21 @@
           "Win32_UI_TextServices",
           "Win32_UI_WindowsAndMessaging",
           "default"
+        ],
+        "host-c-windows": [
+          "Win32",
+          "Win32_Foundation",
+          "Win32_Networking",
+          "Win32_Networking_WinSock",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
+          "Win32_System",
+          "Win32_System_Console",
+          "Win32_System_Diagnostics",
+          "Win32_System_Diagnostics_Debug",
+          "Win32_System_SystemInformation",
+          "Win32_System_Threading",
+          "default"
         ]
       },
       "name": "windows-sys",
@@ -28797,15 +29995,23 @@
         "daemon-windows": [
           "Win32",
           "Win32_Foundation",
+          "Win32_Globalization",
           "Win32_NetworkManagement",
           "Win32_NetworkManagement_IpHelper",
           "Win32_NetworkManagement_Ndis",
           "Win32_Networking",
           "Win32_Networking_WinSock",
+          "Win32_Security",
+          "Win32_Storage",
+          "Win32_Storage_FileSystem",
           "Win32_System",
+          "Win32_System_Com",
+          "Win32_System_Console",
           "Win32_System_IO",
           "Win32_System_Memory",
           "Win32_System_Threading",
+          "Win32_UI",
+          "Win32_UI_Shell",
           "default"
         ],
         "desktop-windows": [
@@ -28841,15 +30047,9 @@
           "Win32_NetworkManagement_Ndis",
           "Win32_Networking",
           "Win32_Networking_WinSock",
-          "Win32_Storage",
-          "Win32_Storage_FileSystem",
           "Win32_System",
-          "Win32_System_Console",
-          "Win32_System_Diagnostics",
-          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_Memory",
-          "Win32_System_SystemInformation",
           "Win32_System_Threading",
           "default"
         ]
@@ -28900,8 +30100,6 @@
           "Win32_System",
           "Win32_System_Com",
           "Win32_System_Console",
-          "Win32_System_Diagnostics",
-          "Win32_System_Diagnostics_Debug",
           "Win32_System_IO",
           "Win32_System_LibraryLoader",
           "Win32_System_Memory",
@@ -29088,6 +30286,22 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
+      },
+      "name": "winnow",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 26,
+        "externs": 0,
+        "functions": 20,
+        "impls": 0,
+        "tokens": 46
+      },
+      "version": "0.7.15"
+    },
+    {
+      "graphs": {
         "esp32-c6": [
           "alloc",
           "ascii",
@@ -29197,7 +30411,9 @@
           "default",
           "parser",
           "std"
-        ]
+        ],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": []
       },
       "name": "winnow",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -29311,6 +30527,22 @@
           "static_secrets"
         ],
         "host-c-windows": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "identity-bindings-linux": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "identity-bindings-macos": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "identity-catalog-linux": [
+          "precomputed-tables",
+          "static_secrets"
+        ],
+        "identity-catalog-macos": [
           "precomputed-tables",
           "static_secrets"
         ],
@@ -29917,6 +31149,36 @@
     },
     {
       "graphs": {
+        "identity-bindings-linux": [
+          "derive",
+          "zeroize_derive"
+        ],
+        "identity-bindings-macos": [
+          "derive",
+          "zeroize_derive"
+        ],
+        "identity-catalog-linux": [
+          "derive",
+          "zeroize_derive"
+        ],
+        "identity-catalog-macos": [
+          "derive",
+          "zeroize_derive"
+        ]
+      },
+      "name": "zeroize",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "unsafe": {
+        "blocks": 33,
+        "externs": 0,
+        "functions": 4,
+        "impls": 1,
+        "tokens": 38
+      },
+      "version": "1.9.1"
+    },
+    {
+      "graphs": {
         "android": [],
         "daemon-linux": [],
         "daemon-macos": [],
@@ -29954,6 +31216,10 @@
         "host-c-linux": [],
         "host-c-macos": [],
         "host-c-windows": [],
+        "identity-bindings-linux": [],
+        "identity-bindings-macos": [],
+        "identity-catalog-linux": [],
+        "identity-catalog-macos": [],
         "wasm": []
       },
       "name": "zeroize_derive",
