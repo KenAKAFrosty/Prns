@@ -947,6 +947,9 @@ jobs:
           submodules: false
       - name: Install Linux native development packages
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9
+        with:
+          version: "1.12.6"
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: 1.96.0

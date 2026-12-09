@@ -74,8 +74,8 @@ pub fn x25519_diffie_hellman(
 }
 
 pub fn x25519_public_key(secret: &X25519SecretKey) -> X25519PublicKey {
-    // `PublicKey::from` rides the precomputed basepoint table: same clamping, same bytes, a third of the variable-base ladder's time.
-    // Every single's seal pays this once.
+    // With `crypto-precomputed`, `PublicKey::from` uses the fixed-base table, about a third of the
+    // variable-base ladder's time; without it, the constant-time ladder. Both produce the same bytes.
     X25519PublicKey(*PublicKey::from(&StaticSecret::from(secret.0)).as_bytes())
 }
 
