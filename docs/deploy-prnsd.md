@@ -1,6 +1,6 @@
 # Deploy prnsd
 
-`prnsd` can run as a native systemd service or in the official container. Each path runs the same foreground daemon with persistent configuration, transport identity, routing state, ratchets, and pages.
+`prnsd` can run as a native systemd service or in the official container, including on [Fly.io](#flyio) and [Railway](#railway). Each path runs the same foreground daemon with persistent configuration, transport identity, routing state, ratchets, and pages.
 
 ## systemd
 
@@ -203,6 +203,83 @@ docker run -d \
 ```
 
 Rollback is the same operation with the previous release and its compatible state backup. Version tags are convenient for ordinary use; production operators who need an immutable deployment can replace the tag with the exact multi-platform digest published by the matching GitHub release.
+
+## Fly.io
+
+The repository's [`fly.toml`](../fly.toml) uses the existing Dockerfile to run one always-on node with persistent storage, public Reticulum TCP on port `4242`, and HTTPS for the `/prns` WebSocket endpoint. It defaults to one shared CPU, 1 GB RAM, and the `iad` region. If you change the region, keep the node and its volume in the same region.
+
+### First-time setup
+
+Install the [Fly CLI](https://docs.fly.io/flyctl/install/), then run these commands from the repository root. Choose a globally unique app name and an organization in the account you want to use (`fly orgs list` shows your organizations):
+
+```sh
+fly auth login
+export PRNS_FLY_APP='your-unique-prns-node'
+export PRNS_FLY_ORG='personal'
+fly apps create "$PRNS_FLY_APP" --org "$PRNS_FLY_ORG"
+fly ips allocate-v4 --app "$PRNS_FLY_APP"
+```
+
+The app and dedicated IPv4 are one-time setup. Plain Reticulum TCP needs a [dedicated IPv4](https://docs.fly.io/networking/services#dedicated-ipv4); the shared HTTP/TLS address cannot route it. The app name is supplied with `--app`, so the checked-in configuration can be reused across accounts. An optional `fly ips allocate-v6 --app "$PRNS_FLY_APP"` also enables public IPv6.
+
+Fly mounts a volume owned by root, while the container runs as UID/GID `65532`, so a fresh volume must be handed to that user before the first deployment. Create the volume, then fix its ownership from a temporary helper Machine:
+
+```sh
+fly volumes create prnsd_data --app "$PRNS_FLY_APP" --region iad --size 1 --snapshot-retention 14 --yes
+fly machine run \
+  debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818 \
+  --app "$PRNS_FLY_APP" --region iad \
+  --volume prnsd_data:/var/lib/prnsd \
+  --shell --user root --command /bin/sh
+```
+
+Inside the helper shell, run:
+
+```sh
+chown 65532:65532 /var/lib/prnsd
+chmod 0700 /var/lib/prnsd
+stat -c '%u:%g %a' /var/lib/prnsd
+exit
+```
+
+Confirm `stat` prints `65532:65532 700`. The helper uses the Dockerfile's Debian base, never starts PRNS, and removes itself when the shell exits; `fly volumes list --app "$PRNS_FLY_APP"` should then show the volume unattached. Use your region instead of `iad` if you changed it. Keep this volume through updates: it holds the node identity, configuration, routing state, ratchets, and hosted pages.
+
+### Build and deploy
+
+Run this command for the first deployment and each source update, using a clean checkout of the revision you intend to deploy:
+
+```sh
+fly deploy --app "$PRNS_FLY_APP" --ha=false \
+  --env "PRNSD_REACHABLE_HOST=${PRNS_FLY_APP}.fly.dev" \
+  --build-arg "VERSION=$(cat VERSION)" \
+  --build-arg "VCS_REF=$(git rev-parse HEAD)" \
+  --build-arg "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" \
+  --build-arg "BUILD_DATE=$(git show -s --format=%cI HEAD)"
+```
+
+The four build arguments are required by the existing Dockerfile; the source revision supplies the version and timestamps so an unchanged checkout keeps the same build metadata. Fly builds remotely by default. To deploy a previously built release instead, replace the four `--build-arg` options with `--image ghcr.io/kenakafrosty/prnsd@sha256:REPLACE_WITH_RELEASE_DIGEST`; keep the app, hostname, and `--ha=false` options. [Verify the release image](#verify-an-exact-image) before using its digest.
+
+`PRNSD_REACHABLE_HOST` is calculated by the shell because `fly.toml` does not expand environment variables. Together with the configured port, it seeds a new node's public Backbone advertisement. Existing persistent configuration is not rewritten on deployment; use `prnsd interfaces` to change it later. A fresh node deployed without `PRNSD_REACHABLE_HOST` refuses to start, because `fly.toml` makes the Backbone discoverable; existing nodes are unaffected.
+
+The configuration disables automatic sleep, restarts the Machine after process exit, and gives the daemon a 30-second graceful shutdown allowance. Proxy autostart is disabled so an intentional maintenance stop stays stopped. A singleton rolling deployment interrupts connections briefly; clients must reconnect. `--ha=false` prevents adding default redundancy. Keep exactly one Machine for this node identity; it does not reduce an app that was already scaled out.
+
+### Connect and inspect
+
+In any Reticulum client, for example the Hopspot mobile app or `rnsd`, add a TCP client interface to `YOUR_APP.fly.dev:4242`. WebSocket clients use `wss://YOUR_APP.fly.dev/prns`.
+
+```sh
+fly status --app "$PRNS_FLY_APP"
+fly ssh console --app "$PRNS_FLY_APP" --command '/usr/local/bin/prnsd status --config /var/lib/prnsd --json'
+fly logs --app "$PRNS_FLY_APP"
+```
+
+The configured TCP check verifies the listener. Use the daemon status and actual client connections to verify routing. Before sharing the endpoint, test messaging between two clients on separate networks, restart the Machine, and confirm that the same transport identity returns and both clients reconnect.
+
+### Storage and recovery
+
+Fly takes daily volume snapshots; the configuration retains them for 14 days. Fly volumes are local to a host and are not automatically replicated. Keep a separate private backup and test restoration; snapshots alone are not the primary backup plan. For an application-consistent backup, stop the daemon gracefully and confirm a successful final flush before copying or snapshotting its state. See [Fly volume management](https://docs.fly.io/volumes/volume-manage/) for snapshot restoration and volume attachment.
+
+Restore into a stopped replacement and preserve UID/GID `65532`. Never start the original and restored node together. If the replacement has a different app name or public endpoint, update the persisted interface configuration before making it public; changing bootstrap environment variables does not update an existing config. Back up state before an image upgrade and retain the prior image digest plus its compatible backup for rollback.
 
 ## Railway
 
