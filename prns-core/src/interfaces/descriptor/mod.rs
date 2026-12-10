@@ -3,7 +3,7 @@ mod bitrate;
 
 #[cfg(feature = "alloc")]
 pub use attached::IndexedAttachedInterfaces;
-pub use attached::{AttachedInterfaces, Egress};
+pub use attached::{AttachedInterfaces, Egress, InterfaceGeneration};
 pub use bitrate::BitrateBps;
 
 use crate::interfaces::{

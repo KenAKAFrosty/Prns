@@ -98,6 +98,10 @@
       "resolved_ref": "v4.37.5",
       "sha": "d1ba80a13dd99fba24a470575428917156a28b43"
     },
+    "gradle/actions/setup-gradle": {
+      "resolved_ref": "v4.4.4",
+      "sha": "748248ddd2a24f49513d8f472f81c3a07d4d50e1"
+    },
     "julia-actions/setup-julia": {
       "resolved_ref": "v2.7.0",
       "sha": "4c0cb0fce8556fdb04a90347310e5db8b1f98fb9"
@@ -113,6 +117,10 @@
     "pypa/gh-action-pypi-publish": {
       "resolved_ref": "release/v1.14",
       "sha": "ba38be9e461d3875417946c167d0b5f3d385a247"
+    },
+    "ruby/setup-ruby": {
+      "resolved_ref": "v1",
+      "sha": "b3aaceaef7e0ee231b499e7b5f49c03fc1d32199"
     },
     "swift-actions/setup-swift": {
       "resolved_ref": "v3.0.0-beta.1",

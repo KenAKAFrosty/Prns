@@ -1,0 +1,169 @@
+name: app
+
+# PRNS Chat (applications/). This workflow runs only when the app or a library it
+# links changes. It is not part of release-critical, and its suites are not in
+# any other contributor's pre-push gate.
+on:
+  pull_request:
+    paths:
+      - "applications/**"
+      - "prns-expo/**"
+      - "prns-service-runtime/**"
+      - "prns-groups/**"
+      - "prns-identities/**"
+      - "prns-contact-card/**"
+      - "prns-storage/**"
+      - "prns-host/**"
+      - "prns-js/**"
+      - "prns-core/**"
+      - "tools/uniffi/**"
+      - "tools/repo/app.py"
+      - "tools/build/app.py"
+      - "release/licenses/app-*/**"
+      - ".github/workflows/app.yml"
+  push:
+    branches: [trunk, main]
+    paths:
+      - "applications/**"
+      - "prns-expo/**"
+      - "prns-service-runtime/**"
+      - "prns-groups/**"
+      - "prns-identities/**"
+      - "prns-contact-card/**"
+      - "prns-storage/**"
+      - "prns-host/**"
+      - "prns-js/**"
+      - "prns-core/**"
+      - "tools/uniffi/**"
+      - "tools/repo/app.py"
+      - "tools/build/app.py"
+      - "release/licenses/app-*/**"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: App (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Install native Bluetooth development dependencies
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: clippy,rustfmt
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: app-linux
+          workspaces: |
+            applications -> target
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.18.0"
+          cache: npm
+          cache-dependency-path: |
+            applications/package-lock.json
+            prns-expo/package-lock.json
+            prns-js/package-lock.json
+      - name: Install the pinned npm, build the linked JavaScript core and install the SDK compiler
+        run: |
+          npm install --global npm@11.16.0
+          test "$(node --version)" = "v24.18.0"
+          test "$(npm --version)" = "11.16.0"
+          npm --prefix prns-js ci --ignore-scripts --no-audit --no-fund
+          npm --prefix prns-js run build:code
+          npm --prefix prns-expo ci --ignore-scripts --no-audit --no-fund
+      - name: Test and lint the app's Rust crate and check its generated bindings
+        run: >-
+          python3 validation/run.py run
+          --suite app-rust-tests
+          --suite app-rust-lint
+          --suite app-bindings
+          --expected-sha "$GITHUB_SHA"
+      - name: Stage the Expo SDK for the app image
+        run: ./tools/prns run repo.app.generate
+      - name: Install the app workspace
+        run: |
+          npm --prefix applications ci --ignore-scripts --no-audit --no-fund
+          npm --prefix applications run patch:runtime
+      - name: Type-check and test the app
+        run: python3 validation/run.py run --suite app-ui --expected-sha "$GITHUB_SHA"
+      - name: Check the npm packages the production bundles ship
+        run: python3 validation/run.py run --suite app-inventory --expected-sha "$GITHUB_SHA"
+      - name: Install the notice collector
+        run: cargo install cargo-about --version 0.9.1 --locked --features cli
+      - name: Check the in-app license notices and npm advisories
+        run: python3 validation/run.py run --suite app-licenses --expected-sha "$GITHUB_SHA"
+      - name: Upload app validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-linux-${{ github.sha }}
+          path: validation-artifacts/results/**
+          if-no-files-found: warn
+          retention-days: 7
+
+  macos:
+    name: App (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - name: Use the runner temporary directory
+        run: printf 'TMPDIR=%s\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: app-macos
+          workspaces: |
+            applications -> target
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.18.0"
+          cache: npm
+          cache-dependency-path: |
+            prns-js/package-lock.json
+      - name: Install the pinned npm and build the linked JavaScript core
+        run: |
+          npm install --global npm@11.16.0
+          npm --prefix prns-js ci --ignore-scripts --no-audit --no-fund
+          npm --prefix prns-js run build:code
+      - name: Build the app image for macOS and run its Swift conformance test
+        run: python3 validation/run.py run --suite app-image-swift --expected-sha "$GITHUB_SHA"
+      - name: Run the app platform's Swift tests
+        run: python3 validation/run.py run --suite app-platform-swift --expected-sha "$GITHUB_SHA"
+      - name: Upload app Swift validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-macos-${{ github.sha }}
+          path: validation-artifacts/results/**
+          if-no-files-found: warn
+          retention-days: 7

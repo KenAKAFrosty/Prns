@@ -1,0 +1,91 @@
+{
+  "name": "personal-rns-expo",
+  "version": "0.3.8",
+  "description": "Run a Personal Reticulum (PRNS) node in an Expo app on Android and iOS",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "dist/index.native.js",
+  "react-native": "dist/index.native.js",
+  "types": "dist/index.native.d.ts",
+  "sideEffects": [
+    "dist/bindings.native.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.native.d.ts",
+      "react-native": "./dist/index.native.js"
+    },
+    "./browser": {
+      "types": "./dist/index.web.d.ts",
+      "default": "./dist/index.web.js"
+    },
+    "./bindings": {
+      "types": "./dist/bindings.native.d.ts",
+      "react-native": "./dist/bindings.native.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "ios/*.swift",
+    "ios/*.podspec",
+    "ios/generated",
+    "ios/*.xcframework/**",
+    "android/build.gradle",
+    "android/consumer-rules.pro",
+    "android/generated",
+    "android/src/main",
+    "expo-module.config.json",
+    "native-image.json",
+    "README.md",
+    "docs/qualification.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD_PARTY_NOTICES.md",
+    "third-party-sources.json",
+    "patches/*.patch"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test tests/*.test.mjs",
+    "test:apple": "node scripts/test-apple.mjs",
+    "patch:runtime": "node -e \"require('node:fs').accessSync('patches/@ubjs+react-native+0.31.0-6.patch')\" && patch-package --error-on-fail --patch-dir patches"
+  },
+  "peerDependencies": {
+    "@ubjs/core": "0.31.0-6",
+    "@ubjs/react-native": "0.31.0-6",
+    "expo": "^58.0.0",
+    "expo-modules-core": "^58.0.0",
+    "personal-rns": "0.3.8",
+    "react": ">=19 <20",
+    "react-native": "^0.88.0"
+  },
+  "devDependencies": {
+    "@expo/metro-runtime": "~58.0.17",
+    "@types/react": "19.3.0",
+    "@ubjs/core": "0.31.0-6",
+    "@ubjs/react-native": "0.31.0-6",
+    "expo": "~58.0.23",
+    "expo-build-properties": "58.0.12",
+    "expo-modules-core": "~58.0.30",
+    "patch-package": "8.0.1",
+    "personal-rns": "file:../prns-js",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-web": "~0.21.4",
+    "typescript": "5.9.2"
+  },
+  "author": "Prns contributors",
+  "homepage": "https://reticulum.rs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KenAKAFrosty/Prns.git",
+    "directory": "prns-expo"
+  },
+  "packageManager": "npm@11.16.0",
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+  }
+}

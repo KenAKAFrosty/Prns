@@ -17,8 +17,17 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "validation/security"))
+import mpl_sources
 OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 ABOUT = ROOT / "about.toml"
+BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
+HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
+GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
+GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+EXPO_IMAGE_MANIFEST = "prns-expo/image/Cargo.toml"
+SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
+CHAT_APP_MANIFEST = "applications/prns/chat-app/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("daemon Linux", "prnsd/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -44,7 +53,7 @@ GRAPHS = (
     ("Node addon Windows", "prns-napi/Cargo.toml", "x86_64-pc-windows-msvc"),
     (
         "Host SDK native",
-        "prns-host/impls/native/Cargo.toml",
+        "prns-host/impls/runtime/Cargo.toml",
         "x86_64-unknown-linux-gnu",
     ),
     ("nRF52840", "personal-hopspot/embedded/nrf52840/Cargo.toml", "thumbv7em-none-eabihf"),
@@ -116,7 +125,48 @@ GRAPHS = (
         "personal-hopspot/flasher/Cargo.toml",
         "x86_64-pc-windows-msvc",
     ),
+    ("identity catalog Linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("identity catalog macOS", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
+    ("identity bindings Linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("identity bindings macOS", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
+    ("UniFFI host Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Expo host", EXPO_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Expo Android", EXPO_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("Expo iOS", EXPO_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Storage redb", "prns-storage/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Host runtime connections", "prns-host/impls/runtime/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("UniFFI host connections Linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("UniFFI host connections Android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("UniFFI host connections iOS", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("Group libraries", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group headless peer", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group MLS adapter", "prns-groups/security/mls-rs/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer Linux", GROUP_LOCAL_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group local Rust consumer macOS", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
+    ("Group native bindings Linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("Group native bindings macOS", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
+    ("Service runtime bindings Android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("Service runtime bindings iOS", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("PRNS Chat Android", CHAT_APP_MANIFEST, "aarch64-linux-android"),
+    ("PRNS Chat iOS", CHAT_APP_MANIFEST, "aarch64-apple-ios"),
 )
+# Optional features a graph enables on its manifest's root package.
+GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
+    "identity catalog Linux": ("contact-card", "owner"),
+    "identity catalog macOS": ("contact-card", "owner"),
+    "identity bindings Linux": ("catalog", "contact-card"),
+    "identity bindings macOS": ("catalog", "contact-card"),
+    "UniFFI host connections Linux": ("connections",),
+    "UniFFI host connections Android": ("connections",),
+    "UniFFI host connections iOS": ("connections",),
+    "Storage redb": ("redb",),
+    "Host runtime connections": ("connections",),
+    "Group headless peer": ("headless",),
+    "Service runtime bindings Android": ("archive", "text", "contact-card", "connections"),
+    "Service runtime bindings iOS": ("archive", "text", "contact-card", "connections"),
+}
 MAVEN = (
     ("androidx.annotation:annotation:1.5.0", "Apache-2.0"),
     ("com.github.mik3y:usb-serial-for-android:3.7.0", "MIT"),
@@ -169,6 +219,8 @@ def notice_input_paths() -> tuple[Path, ...]:
     paths = {
         Path(__file__).resolve(),
         ABOUT,
+        ROOT / mpl_sources.REVIEWS,
+        ROOT / "validation/security/mpl_sources.py",
         ROOT / "docs/website/package-lock.json",
     }
     # The lockfile's integrity hashes bind the exact npm package archives, while
@@ -310,6 +362,7 @@ def generate_graph(
     directory: Path,
     cargo_home: Path,
     binary: str,
+    features: tuple[str, ...],
 ) -> dict:
     output = directory / f"about-{len(list(directory.iterdir()))}.json"
     command = [
@@ -329,6 +382,8 @@ def generate_graph(
         "--output-file",
         str(output),
     ]
+    if features:
+        command.extend(["--features", ",".join(features)])
     process = subprocess.run(
         command,
         cwd=ROOT,
@@ -343,7 +398,7 @@ def generate_graph(
     return json.loads(output.read_text(encoding="utf-8"))
 
 
-def notice_bundle() -> str:
+def collect_rust_notices(graphs, features):
     binary = about_binary()
     version = about_version(binary)
     notices: dict[tuple[str, str], dict] = {}
@@ -354,11 +409,15 @@ def notice_bundle() -> str:
         directory = temporary / "output"
         directory.mkdir()
         fetched_manifests: set[str] = set()
-        for graph, manifest, target in GRAPHS:
+        source_reviews = json.loads((ROOT / mpl_sources.REVIEWS).read_text())
+        verified_sources = {}
+        for graph, manifest, target in graphs:
             if manifest not in fetched_manifests:
                 fetch_manifest(manifest, cargo_home)
                 fetched_manifests.add(manifest)
-            data = generate_graph(manifest, target, directory, cargo_home, binary)
+            data = generate_graph(
+                manifest, target, directory, cargo_home, binary, features.get(graph, ())
+            )
             for license_info in data["licenses"]:
                 text = normalized_notice_text(license_info["text"])
                 key = (license_info["id"], text)
@@ -373,31 +432,83 @@ def notice_bundle() -> str:
                 notice["graphs"].add(graph)
                 for used in license_info.get("used_by", []):
                     package = used["crate"]
-                    notice["packages"].add(f'{package["name"]} {package["version"]}')
-        for package, identifier, relative in NPM:
-            path = ROOT / relative
-            if not path.is_file():
-                raise RuntimeError(
-                    f"npm notice source {relative} is missing; run npm ci in docs/website"
-                )
-            text = normalized_notice_text(path.read_text(encoding="utf-8"))
-            notice = notices.setdefault(
-                (identifier, text),
-                {"name": identifier, "packages": set(), "graphs": set()},
+                    package_version = f'{package["name"]} {package["version"]}'
+                    notice["packages"].add(package_version)
+                    if license_info["id"] == "MPL-2.0":
+                        identity = (package["id"], package["manifest_path"])
+                        if identity not in verified_sources:
+                            verified_sources[identity] = mpl_sources.crate_source(
+                                package, cargo_home, source_reviews)
+                        notice.setdefault("sources", {})[package_version] = verified_sources[identity]
+    return version, notices
+
+
+def mpl_source_lines(identifier, notice):
+    if identifier != "MPL-2.0":
+        return []
+    sources = notice.get("sources", {})
+    if sources.keys() != notice["packages"]:
+        raise ValueError("MPL notice lacks corresponding source for a selected package")
+    lines = ["Source code and original notices are available under MPL-2.0 in these exact archives.", ""]
+    for package, (url, checksum, notice_file) in sorted(sources.items()):
+        lines.append(f"- [{package}]({url}) (SHA-256 `{checksum}`, notice in `{notice_file}`).")
+    return [*lines, ""]
+
+
+def license_text_lines(notices):
+    lines = []
+    ordered = sorted(
+        notices.items(),
+        key=lambda item: (item[0][0], hashlib.sha256(item[0][1].encode()).hexdigest()),
+    )
+    for (identifier, text), notice in ordered:
+        digest = hashlib.sha256(text.encode()).hexdigest()[:12]
+        lines.extend(
+            [
+                f"### {identifier} ({digest})",
+                "",
+                f"License: {notice['name']}",
+                "",
+                "Used by: " + ", ".join(f"`{package}`" for package in sorted(notice["packages"])),
+                "",
+                "Release graphs: " + ", ".join(sorted(notice["graphs"])),
+                "",
+                *mpl_source_lines(identifier, notice),
+                "```text",
+                text,
+                "```",
+                "",
+            ]
+        )
+    return lines
+
+
+def notice_bundle() -> str:
+    version, notices = collect_rust_notices(GRAPHS, GRAPH_FEATURES)
+    for package, identifier, relative in NPM:
+        path = ROOT / relative
+        if not path.is_file():
+            raise RuntimeError(
+                f"npm notice source {relative} is missing; run npm ci in docs/website"
             )
-            notice["packages"].add(package)
-            notice["graphs"].add("website JavaScript")
-        for package, identifier, relative, graphs in VENDORED:
-            path = ROOT / relative
-            if not path.is_file():
-                raise RuntimeError(f"vendored notice source {relative} is missing")
-            text = normalized_notice_text(path.read_text(encoding="utf-8"))
-            notice = notices.setdefault(
-                (identifier, text),
-                {"name": identifier, "packages": set(), "graphs": set()},
-            )
-            notice["packages"].add(package)
-            notice["graphs"].update(graphs)
+        text = normalized_notice_text(path.read_text(encoding="utf-8"))
+        notice = notices.setdefault(
+            (identifier, text),
+            {"name": identifier, "packages": set(), "graphs": set()},
+        )
+        notice["packages"].add(package)
+        notice["graphs"].add("website JavaScript")
+    for package, identifier, relative, graphs in VENDORED:
+        path = ROOT / relative
+        if not path.is_file():
+            raise RuntimeError(f"vendored notice source {relative} is missing")
+        text = normalized_notice_text(path.read_text(encoding="utf-8"))
+        notice = notices.setdefault(
+            (identifier, text),
+            {"name": identifier, "packages": set(), "graphs": set()},
+        )
+        notice["packages"].add(package)
+        notice["graphs"].update(graphs)
     nordic = [key for key in notices if key[0] == "LicenseRef-Nordic-SoftDevice"]
     if len(nordic) != 1:
         raise RuntimeError("Nordic SoftDevice notice was not generated exactly once")
@@ -417,7 +528,8 @@ def notice_bundle() -> str:
         "",
     ]
     for graph, manifest, target in GRAPHS:
-        lines.append(f"- {graph}: `{manifest}` (`{target}`, locked resolution)")
+        features = "".join(f", feature `{feature}`" for feature in GRAPH_FEATURES.get(graph, ()))
+        lines.append(f"- {graph}: `{manifest}` (`{target}`{features}, locked resolution)")
     lines.extend(["", "## Website JavaScript runtime", ""])
     lines.extend(
         [
@@ -455,28 +567,7 @@ def notice_bundle() -> str:
             "",
         ]
     )
-    ordered = sorted(
-        notices.items(),
-        key=lambda item: (item[0][0], hashlib.sha256(item[0][1].encode()).hexdigest()),
-    )
-    for (identifier, text), notice in ordered:
-        digest = hashlib.sha256(text.encode()).hexdigest()[:12]
-        lines.extend(
-            [
-                f"### {identifier} ({digest})",
-                "",
-                f"License: {notice['name']}",
-                "",
-                "Used by: " + ", ".join(f"`{package}`" for package in sorted(notice["packages"])),
-                "",
-                "Release graphs: " + ", ".join(sorted(notice["graphs"])),
-                "",
-                "```text",
-                text,
-                "```",
-                "",
-            ]
-        )
+    lines.extend(license_text_lines(notices))
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -494,12 +585,12 @@ def main() -> int:
     if arguments.check_inputs:
         try:
             return 0 if check_notice_inputs(arguments.output) else 1
-        except (OSError, RuntimeError) as error:
+        except (OSError, RuntimeError, ValueError) as error:
             print(f"notice input check failed: {error}", file=sys.stderr)
             return 2
     try:
         rendered = notice_bundle()
-    except RuntimeError as error:
+    except (OSError, RuntimeError, ValueError) as error:
         print(f"notice generation failed: {error}", file=sys.stderr)
         return 2
     rendered_bytes = rendered.encode("utf-8")

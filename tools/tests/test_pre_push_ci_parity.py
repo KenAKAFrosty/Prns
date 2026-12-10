@@ -23,6 +23,215 @@ class PrePushCiParityTests(unittest.TestCase):
     def gate_names(self, paths: set[str]) -> set[str]:
         return {gate.name for gate in parity.plan_for_paths(paths).gates}
 
+    def library_suites(self, paths: set[str], system: str, gate: str) -> set[str]:
+        with mock.patch.object(parity.host_platform, "system", return_value=system):
+            gates = parity.plan_for_paths(paths).gates
+        selected = [candidate for candidate in gates if candidate.name == gate]
+        if not selected:
+            return set()
+        return set(selected[0].command[4::2])
+
+    def standalone_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "standalone library suites")
+
+    def group_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "group library suites")
+
+    def sdk_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "Expo SDK native images") | self.library_suites(
+            paths, system, "Expo SDK suites"
+        )
+
+    def service_suites(self, paths: set[str], system: str) -> set[str]:
+        return self.library_suites(paths, system, "service runtime suites")
+
+    def test_contact_card_change_selects_its_suites_and_its_dependents(self) -> None:
+        contact_card = {
+            "contact-card-tests",
+            "contact-card-clippy",
+            "contact-card-no-std",
+            "contact-card-example",
+        }
+        identities = {
+            "identities-clippy",
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
+        swift = {
+            "identity-bindings-swift-keys",
+            "identity-bindings-swift-catalog",
+            "identity-bindings-swift-key-card",
+            "identity-bindings-swift-catalog-card",
+        }
+        for system, host_identities in (
+            ("Linux", {"identities-tests-linux"}),
+            ("Darwin", {"identities-tests-macos"} | swift),
+            ("Windows", set()),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.standalone_suites({"prns-contact-card/src/lib.rs"}, system),
+                    contact_card | identities | host_identities,
+                )
+        self.assertIn("root Clippy", self.gate_names({"prns-contact-card/src/lib.rs"}))
+
+    def test_identities_change_selects_only_identities_suites(self) -> None:
+        bindings = {
+            "identity-bindings-tests",
+            "identity-bindings-clippy",
+            "identity-bindings-clippy-all-profiles",
+        }
+        self.assertEqual(
+            self.standalone_suites({"prns-identities/core/src/lib.rs"}, "Linux"),
+            {"identities-clippy", "identities-tests-linux", "identities-no-std"} | bindings,
+        )
+
+    def test_uniffi_tooling_change_selects_only_the_swift_checks(self) -> None:
+        self.assertEqual(
+            self.standalone_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {
+                "identity-bindings-swift-keys",
+                "identity-bindings-swift-catalog",
+                "identity-bindings-swift-key-card",
+                "identity-bindings-swift-catalog-card",
+            },
+        )
+
+    def test_unrelated_change_selects_no_standalone_suites(self) -> None:
+        self.assertEqual(self.standalone_suites({"docs/index.md"}, "Linux"), set())
+
+    def test_group_change_selects_the_group_suites_for_its_platform(self) -> None:
+        portable = {
+            "group-communication-tests",
+            "group-communication-clippy",
+            "group-headless-process",
+            "group-local-consumer",
+            "group-mls-adapter-tests",
+            "group-mls-adapter-clippy",
+            "group-mls-adapter-portable-thumb",
+            "group-mls-adapter-portable-riscv",
+            "group-native-bindings",
+        }
+        foreign = {"group-native-bindings-swift", "group-native-bindings-kotlin"}
+        for system, expected in (
+            ("Linux", portable),
+            ("Darwin", portable | foreign),
+            ("Windows", portable),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.group_suites({"prns-groups/store/src/lib.rs"}, system), expected
+                )
+        self.assertEqual(self.standalone_suites({"prns-groups/store/src/lib.rs"}, "Linux"), set())
+
+    def test_dependency_change_selects_only_the_group_suites_that_link_it(self) -> None:
+        self.assertEqual(
+            self.group_suites({"prns-contact-card/src/lib.rs"}, "Linux"),
+            {
+                "group-communication-tests",
+                "group-communication-clippy",
+                "group-headless-process",
+                "group-native-bindings",
+            },
+        )
+        self.assertEqual(
+            self.group_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {"group-native-bindings-swift", "group-native-bindings-kotlin"},
+        )
+        self.assertEqual(self.group_suites({"docs/index.md"}, "Darwin"), set())
+
+    def test_sdk_suites_follow_the_registered_source_and_platform_inputs(self) -> None:
+        manifest = parity.tomllib.loads((ROOT / "validation/manifest.toml").read_text())
+        for platform, tag in (("Linux", "linux"), ("Darwin", "macos"), ("Windows", "windows")):
+            for path in ("prns-expo/src/index.native.ts", "tools/uniffi/react-native.json",
+                         "prns-expo/image/Cargo.toml"):
+                expected = {
+                    suite["id"] for suite in manifest["suite"]
+                    if suite["id"].startswith("expo-") and "pr" in suite["tiers"]
+                    and suite["platform"] in {"any", tag}
+                    and any(path == source or path.startswith(source.rstrip("/") + "/")
+                            for source in suite["inputs"])
+                }
+                with self.subTest(platform=platform, path=path):
+                    self.assertEqual(self.sdk_suites({path}, platform), expected)
+        for path in ("validation/security/mpl_sources.py", "release/licenses/rust-mpl-sources.json"):
+            self.assertIn("third-party notice inputs", self.gate_names({path}))
+
+    def test_sdk_suites_build_the_javascript_package_first(self) -> None:
+        with mock.patch.object(parity.host_platform, "system", return_value="Darwin"):
+            gates = parity.plan_for_paths({"prns-expo/src/index.native.ts", "prns-js/src/index.ts"}).gates
+        names = [gate.name for gate in gates]
+        build = names.index("Expo SDK JavaScript package build")
+        self.assertLess(names.index("JavaScript clean generated output"), build)
+        self.assertLess(build, names.index("Expo SDK suites"))
+        self.assertEqual(gates[build].command, ("npm", "run", "build:code"))
+        self.assertEqual(gates[build].cwd, parity.ROOT / "prns-js")
+        self.assertNotIn("Expo SDK JavaScript package build", self.gate_names({"docs/index.md"}))
+
+    def test_sdk_native_images_run_before_the_suites_that_package_them(self) -> None:
+        paths = {"prns-expo/src/index.native.ts"}
+        order = ["Expo SDK JavaScript package build", "Expo SDK native images", "Expo SDK suites"]
+        for system, images in (("Darwin", {"expo-apple-image"}), ("Linux", {"expo-android-image"})):
+            with self.subTest(system=system):
+                with mock.patch.object(parity.host_platform, "system", return_value=system):
+                    names = [gate.name for gate in parity.plan_for_paths(paths).gates]
+                start = names.index(order[0])
+                self.assertEqual(names[start : start + 3], order)
+                self.assertEqual(self.library_suites(paths, system, order[1]), images)
+                packaged = self.library_suites(paths, system, order[2])
+                self.assertFalse(any(suite.endswith("-image") for suite in packaged))
+
+    def test_service_runtime_change_selects_its_suites_for_its_platform(self) -> None:
+        clippy = {
+            "service-runtime-clippy",
+            "service-runtime-clippy-default",
+            "service-runtime-bindings-clippy",
+            "service-runtime-bindings-clippy-default",
+        }
+        tests = {
+            "service-runtime-tests",
+            "service-runtime-tests-default",
+            "service-runtime-bindings-tests",
+        }
+        swift = {
+            "service-runtime-bindings-swift",
+            "service-runtime-bindings-connections-swift",
+        }
+        for system, expected in (
+            ("Linux", clippy | tests),
+            ("Darwin", clippy | swift),
+            ("Windows", clippy),
+        ):
+            with self.subTest(system=system):
+                self.assertEqual(
+                    self.service_suites({"prns-service-runtime/src/lib.rs"}, system), expected
+                )
+
+    def test_service_runtime_bindings_change_skips_the_crate_suites(self) -> None:
+        self.assertEqual(
+            self.service_suites({"prns-service-runtime/bindings/uniffi/src/lib.rs"}, "Linux"),
+            {
+                "service-runtime-bindings-tests",
+                "service-runtime-bindings-clippy",
+                "service-runtime-bindings-clippy-default",
+            },
+        )
+        self.assertEqual(
+            self.service_suites({"prns-service-runtime/tests/runtime/main.rs"}, "Linux"),
+            {
+                "service-runtime-tests",
+                "service-runtime-tests-default",
+                "service-runtime-clippy",
+                "service-runtime-clippy-default",
+            },
+        )
+        self.assertEqual(
+            self.service_suites({"tools/uniffi/tooling.py"}, "Darwin"),
+            {"service-runtime-bindings-swift", "service-runtime-bindings-connections-swift"},
+        )
+        self.assertEqual(self.service_suites({"docs/index.md"}, "Darwin"), set())
+
     def test_core_change_checks_root_feature_and_native_consumers(self) -> None:
         names = self.gate_names({"prns-core/src/engine.rs"})
 
@@ -551,6 +760,31 @@ class PrePushCiParityTests(unittest.TestCase):
 
     def test_documentation_change_has_no_additional_ci_lane(self) -> None:
         self.assertEqual(self.gate_names({"docs/architecture.md"}), set())
+
+    def test_app_suites_stay_out_of_every_pre_push_gate(self) -> None:
+        # The PRNS Chat suites run in the path-filtered app workflow only, so an
+        # app change, or a shared change the app consumes, adds none of them here.
+        app_suites = {
+            suite["id"]
+            for suite in parity.tomllib.loads(
+                (ROOT / "validation" / "manifest.toml").read_text(encoding="utf-8")
+            )["suite"]
+            if suite.get("group") == "prns-chat"
+        }
+        self.assertTrue(app_suites)
+        for paths in (
+            {"applications/prns/app/src/IdentityPanel.tsx"},
+            {"applications/prns/chat-app/src/lib.rs", "applications/Cargo.lock"},
+            {"prns-service-runtime/src/lib.rs", "prns-expo/src/index.ts", "tools/uniffi/tooling.py"},
+        ):
+            for system in ("Darwin", "Linux"):
+                with self.subTest(paths=sorted(paths), system=system):
+                    with mock.patch.object(parity.host_platform, "system", return_value=system):
+                        gates = parity.plan_for_paths(paths).gates
+                    selected = {
+                        part for gate in gates for part in gate.command if part in app_suites
+                    }
+                    self.assertEqual(selected, set())
 
 
 if __name__ == "__main__":

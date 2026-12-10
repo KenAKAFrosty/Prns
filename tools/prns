@@ -29,7 +29,7 @@ except ModuleNotFoundError:  # pragma: no cover - repository Python includes tom
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "tools" / "tasks.toml"
-TOOL_DOMAINS = ("build", "device", "guide", "release", "repo")
+TOOL_DOMAINS = ("build", "device", "guide", "release", "repo", "uniffi")
 DOMAIN_ROOTS = tuple(ROOT / "tools" / name for name in TOOL_DOMAINS)
 VALID_EFFECTS = {
     "read-only",
@@ -44,7 +44,7 @@ VALID_PLATFORMS = {"any", "linux", "macos", "windows"}
 VALID_AUDIENCES = {"developer", "operator", "ci", "release"}
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:[.-][a-z0-9]+)*$")
 INTERNAL_CALL_PATTERN = re.compile(
-    r"(?:^|[\s\"'])\.?/?tools/(?:build|device|guide|release|repo)/"
+    r"(?:^|[\s\"'])\.?/?tools/(?:" + "|".join(TOOL_DOMAINS) + r")/"
 )
 LEGACY_CALL_PATTERN = re.compile(r"(?:^|[\s\"'])(?:\./)?scripts/")
 VERSION_PATTERN = re.compile(r"(?<![0-9])([0-9]+)\.([0-9]+)(?:\.([0-9]+))?")
@@ -144,6 +144,17 @@ def scattered_script_inventory() -> set[str]:
         and Path(relative).suffix in {".py", ".sh"}
         and (ROOT / relative).is_file()
     }
+
+
+def workflow_caller_lines(source: str):
+    # Trigger paths name files to watch. Only the rest of the workflow can
+    # contain commands or environment variables that invoke repository tools.
+    in_events = False
+    for number, line in enumerate(source.splitlines(), start=1):
+        if line and not line[0].isspace() and not line.startswith("#"):
+            in_events = re.match(r"""^(?:on|"on"|'on')\s*:""", line) is not None
+        if not in_events:
+            yield number, line
 
 
 def native_platform() -> str:
@@ -324,8 +335,8 @@ def validate_manifest(manifest: dict, *, check_callers: bool = True) -> list[str
 
     if check_callers:
         for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
-            for line_number, line in enumerate(
-                workflow.read_text(encoding="utf-8").splitlines(), start=1
+            for line_number, line in workflow_caller_lines(
+                workflow.read_text(encoding="utf-8")
             ):
                 if INTERNAL_CALL_PATTERN.search(line):
                     errors.append(

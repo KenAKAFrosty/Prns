@@ -29,10 +29,31 @@ pub enum LinkRequestPolicy {
     AcceptNone,
 }
 
+/// Local admission of a SINGLE destination; never transmitted on the Reticulum wire.
+/// A staged destination neither answers inbound traffic nor announces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SingleIngress {
+    Staged,
+    Accepting,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SetSingleIngressError {
+    NotRegistered,
+    NotSingle,
+    /// Changing admission consumes a registration generation; none remain.
+    GenerationsExhausted,
+    /// Responder Links must be retired before an accepting service is staged again.
+    ResponderLinksActive,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpstreamAppDestinationKind {
     Plain,
     Single {
+        /// Local lifecycle generation; never transmitted on the Reticulum wire.
+        registration_generation: u64,
+        ingress: SingleIngress,
         identity: IdentityHash,
         proof_strategy: ProofStrategy,
         link_request_policy: LinkRequestPolicy,
@@ -65,6 +86,8 @@ pub struct UpstreamAppDestination {
 /// The [`UpstreamAppDestinationKind::Single`] levers, kind-narrowed by [`UpstreamAppDestinations::lookup_single`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RegisteredSingle {
+    pub registration_generation: u64,
+    pub ingress: SingleIngress,
     pub identity: IdentityHash,
     pub proof_strategy: ProofStrategy,
     pub link_request_policy: LinkRequestPolicy,
@@ -119,6 +142,7 @@ pub(crate) enum UnregisterRegistrationOutcome {
 #[derive(Debug, Default)]
 pub struct UpstreamAppDestinations<C: UpstreamAppDestinationTable> {
     table: C,
+    next_registration_generation: u64,
 }
 
 impl<C: UpstreamAppDestinationTable> UpstreamAppDestinations<C> {
@@ -152,9 +176,17 @@ impl<C: UpstreamAppDestinationTable> UpstreamAppDestinations<C> {
         let app_data = AnnounceAppDataBytes::from_slice(app_data)
             .map_err(|()| RegisterDestinationError::AppDataTooLong)?;
         let destination = derive_destination_hash(identity_hash, &name_hash);
+        let generation = self
+            .next_registration_generation
+            .checked_add(1)
+            .ok_or(RegisterDestinationError::RegistryFull)?;
+        // Consume the generation even if a subsequent bounded insertion fails.
+        self.next_registration_generation = generation;
         self.upsert(
             destination,
             UpstreamAppDestinationKind::Single {
+                registration_generation: generation,
+                ingress: SingleIngress::Accepting,
                 identity: *identity_hash,
                 proof_strategy,
                 link_request_policy,
@@ -183,6 +215,41 @@ impl<C: UpstreamAppDestinationTable> UpstreamAppDestinations<C> {
             } => resource_strategy,
             _ => ResourceStrategy::AcceptNone,
         }
+    }
+
+    /// Change local admission without changing the destination's wire identity.
+    /// A generation change invalidates crypto already admitted by the old state.
+    pub fn set_single_ingress(
+        &mut self,
+        destination: &DestinationHash,
+        ingress: SingleIngress,
+    ) -> Result<(), SetSingleIngressError> {
+        let Some(index) = self
+            .table
+            .destinations()
+            .iter()
+            .position(|candidate| candidate == destination)
+        else {
+            return Err(SetSingleIngressError::NotRegistered);
+        };
+        let UpstreamAppDestinationKind::Single {
+            ingress: current,
+            registration_generation,
+            ..
+        } = self.table.kind_mut(index)
+        else {
+            return Err(SetSingleIngressError::NotSingle);
+        };
+        if *current != ingress {
+            let next = self
+                .next_registration_generation
+                .checked_add(1)
+                .ok_or(SetSingleIngressError::GenerationsExhausted)?;
+            self.next_registration_generation = next;
+            *registration_generation = next;
+            *current = ingress;
+        }
+        Ok(())
     }
 
     pub fn set_default_resource_strategy(
@@ -358,6 +425,8 @@ impl<C: UpstreamAppDestinationTable> UpstreamAppDestinations<C> {
     pub fn lookup_single(&self, destination: &DestinationHash) -> Option<RegisteredSingle> {
         match self.lookup(destination, DestinationType::Single)?.kind {
             UpstreamAppDestinationKind::Single {
+                registration_generation,
+                ingress,
                 identity,
                 proof_strategy,
                 link_request_policy,
@@ -365,6 +434,8 @@ impl<C: UpstreamAppDestinationTable> UpstreamAppDestinations<C> {
                 maximum_request_bytes,
                 ratchet_policy,
             } => Some(RegisteredSingle {
+                registration_generation,
+                ingress,
                 identity,
                 proof_strategy,
                 link_request_policy,
@@ -475,6 +546,8 @@ mod tests {
         assert_eq!(
             destinations.lookup_single(&single),
             Some(RegisteredSingle {
+                registration_generation: 1,
+                ingress: SingleIngress::Accepting,
                 identity: identity_hash,
                 proof_strategy: ProofStrategy::ProveAll,
                 link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -580,6 +653,8 @@ mod tests {
                 .lookup(&first, DestinationType::Single)
                 .map(|found| found.kind),
             Some(UpstreamAppDestinationKind::Single {
+                registration_generation: 2,
+                ingress: SingleIngress::Accepting,
                 identity: identity_hash,
                 proof_strategy: ProofStrategy::ProveAll,
                 link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -669,6 +744,8 @@ mod tests {
         assert_eq!(
             views[1].kind,
             UpstreamAppDestinationKind::Single {
+                registration_generation: 1,
+                ingress: SingleIngress::Accepting,
                 identity: identity_hash,
                 proof_strategy: ProofStrategy::ProveAll,
                 link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -712,6 +789,8 @@ mod tests {
                 .lookup(&proving, DestinationType::Single)
                 .map(|found| found.kind),
             Some(UpstreamAppDestinationKind::Single {
+                registration_generation: 1,
+                ingress: SingleIngress::Accepting,
                 identity: identity_hash,
                 proof_strategy: ProofStrategy::ProveAll,
                 link_request_policy: LinkRequestPolicy::AcceptAll,
@@ -725,6 +804,8 @@ mod tests {
                 .lookup(&silent, DestinationType::Single)
                 .map(|found| found.kind),
             Some(UpstreamAppDestinationKind::Single {
+                registration_generation: 2,
+                ingress: SingleIngress::Accepting,
                 identity: identity_hash,
                 proof_strategy: ProofStrategy::ProveNone,
                 link_request_policy: LinkRequestPolicy::AcceptAll,

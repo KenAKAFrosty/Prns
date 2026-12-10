@@ -12,8 +12,7 @@ if [[ "$(cargo about --version 2>/dev/null || true)" != "cargo-about 0.9.1" ]]; 
     exit 2
 fi
 
-python3 "$root/validation/security/license-policy-parity.py"
-
+# name|manifest|target|optional comma-separated features
 graphs=(
     "engine|Cargo.toml|x86_64-unknown-linux-gnu"
     "daemon-linux|prnsd/Cargo.toml|x86_64-unknown-linux-gnu"
@@ -44,16 +43,48 @@ graphs=(
     "flasher-linux-x64|personal-hopspot/flasher/Cargo.toml|x86_64-unknown-linux-gnu"
     "flasher-linux-arm64|personal-hopspot/flasher/Cargo.toml|aarch64-unknown-linux-gnu"
     "flasher-windows-x64|personal-hopspot/flasher/Cargo.toml|x86_64-pc-windows-msvc"
+    "identity-catalog-linux|prns-identities/Cargo.toml|x86_64-unknown-linux-gnu|contact-card,owner"
+    "identity-catalog-macos|prns-identities/Cargo.toml|aarch64-apple-darwin|contact-card,owner"
+    "identity-bindings-linux|prns-identities/bindings/uniffi/Cargo.toml|x86_64-unknown-linux-gnu|catalog,contact-card"
+    "identity-bindings-macos|prns-identities/bindings/uniffi/Cargo.toml|aarch64-apple-darwin|catalog,contact-card"
+    "host-runtime-linux|prns-host/impls/runtime/Cargo.toml|x86_64-unknown-linux-gnu"
+    "host-uniffi-linux|prns-host/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
+    "host-uniffi-android|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-linux-android"
+    "host-uniffi-ios|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios"
+    "expo-host-linux|prns-expo/image/Cargo.toml|x86_64-unknown-linux-gnu"
+    "expo-android|prns-expo/image/Cargo.toml|aarch64-linux-android"
+    "expo-ios|prns-expo/image/Cargo.toml|aarch64-apple-ios"
+    "storage-redb|prns-storage/Cargo.toml|x86_64-unknown-linux-gnu|redb"
+    "host-runtime-connections-linux|prns-host/impls/runtime/Cargo.toml|x86_64-unknown-linux-gnu|connections"
+    "host-uniffi-connections-linux|prns-host/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu|connections"
+    "host-uniffi-connections-android|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-linux-android|connections"
+    "host-uniffi-connections-ios|prns-host/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios|connections"
+    "group-libraries|prns-groups/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-headless-peer|prns-groups/Cargo.toml|x86_64-unknown-linux-gnu|headless"
+    "group-mls-adapter|prns-groups/security/mls-rs/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-local-linux|prns-groups/tests/fixtures/local-consumer/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-local-macos|prns-groups/tests/fixtures/local-consumer/Cargo.toml|aarch64-apple-darwin"
+    "group-native-bindings-linux|prns-groups/bindings/uniffi/image/Cargo.toml|x86_64-unknown-linux-gnu"
+    "group-native-bindings-macos|prns-groups/bindings/uniffi/image/Cargo.toml|aarch64-apple-darwin"
+    "service-runtime-bindings-android|prns-service-runtime/bindings/uniffi/image/Cargo.toml|aarch64-linux-android|archive,text,contact-card,connections"
+    "service-runtime-bindings-ios|prns-service-runtime/bindings/uniffi/image/Cargo.toml|aarch64-apple-ios|archive,text,contact-card,connections"
+    "app-android|applications/prns/chat-app/Cargo.toml|aarch64-linux-android"
+    "app-ios|applications/prns/chat-app/Cargo.toml|aarch64-apple-ios"
 )
 
+python3 "$root/validation/security/license-policy-parity.py" "${graphs[@]}"
+
 for graph in "${graphs[@]}"; do
-    IFS='|' read -r name manifest target <<<"$graph"
-    echo "[dependency-audit] $name ($target)"
+    IFS='|' read -r name manifest target features <<<"$graph"
+    deny_args=(--manifest-path "$root/$manifest" --target "$target" --locked --exclude-dev)
+    if [[ -n "$features" ]]; then
+        deny_args+=(--features "$features")
+        echo "[dependency-audit] $name ($target, features $features)"
+    else
+        echo "[dependency-audit] $name ($target)"
+    fi
     cargo deny \
-        --manifest-path "$root/$manifest" \
-        --target "$target" \
-        --locked \
-        --exclude-dev \
+        "${deny_args[@]}" \
         check \
         --config "$root/deny.toml" \
         advisories licenses sources bans

@@ -51,9 +51,11 @@ cargo_lock_workspaces = [
     "prns-ffi",
     "prns-host/abi/c",
     "prns-host/impls/cooperative",
-    "prns-host/impls/native",
+    "prns-host/impls/runtime",
     "prns-host/impls/snapshot",
     "prns-host/impls/tokio",
+    "prns-identities",
+    "prns-identities/bindings/uniffi",
     "prns-interfaces/impls/embassy",
     "prns-interfaces/impls/tokio",
     "prns-napi",
@@ -64,6 +66,17 @@ cargo_lock_workspaces = [
     "validation/fuzz",
     "validation/integration",
     "validation/oracles",
+    "prns-host/bindings/uniffi",
+    "prns-host/bindings/uniffi/image",
+    "prns-groups",
+    "prns-groups/security/mls-rs",
+    "prns-groups/tests/fixtures/local-consumer",
+    "prns-groups/bindings/uniffi",
+    "prns-expo/image",
+    "prns-expo/platform/android",
+    "prns-service-runtime",
+    "prns-service-runtime/bindings/uniffi",
+    "applications",
 ]
 cargo_manifests = [
     "Cargo.toml",
@@ -110,15 +123,22 @@ cargo_manifests = [
     "personal-hopspot/sdk/hopspot/Cargo.toml",
     "personal-rns/Cargo.toml",
     "prns-config/Cargo.toml",
+    "prns-contact-card/Cargo.toml",
     "prns-core/Cargo.toml",
     "prns-ffi/Cargo.toml",
     "prns-flash-manifest/Cargo.toml",
     "prns-host/abi/c/Cargo.toml",
     "prns-host/core/Cargo.toml",
     "prns-host/impls/cooperative/Cargo.toml",
-    "prns-host/impls/native/Cargo.toml",
+    "prns-host/impls/runtime/Cargo.toml",
     "prns-host/impls/snapshot/Cargo.toml",
     "prns-host/impls/tokio/Cargo.toml",
+    "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
+    "prns-identities/codec/Cargo.toml",
+    "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-macros/Cargo.toml",
@@ -128,6 +148,7 @@ cargo_manifests = [
     "prns-runtime/core/Cargo.toml",
     "prns-runtime/impls/embassy/Cargo.toml",
     "prns-runtime/impls/tokio/Cargo.toml",
+    "prns-storage/Cargo.toml",
     "prns-wasm/Cargo.toml",
     "prnsd/Cargo.toml",
     "prnsd/command/Cargo.toml",
@@ -138,6 +159,27 @@ cargo_manifests = [
     "validation/integration/Cargo.toml",
     "validation/oracles/Cargo.toml",
     "validation/simulation/Cargo.toml",
+    "prns-host/bindings/uniffi/Cargo.toml",
+    "prns-host/bindings/uniffi/image/Cargo.toml",
+    "prns-groups/Cargo.toml",
+    "prns-groups/core/Cargo.toml",
+    "prns-groups/store/Cargo.toml",
+    "prns-groups/store/redb/Cargo.toml",
+    "prns-groups/service/Cargo.toml",
+    "prns-groups/profiles/text/Cargo.toml",
+    "prns-groups/security/mls-rs/Cargo.toml",
+    "prns-groups/transport/reticulum/Cargo.toml",
+    "prns-groups/test-support/Cargo.toml",
+    "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
+    "prns-groups/bindings/uniffi/Cargo.toml",
+    "prns-groups/bindings/uniffi/image/Cargo.toml",
+    "prns-expo/image/Cargo.toml",
+    "prns-expo/platform/android/Cargo.toml",
+    "prns-service-runtime/Cargo.toml",
+    "prns-service-runtime/bindings/uniffi/Cargo.toml",
+    "prns-service-runtime/bindings/uniffi/image/Cargo.toml",
+    "applications/Cargo.toml",
+    "applications/prns/chat-app/Cargo.toml",
 ]
 format_manifests = [
     "Cargo.toml",
@@ -152,8 +194,14 @@ format_manifests = [
     "prns-config/Cargo.toml",
     "prns-ffi/Cargo.toml",
     "prns-host/abi/c/Cargo.toml",
-    "prns-host/impls/native/Cargo.toml",
+    "prns-host/impls/runtime/Cargo.toml",
     "prns-host/impls/snapshot/Cargo.toml",
+    "prns-identities/Cargo.toml",
+    "prns-identities/bindings/uniffi/Cargo.toml",
+    "prns-identities/bindings/uniffi/image/Cargo.toml",
+    "prns-identities/codec/Cargo.toml",
+    "prns-identities/core/Cargo.toml",
+    "prns-identities/runtime/Cargo.toml",
     "prns-interfaces/impls/embassy/Cargo.toml",
     "prns-interfaces/impls/tokio/Cargo.toml",
     "prns-napi/Cargo.toml",
@@ -165,6 +213,14 @@ format_manifests = [
     "validation/integration/Cargo.toml",
     "validation/oracles/Cargo.toml",
     "validation/simulation/Cargo.toml",
+    "prns-groups/Cargo.toml",
+    "prns-groups/security/mls-rs/Cargo.toml",
+    "prns-groups/tests/fixtures/local-consumer/Cargo.toml",
+    "prns-groups/bindings/uniffi/Cargo.toml",
+    "prns-expo/image/Cargo.toml",
+    "prns-expo/platform/android/Cargo.toml",
+    "prns-service-runtime/Cargo.toml",
+    "prns-service-runtime/bindings/uniffi/Cargo.toml",
 ]
 
 [registry.format_package_overrides]
@@ -179,6 +235,11 @@ reason = "The ESP Rust fork and real Xtensa/RISC-V targets own this workspace mo
 workspace = "personal-hopspot/embedded/nrf52840"
 suite = "embedded-builds"
 reason = "The complete Nordic board and SoftDevice matrix is compiled for thumbv7em-none-eabihf by its PR suite."
+
+[[registry.cargo_check_delegations]]
+workspace = "applications"
+suite = "app-rust-tests"
+reason = "The PRNS Chat workspace is compiled, tested and linted by the path-filtered app workflow, outside the repository-wide sweep."
 
 [[registry.asset_exemptions]]
 path = "prns-wasm/smoke/smoke.ts"
@@ -196,6 +257,28 @@ inputs = ["validation/hygiene/cargo-locks.py", "validation/manifest.toml"]
 artifacts = "validation-artifacts/results/cargo-locks"
 
 [[suite]]
+id = "application-boundary"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "validation/hygiene/application-boundary.py"]
+inputs = ["validation/manifest.toml", "validation/hygiene/application-boundary.py", "validation/tests/test_application_boundary.py", "Cargo.toml", "personal-hopspot", "personal-rns", "prns-config", "prns-contact-card", "prns-core", "prns-expo", "prns-ffi", "prns-flash-manifest", "prns-groups", "prns-host", "prns-identities", "prns-interfaces", "prns-js", "prns-macros", "prns-napi", "prns-nrf-dfu", "prns-nrf-dfu-wasm", "prns-runtime", "prns-service-runtime", "prns-storage", "prns-wasm", "prnsd", "tools/uniffi", "applications"]
+artifacts = "validation-artifacts/results/application-boundary"
+
+[[suite]]
+id = "application-boundary-tests"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "-m", "unittest", "validation.tests.test_application_boundary"]
+inputs = ["validation/hygiene/application-boundary.py", "validation/tests/test_application_boundary.py"]
+artifacts = "validation-artifacts/results/application-boundary-tests"
+
+[[suite]]
 id = "host-contract-generated"
 domain = "hygiene"
 tiers = ["pr", "release", "scheduled"]
@@ -203,29 +286,7 @@ platform = "any"
 toolchain = "python"
 timeout_seconds = 60
 command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-contract.check"]
-inputs = [
-  "tools/repo/generate-host-contract.py",
-  "prns-host/schema/host-contract-v1.json",
-  "prns-host/core/src/generated.rs",
-  "prns-host/abi/c/include/prns_host.h",
-  "prns-host/bindings/dotnet/src/PersonalRns/Generated/HostContract.g.cs",
-  "prns-host/bindings/go/convenience.go",
-  "prns-host/bindings/go/contract_generated.go",
-  "prns-host/bindings/julia/src/HostContract.generated.jl",
-  "prns-host/bindings/julia/src/PersonalRns.jl",
-  "prns-host/bindings/julia/src/command.jl",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Command.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Events.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/HostContract.generated.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/Host.kt",
-  "prns-host/bindings/jvm/src/main/kotlin/rs/reticulum/prns/ResourceUpload.kt",
-  "prns-host/bindings/python/src/personal_rns/generated.py",
-  "prns-host/bindings/swift/Sources/CPrnsHost/include/prns_host.h",
-  "prns-host/bindings/swift/Sources/PersonalRns/HostContract.generated.swift",
-  "prns-host/bindings/swift/Sources/PersonalRns/Host.swift",
-  "prns-host/conformance/host-contract-v1.json",
-  "prns-js/src/contract.generated.ts",
-]
+inputs = ["tools/repo/generate-host-contract.py", "tools/repo/host_contract", "prns-host", "prns-core", "prns-runtime", "prns-js/package.json", "prns-js/src/contract.generated.ts", "prns-js/src/remote-control.generated.ts"]
 artifacts = "validation-artifacts/results/host-contract-generated"
 
 [[suite]]
@@ -472,7 +533,7 @@ inputs = [
   "prns-napi/Cargo.toml",
   "prns-wasm/Cargo.toml",
   "prns-host/abi/c/Cargo.toml",
-  "prns-host/impls/native/Cargo.toml",
+  "prns-host/impls/runtime/Cargo.toml",
   "prns-host/impls/cooperative/Cargo.toml",
   "prns-host/bindings",
 ]
@@ -662,9 +723,10 @@ domain = "release"
 tiers = ["pr", "release", "scheduled"]
 platform = "linux"
 toolchain = "python"
-timeout_seconds = 600
+# Release custody tests repeatedly archive the full checkout and verify its contents.
+timeout_seconds = 1200
 command = ["bash", "validation/release/contracts.sh"]
-inputs = ["tools/tests", "tools/release", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
+inputs = ["tools/build/group-scale.py", "tools/tasks.toml", "tools/tests", "tools/release", "tools/uniffi", "prnsd/Cargo.toml", "validation/release/contracts.sh", "validation/release/prnsd-feature-contracts.py", "validation/release/workflow-contracts.py", "validation/release/acceptance-doc-contracts.py", "release/acceptance/README.md", "release/acceptance/QUALIFICATION.md", "release/acceptance/rosters/README.md", "release/deployment", "release/flash/README.md", "release/flash/boards.json", "docs/release-dependency-audit.md"]
 artifacts = "validation-artifacts/results/release-contracts"
 
 [[suite]]
@@ -951,6 +1013,7 @@ inputs = [
     "personal-hopspot/mobile/android/rust",
     "prns-ffi/src/wifi_direct/android.rs",
     "prns-interfaces/impls/tokio/src/wifi_direct/runtime.rs",
+    "prns-host/platform/android/bluetooth",
 ]
 artifacts = "validation-artifacts/results/android-service"
 
@@ -1004,6 +1067,9 @@ inputs = [
   "tools/release/install-release-esp-toolchain.sh",
   "tools/release/release-esp-toolchain-identity.sh",
   "tools/release/verify-release-esp-toolchain.sh",
+  "personal-hopspot/builder",
+  "personal-hopspot/memory",
+  "personal-hopspot/resources",
 ]
 artifacts = "validation-artifacts/results/esp32-firmware-check"
 
@@ -1161,6 +1227,8 @@ inputs = [
   "personal-hopspot/sdk/hopspot/web-component.js",
   "personal-hopspot/sdk/hopspot/web-component.d.ts",
   "personal-hopspot/sdk/hopspot/test",
+  "personal-hopspot/sdk/hopspot/remote-control.d.ts",
+  "personal-hopspot/sdk/hopspot/remote-control.js",
 ]
 artifacts = "validation-artifacts/results/hopspot-javascript-package"
 
@@ -2127,7 +2195,7 @@ tiers = ["release", "scheduled"]
 
 [[kani]]
 name = "path_request_parse_never_panics_for_any_wire_payload"
-source = "prns-core/src/routing/ingress/path_requests.rs"
+source = "prns-core/src/routing/ingress/path_requests/mod.rs"
 group = "routing"
 tiers = ["release", "scheduled"]
 
@@ -2329,3 +2397,749 @@ timeout_seconds = 1800
 command = ["cargo", "test", "--locked", "-p", "prns-simulation", "--features", "controlled-time,heap-profile", "--test", "halow", "thirty_two_cycles_release_halow_owners", "--", "--ignored", "--nocapture"]
 inputs = ["validation/simulation", "personal-rns", "prns-core", "prns-runtime", "prns-interfaces/impls/tokio", "personal-hopspot/core"]
 artifacts = "validation-artifacts/results/halow-resource-stability"
+
+[[suite]]
+id = "contact-card-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "test", "--locked", "-p", "prns-contact-card", "--all-targets", "--all-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card", "prns-core"]
+artifacts = "validation-artifacts/results/contact-card-tests"
+
+[[suite]]
+id = "contact-card-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "clippy", "--locked", "-p", "prns-contact-card", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card", "prns-core"]
+artifacts = "validation-artifacts/results/contact-card-clippy"
+
+[[suite]]
+id = "contact-card-no-std"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "build", "--locked", "-p", "prns-contact-card", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card"]
+artifacts = "validation-artifacts/results/contact-card-no-std"
+
+[[suite]]
+id = "contact-card-example"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "run", "--locked", "-p", "prns-contact-card", "--example", "telemetry_contact", "--no-default-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-contact-card"]
+artifacts = "validation-artifacts/results/contact-card-example"
+
+[[suite]]
+id = "identities-tests-linux"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-tests-linux"
+
+[[suite]]
+id = "identities-tests-macos"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-tests-macos"
+
+[[suite]]
+id = "identities-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identities-clippy"
+
+[[suite]]
+id = "identities-no-std"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "build", "--locked", "--manifest-path", "prns-identities/Cargo.toml", "-p", "prns-identities-core", "-p", "prns-identities-codec", "-p", "prns-identities-runtime", "--target", "thumbv7em-none-eabihf", "--no-default-features"]
+inputs = ["prns-identities/Cargo.toml", "prns-identities/Cargo.lock", "prns-identities/core", "prns-identities/codec", "prns-identities/runtime", "prns-core", "prns-macros"]
+artifacts = "validation-artifacts/results/identities-no-std"
+
+[[suite]]
+id = "identity-bindings-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-tests"
+
+[[suite]]
+id = "identity-bindings-clippy"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy"
+
+[[suite]]
+id = "identity-bindings-clippy-all-profiles"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-identities/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--features", "catalog,contact-card", "--", "-D", "warnings"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/identity-bindings-clippy-all-profiles"
+
+[[suite]]
+id = "identity-bindings-swift-keys"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-keys"
+
+[[suite]]
+id = "identity-bindings-swift-catalog"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog"
+
+[[suite]]
+id = "identity-bindings-swift-key-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-key-card"
+
+[[suite]]
+id = "identity-bindings-swift-catalog-card"
+domain = "platform"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "uniffi.identities.swift", "--", "--catalog", "--contact-card"]
+inputs = ["prns-identities", "prns-core", "prns-macros", "prns-storage", "prns-contact-card", "tools/uniffi", "tools/tasks.toml"]
+artifacts = "validation-artifacts/results/identity-bindings-swift-catalog-card"
+
+[[suite]]
+id = "native-storage-tests"
+domain = "native"
+group = "standalone-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 600
+command = ["cargo", "test", "--locked", "-p", "prns-storage", "--all-targets", "--all-features"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-storage"]
+artifacts = "validation-artifacts/results/native-storage-tests"
+
+[[suite]]
+id = "group-communication-tests"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-groups/Cargo.toml", "--workspace", "--features", "prns-groups-reticulum/contact-card,prns-groups/archive"]
+inputs = ["prns-groups", "prns-core", "prns-macros", "prns-host/core", "prns-host/impls/runtime", "personal-rns", "prns-interfaces", "prns-runtime", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/group-communication-tests"
+
+[[suite]]
+id = "group-communication-clippy"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-groups/Cargo.toml", "--workspace", "--all-targets", "--features", "prns-groups/headless,prns-groups/dev-fixtures,prns-groups-reticulum/contact-card,prns-groups/archive", "--", "-D", "warnings"]
+inputs = ["prns-groups", "prns-core", "prns-macros", "prns-host/core", "prns-host/impls/runtime", "personal-rns", "prns-interfaces", "prns-runtime", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/group-communication-clippy"
+
+[[suite]]
+id = "group-headless-process"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-groups/Cargo.toml", "-p", "prns-groups", "--features", "headless,dev-fixtures", "--test", "headless_process"]
+inputs = ["prns-groups", "prns-core", "prns-macros", "prns-host/core", "prns-host/impls/runtime", "personal-rns", "prns-interfaces", "prns-runtime", "prns-storage", "prns-contact-card"]
+artifacts = "validation-artifacts/results/group-headless-process"
+
+[[suite]]
+id = "group-local-consumer"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["__RUNNER_PYTHON__", "prns-groups/tests/check-local-consumer.py"]
+inputs = ["prns-groups", "prns-host/core", "prns-core", "prns-storage"]
+artifacts = "validation-artifacts/results/group-local-consumer"
+
+[[suite]]
+id = "group-mls-adapter-tests"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-groups/security/mls-rs/Cargo.toml"]
+inputs = ["prns-groups/security/mls-rs", "prns-groups/core", "prns-groups/store"]
+artifacts = "validation-artifacts/results/group-mls-adapter-tests"
+
+[[suite]]
+id = "group-mls-adapter-clippy"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-groups/security/mls-rs/Cargo.toml", "--all-targets", "--no-deps", "--", "-D", "warnings"]
+inputs = ["prns-groups/security/mls-rs", "prns-groups/core", "prns-groups/store"]
+artifacts = "validation-artifacts/results/group-mls-adapter-clippy"
+
+[[suite]]
+id = "group-mls-adapter-portable-thumb"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["env", "-u", "CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS=--cfg getrandom_backend=\"unsupported\"", "cargo", "build", "--locked", "--manifest-path", "prns-groups/security/mls-rs/Cargo.toml", "--lib", "--target", "thumbv7em-none-eabihf"]
+inputs = ["prns-groups/security/mls-rs", "prns-groups/core", "prns-groups/store"]
+artifacts = "validation-artifacts/results/group-mls-adapter-portable-thumb"
+
+[[suite]]
+id = "group-mls-adapter-portable-riscv"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["env", "-u", "CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS=--cfg getrandom_backend=\"unsupported\"", "cargo", "build", "--locked", "--manifest-path", "prns-groups/security/mls-rs/Cargo.toml", "--lib", "--target", "riscv32imac-unknown-none-elf"]
+inputs = ["prns-groups/security/mls-rs", "prns-groups/core", "prns-groups/store"]
+artifacts = "validation-artifacts/results/group-mls-adapter-portable-riscv"
+
+[[suite]]
+id = "group-native-bindings"
+domain = "native"
+group = "group-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["__RUNNER_PYTHON__", "prns-groups/bindings/uniffi/tests/check_profile.py"]
+inputs = ["prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-core", "prns-macros", "prns-runtime/core", "prns-ffi"]
+artifacts = "validation-artifacts/results/group-native-bindings"
+
+[[suite]]
+id = "group-native-bindings-swift"
+domain = "platform"
+group = "group-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "prns-groups/bindings/uniffi/tests/check_swift.py"]
+inputs = ["prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-core", "prns-macros", "prns-runtime/core", "prns-ffi", "tools/uniffi"]
+artifacts = "validation-artifacts/results/group-native-bindings-swift"
+
+[[suite]]
+id = "group-native-bindings-kotlin"
+domain = "platform"
+group = "group-libraries"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "prns-groups/bindings/uniffi/tests/check_kotlin.py"]
+inputs = ["prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-core", "prns-macros", "prns-runtime/core", "prns-ffi", "tools/uniffi"]
+artifacts = "validation-artifacts/results/group-native-bindings-kotlin"
+
+[[suite]]
+id = "service-runtime-tests"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr", "release", "scheduled"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--all-features"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-tests"
+
+[[suite]]
+id = "service-runtime-tests-default"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-tests-default"
+
+[[suite]]
+id = "service-runtime-clippy"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-clippy"
+
+[[suite]]
+id = "service-runtime-clippy-default"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/Cargo.toml", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/Cargo.lock", "prns-service-runtime/README.md", "prns-service-runtime/src", "prns-service-runtime/tests", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "personal-rns"]
+artifacts = "validation-artifacts/results/service-runtime-clippy-default"
+
+[[suite]]
+id = "service-runtime-bindings-tests"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr", "release", "scheduled"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-service-runtime/bindings/uniffi/Cargo.toml", "--all-targets", "--all-features"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/src", "prns-service-runtime/bindings/uniffi", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-host/bindings/uniffi", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi"]
+artifacts = "validation-artifacts/results/service-runtime-bindings-tests"
+
+[[suite]]
+id = "service-runtime-bindings-clippy"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--all-features", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/src", "prns-service-runtime/bindings/uniffi", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-host/bindings/uniffi", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi"]
+artifacts = "validation-artifacts/results/service-runtime-bindings-clippy"
+
+[[suite]]
+id = "service-runtime-bindings-clippy-default"
+domain = "native"
+group = "service-runtime"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1200
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-service-runtime/bindings/uniffi/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/src", "prns-service-runtime/bindings/uniffi", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-host/bindings/uniffi", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi"]
+artifacts = "validation-artifacts/results/service-runtime-bindings-clippy-default"
+
+[[suite]]
+id = "service-runtime-bindings-swift"
+domain = "platform"
+group = "service-runtime"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "prns-service-runtime/bindings/uniffi/tests/check_swift.py"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/src", "prns-service-runtime/bindings/uniffi", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-host/bindings/uniffi", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "tools/uniffi"]
+artifacts = "validation-artifacts/results/service-runtime-bindings-swift"
+
+[[suite]]
+id = "service-runtime-bindings-connections-swift"
+domain = "platform"
+group = "service-runtime"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "prns-service-runtime/bindings/uniffi/tests/check_swift.py", "--connections"]
+inputs = ["prns-service-runtime/Cargo.toml", "prns-service-runtime/src", "prns-service-runtime/bindings/uniffi", "prns-groups", "prns-identities", "prns-storage", "prns-contact-card", "prns-host/core", "prns-host/impls/runtime", "prns-host/impls/snapshot", "prns-host/bindings/uniffi", "prns-runtime", "prns-interfaces", "prns-core", "prns-macros", "prns-config", "prns-ffi", "tools/uniffi"]
+artifacts = "validation-artifacts/results/service-runtime-bindings-connections-swift"
+
+[[suite]]
+id = "host-contract-generator-tests"
+domain = "hygiene"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "python"
+timeout_seconds = 120
+command = ["__RUNNER_PYTHON__", "-m", "unittest", "tools.tests.test_generate_host_contract"]
+inputs = ["tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/tests/test_generate_host_contract.py", "prns-host", "prns-core", "prns-runtime/core"]
+artifacts = "validation-artifacts/results/host-contract-generator-tests"
+
+[[suite]]
+id = "host-native-session"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--features", "android-platform", "--lib"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "personal-rns", "prns-runtime", "prns-interfaces", "prns-ffi"]
+artifacts = "validation-artifacts/results/host-native-session"
+
+[[suite]]
+id = "host-uniffi-session"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-host/bindings/uniffi/Cargo.toml"]
+inputs = ["prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "tools/repo/host_contract"]
+artifacts = "validation-artifacts/results/host-uniffi-session"
+
+[[suite]]
+id = "host-uniffi-conformance"
+domain = "interop"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-uniffi.check"]
+inputs = ["tools/repo/check-host-uniffi.py", "tools/repo/host_contract", "prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "prns-host/conformance"]
+artifacts = "validation-artifacts/results/host-uniffi-conformance"
+
+[[suite]]
+id = "native-host-swift"
+domain = "platform"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-uniffi.check", "--", "--language", "swift"]
+inputs = ["tools/repo/check-host-uniffi.py", "tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/uniffi", "prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "prns-core", "prns-interfaces", "prns-runtime", "personal-rns"]
+artifacts = "validation-artifacts/results/native-host-swift"
+
+[[suite]]
+id = "host-native-connections"
+domain = "native"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "test", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--features", "connections", "--all-targets"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "prns-storage", "personal-rns", "prns-runtime", "prns-interfaces"]
+artifacts = "validation-artifacts/results/host-native-connections"
+
+[[suite]]
+id = "host-native-connections-clippy"
+domain = "native"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["cargo", "clippy", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--features", "connections", "--all-targets", "--", "-D", "warnings"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "prns-storage", "personal-rns", "prns-runtime", "prns-interfaces"]
+artifacts = "validation-artifacts/results/host-native-connections-clippy"
+
+[[suite]]
+id = "native-host-connections-swift"
+domain = "platform"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.host-uniffi.check", "--", "--language", "swift", "--connections"]
+inputs = ["tools/repo/check-host-uniffi.py", "tools/repo/generate-host-contract.py", "tools/repo/host_contract", "tools/uniffi", "prns-host/bindings/uniffi", "prns-host/impls/runtime", "prns-host/core", "prns-host/schema", "prns-storage", "prns-core", "prns-interfaces", "prns-runtime", "personal-rns"]
+artifacts = "validation-artifacts/results/native-host-connections-swift"
+
+[[suite]]
+id = "host-runtime-msrv"
+domain = "native"
+group = "native-bindings"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 900
+command = ["rustup", "run", "1.96.0", "cargo", "check", "--locked", "--manifest-path", "prns-host/impls/runtime/Cargo.toml", "--all-targets", "--features", "connections"]
+inputs = ["prns-host/impls/runtime", "prns-host/core", "prns-storage", "personal-rns", "prns-core", "prns-runtime", "prns-interfaces", "prns-ffi"]
+artifacts = "validation-artifacts/results/host-runtime-msrv"
+
+[[suite]]
+id = "expo-sdk"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.verify"]
+inputs = ["prns-expo", "prns-js/src", "prns-js/package.json", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-host", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/repo/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-sdk"
+
+[[suite]]
+id = "expo-notices"
+domain = "security"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.notices.check"]
+inputs = ["Cargo.toml", "Cargo.lock", "prns-expo", "prns-host", "prns-core", "prns-runtime", "personal-rns", "prns-interfaces", "prns-ffi", "prns-config", "prns-macros", "LICENSE-APACHE", "LICENSE-MIT", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/repo/generate-third-party-notices.py", "validation/security/mpl_sources.py", "release/licenses/rust-mpl-sources.json", "about.toml", "tools/repo/expo.py"]
+artifacts = "validation-artifacts/results/expo-notices"
+
+[[suite]]
+id = "expo-generated"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr", "release", "scheduled"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.expo.check"]
+inputs = ["prns-expo", "prns-host", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/repo/expo.py"]
+artifacts = "validation-artifacts/results/expo-generated"
+
+[[suite]]
+id = "expo-apple-platform"
+domain = "platform"
+group = "deterministic"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.apple-test"]
+inputs = ["prns-expo/ios", "prns-expo/scripts/test-apple.mjs", "prns-expo/tests/apple", "prns-expo/package.json", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-apple-platform"
+
+[[suite]]
+id = "expo-android-image"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 3600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.android", "--", "--targets", "arm64-v8a"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-android-image"
+
+[[suite]]
+id = "expo-android-consumer"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--android", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-android-consumer"
+
+[[suite]]
+id = "expo-apple-image"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "stable"
+timeout_seconds = 3600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.ios", "--", "--sim-only", "--targets", "aarch64-apple-ios-sim"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "tools/uniffi", "tools/build/expo.py"]
+artifacts = "validation-artifacts/results/expo-apple-image"
+
+[[suite]]
+id = "expo-mobile-archive"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "node"
+timeout_seconds = 300
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--pack-only", "--require-ios", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-mobile-archive"
+
+[[suite]]
+id = "expo-apple-consumer"
+domain = "platform"
+group = "expo-mobile"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.expo.consumer", "--", "--ios", "--require-ios", "--keep"]
+inputs = ["prns-expo", "prns-host", "prns-js", "Cargo.toml", "personal-rns", "prns-config", "prns-core", "prns-ffi", "prns-interfaces", "prns-macros", "prns-runtime", "LICENSE-APACHE", "LICENSE-MIT", "about.toml", "release/licenses/rust-mpl-sources.json", "validation/security/mpl_sources.py", "validation/security/npm_lockfile.py", "tools/uniffi", "tools/build/expo.py", "tools/repo/generate-third-party-notices.py"]
+artifacts = "validation-artifacts/results/expo-apple-consumer"
+
+# PRNS Chat (applications/). Run by the path-filtered app workflow only: not
+# release-critical, not in any library pre-push gate, and not in the release tier.
+
+[[suite]]
+id = "app-rust-tests"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.rust-test"]
+inputs = ["applications/Cargo.toml", "applications/Cargo.lock", "applications/prns/chat-app", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "personal-rns", "prns-config", "prns-interfaces", "prns-macros", "prns-runtime", "prns-expo/platform/android", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-rust-tests"
+
+[[suite]]
+id = "app-rust-lint"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.rust-lint"]
+inputs = ["applications/Cargo.toml", "applications/Cargo.lock", "applications/prns/chat-app", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "personal-rns", "prns-config", "prns-interfaces", "prns-macros", "prns-runtime", "prns-expo/platform/android", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-rust-lint"
+
+[[suite]]
+id = "app-bindings"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.check"]
+inputs = ["applications", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "prns-expo", "tools/uniffi", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-bindings"
+
+[[suite]]
+id = "app-ui"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "any"
+toolchain = "node"
+timeout_seconds = 1200
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.verify"]
+inputs = ["applications", "prns-expo/src", "prns-expo/package.json", "prns-js/src", "prns-js/package.json", "prns-js/package-lock.json", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-ui"
+
+[[suite]]
+id = "app-inventory"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "node"
+timeout_seconds = 1800
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.inventory"]
+inputs = ["applications", "prns-expo/src", "prns-expo/package.json", "prns-js/src", "prns-js/package.json", "prns-js/package-lock.json", "release/licenses/app-npm", "validation/security/npm_lockfile.py", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-inventory"
+
+[[suite]]
+id = "app-licenses"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "linux"
+toolchain = "stable"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "repo.app.licenses.check"]
+inputs = ["applications/package-lock.json", "applications/Cargo.lock", "applications/prns/chat-app", "applications/prns/app/assets/licenses", "applications/tools/licenses", "prns-expo/package.json", "prns-js/package-lock.json", "release/licenses/app-npm", "release/licenses/app-maven", "release/licenses/app-ios", "deny.toml", "about.toml", "tools/uniffi", "tools/repo/generate-third-party-notices.py", "validation/security/npm_lockfile.py", "tools/repo/app.py"]
+artifacts = "validation-artifacts/results/app-licenses"
+
+[[suite]]
+id = "app-image-swift"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 2400
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.app.image-test"]
+inputs = ["applications", "prns-service-runtime", "prns-groups", "prns-identities", "prns-contact-card", "prns-storage", "prns-host", "prns-core", "prns-expo", "tools/uniffi", "tools/build/app.py"]
+artifacts = "validation-artifacts/results/app-image-swift"
+
+[[suite]]
+id = "app-platform-swift"
+domain = "platform"
+group = "prns-chat"
+tiers = ["pr"]
+platform = "macos"
+toolchain = "swift"
+timeout_seconds = 600
+command = ["__RUNNER_PYTHON__", "tools/prns", "run", "build.app.apple-test"]
+inputs = ["applications/prns/platform/ios", "applications/prns/platform/tests/apple", "tools/build/app.py"]
+artifacts = "validation-artifacts/results/app-platform-swift"

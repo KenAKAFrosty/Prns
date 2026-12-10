@@ -63,6 +63,96 @@ entrypoint = ["bash", "tools/build/android.sh"]
 requires = ["bash", "cargo"]
 
 [[task]]
+id = "build.expo.package"
+summary = "Compile the Expo SDK's TypeScript to the dist/ JavaScript and declarations it publishes."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "package"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "build.expo.android"
+summary = "Build the Expo SDK's selected native image for Android into the package's jniLibs."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "android"]
+requires = ["cargo", "node", "npm", "python", "rustc"]
+
+[[task]]
+id = "build.expo.ios"
+summary = "Build the Expo SDK's selected native image as an iOS XCFramework."
+domain = "build"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "ios"]
+requires = ["cargo", "node", "npm", "python", "rustc", "xcodebuild"]
+
+[[task]]
+id = "build.expo.consumer"
+summary = "Pack the Expo SDK and install and compile it in a detached Expo consumer outside the checkout."
+domain = "build"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "consumer"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "build.expo.apple-test"
+summary = "Compile and run the Expo SDK's Swift lifecycle helper tests on macOS."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/expo.py", "apple-test"]
+requires = ["node", "python", "xcrun"]
+
+[[task]]
+id = "build.app.ios"
+summary = "Build the PRNS Chat native image as an iOS XCFramework and regenerate its bindings."
+domain = "build"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "ios"]
+requires = ["cargo", "node", "npm", "python", "rustc", "xcodebuild"]
+
+[[task]]
+id = "build.app.android"
+summary = "Build the PRNS Chat native image for Android and regenerate its bindings."
+domain = "build"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "android"]
+requires = ["cargo", "node", "npm", "python", "rustc"]
+
+[[task]]
+id = "build.app.image-test"
+summary = "Build the PRNS Chat native image for macOS and run its Swift conformance test against the generated bindings."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "image-test"]
+requires = ["cargo", "python", "rustc", "xcrun"]
+
+[[task]]
+id = "build.app.apple-test"
+summary = "Compile and run the PRNS Chat platform module's Swift tests on macOS."
+domain = "build"
+effect = "host-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/build/app.py", "apple-test"]
+requires = ["python", "xcrun"]
+
+[[task]]
 id = "build.embedded.assurance"
 summary = "Compose embedded resource evidence with executable proof results."
 domain = "build"
@@ -458,6 +548,136 @@ platforms = ["any"]
 audience = ["developer", "ci"]
 entrypoint = ["python", "tools/repo/cargo-check.py"]
 requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.expo.generate"
+summary = "Regenerate the Expo SDK's committed bindings, image selection and shared Android sources."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/expo.py", "generate"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.expo.check"
+summary = "Verify the Expo SDK's committed generated output matches the pinned binding generator."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "check"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.expo.verify"
+summary = "Type-check, compile and test the Expo SDK and verify its pinned runtime, patch and notice inputs."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "verify"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.expo.notices.generate"
+summary = "Regenerate the Expo SDK's packaged third-party notices and source record for its selected image."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "notices"]
+requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.expo.notices.check"
+summary = "Verify the Expo SDK's packaged third-party notices and source record are current."
+domain = "repo"
+effect = "read-only"
+platforms = ["any"]
+audience = ["developer", "ci", "release"]
+entrypoint = ["python", "tools/repo/expo.py", "notices-check"]
+requires = ["cargo", "python"]
+
+[[task]]
+id = "repo.app.generate"
+summary = "Regenerate the PRNS Chat app's committed TypeScript bindings and stage its SDK package."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/app.py", "generate"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.app.check"
+summary = "Verify the PRNS Chat app's committed TypeScript bindings match the pinned binding generator."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "check"]
+requires = ["cargo", "git", "python", "rustc"]
+
+[[task]]
+id = "repo.app.verify"
+summary = "Type-check and test the PRNS Chat app's TypeScript and test its Python tooling."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "verify"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.app.rust-test"
+summary = "Run the PRNS Chat app's Rust tests."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "rust-test"]
+requires = ["cargo", "python", "rustc"]
+
+[[task]]
+id = "repo.app.rust-lint"
+summary = "Check the PRNS Chat app's Rust formatting and run clippy with warnings denied."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "rust-lint"]
+requires = ["cargo", "python", "rustc"]
+
+[[task]]
+id = "repo.app.inventory"
+summary = "Export the production Android and iOS bundles and check that they ship only allowlisted npm packages."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "inventory"]
+requires = ["node", "npm", "python"]
+
+[[task]]
+id = "repo.app.licenses.generate"
+summary = "Regenerate the PRNS Chat in-app npm, Android Maven and native license notices."
+domain = "repo"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer"]
+entrypoint = ["python", "tools/repo/app.py", "licenses-generate"]
+requires = ["cargo", "node", "npm", "python"]
+
+[[task]]
+id = "repo.app.licenses.check"
+summary = "Verify the PRNS Chat in-app license notices are current and its npm closure has no known advisories."
+domain = "repo"
+effect = "host-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/repo/app.py", "licenses-check"]
+requires = ["cargo", "npm", "python"]
 
 [[task]]
 id = "repo.host-contract.generate"
@@ -1245,3 +1465,172 @@ audience = ["developer", "ci"]
 entrypoint = ["bash", "tools/build/hopspot-nrf52840.sh", "rak10724"]
 requires = ["bash", "cargo", "python3", "rustc"]
 setup = "Install Rust with rustup so the nRF52840 target and llvm-tools-preview component declared by the firmware workspace are available."
+
+[[task]]
+id = "uniffi.identities.swift"
+summary = "Build the identity UniFFI image, check its exported API and dependencies, and run its Swift consumer test."
+domain = "uniffi"
+effect = "workspace-write"
+platforms = ["macos"]
+audience = ["developer", "ci"]
+entrypoint = ["python", "tools/uniffi/check-identity-swift.py"]
+requires = ["cargo", "python", "rustup", "xcrun"]
+setup = "Install Rust with rustup and the Xcode command-line tools. Pass --catalog and/or --contact-card to select the optional image features."
+
+[[internal]]
+path = "tools/uniffi/tooling.py"
+reason = "Pinned UniFFI 0.31.2 generation, Kotlin checksum backport and Swift consumer compilation shared by the uniffi tasks and their tests."
+
+[[internal]]
+path = "tools/uniffi/react_native.py"
+reason = "Pinned uniffi-bindgen-react-native generator and npm runtime archives; builds the Expo SDK's TypeScript bindings and mobile images."
+
+[[internal]]
+path = "tools/uniffi/react-native.json"
+reason = "Expo SDK pins: generator revision and patches, npm runtime peers, their license notice and the mobile build tools."
+
+[[internal]]
+path = "tools/uniffi/patches/0001-exact-optional-properties.patch"
+reason = "Generator TypeScript emitter patch: keep explicit optional values under exactOptionalPropertyTypes."
+
+[[internal]]
+path = "tools/uniffi/patches/0002-jsi-native-object-lifetime.patch"
+reason = "Generator TypeScript emitter patch: guard native objects whose runtime was destroyed."
+
+[[internal]]
+path = "tools/uniffi/patches/0003-strict-error-override.patch"
+reason = "Generator TypeScript emitter patch: mark error subclass overrides for strict TypeScript."
+
+[[internal]]
+path = "tools/uniffi/patches/0004-ffi-argument-keywords.patch"
+reason = "Generator TypeScript emitter patch: escape FFI argument names that are TypeScript keywords."
+
+[[internal]]
+path = "tools/uniffi/licenses/ubrn-MPL-2.0.txt"
+reason = "MPL-2.0 notice of the uniffi-bindgen-react-native runtime packages, checked by digest."
+
+[[internal]]
+path = "tools/uniffi/runtime_notices.py"
+reason = "Verified package identities, license notices and runtime patch of the uniffi-bindgen-react-native npm runtimes for the Expo SDK's notices."
+
+[[internal]]
+path = "tools/uniffi/runtime_source.py"
+reason = "Fetches the pinned upstream source of the uniffi-bindgen-react-native npm runtimes by digest and checks it against the published archives and the runtime patch."
+
+[[internal]]
+path = "tools/repo/host_contract/connections.py"
+reason = "Saved-connection UniFFI records and clients generated from the host runtime's connection declarations."
+
+[[internal]]
+path = "tools/repo/host_contract/remote_control.py"
+reason = "Schema-owned typed RemoteControl extension transport generation."
+
+[[internal]]
+path = "tools/repo/host_contract/extensions.py"
+reason = "Native extension source and target availability validation for host-contract generation."
+
+[[internal]]
+path = "tools/repo/host_contract/formatting.py"
+reason = "Shared Rust formatting for canonical host-contract generated output."
+
+[[internal]]
+path = "tools/repo/host_contract/uniffi.py"
+reason = "Shared schema-owned UniFFI transport and React Native adapter generation."
+
+[[task]]
+id = "repo.host-uniffi.check"
+summary = "Build the default native image and verify generated UniFFI transport through persistent two-node foreign conformance."
+domain = "repo"
+effect = "workspace-write"
+platforms = ["any"]
+audience = ["developer", "ci"]
+entrypoint = ["python3", "tools/repo/check-host-uniffi.py"]
+requires = ["cargo", "python3", "rustc"]
+
+[[task]]
+id = "build.groups.scale.catalog"
+summary = "Opt in to real 1,000-conversation host qualification with bounded pages and reopen."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "catalog"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a new --output directory; optional --toolchain and --offline. Requires /usr/bin/time and 5 GiB free. Runs real ignored workload, not an ordinary PR test."
+
+[[task]]
+id = "build.groups.scale.members"
+summary = "Opt in to real 256-membership host qualification with four authenticated-Link representatives."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "members"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a new --output directory; optional --toolchain and --offline. Requires /usr/bin/time and 5 GiB free. This is not 256 concurrent carriers or device/RF acceptance."
+
+[[task]]
+id = "build.groups.scale.members8"
+summary = "Opt in to the 8-member cached representative host workload."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "members8"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory; optional --toolchain and --offline. Real enrollment and bounded queries; network and management use separate tasks. Isolated optimized test RSS, not mobile acceptance."
+
+[[task]]
+id = "build.groups.scale.members16"
+summary = "Opt in to the 16-member cached representative host workload."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "members16"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory; optional --toolchain and --offline. Real enrollment and bounded queries; network and management use separate tasks. Isolated optimized test RSS, not mobile acceptance."
+
+[[task]]
+id = "build.groups.scale.members32"
+summary = "Opt in to the 32-member cached representative host workload."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "members32"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory; optional --toolchain and --offline. Real enrollment and bounded queries; network and management use separate tasks. Isolated optimized test RSS, not mobile acceptance."
+
+[[task]]
+id = "build.groups.scale.members16-strict"
+summary = "Opt in to the 16-member strict-validation control representative host workload."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "members16-strict"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory; optional --toolchain and --offline. Real enrollment and bounded queries; network and management use separate tasks. Isolated optimized test RSS, not mobile acceptance."
+
+[[task]]
+id = "build.groups.scale.network8"
+summary = "Opt in to the separate eight-member four-Link messaging and receipt journey."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "network8"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory; each network stage stops after 30 seconds or an early runner exit. Host-only, no physical network acceptance."
+
+[[task]]
+id = "build.groups.scale.management8"
+summary = "Opt in to the separate eight-member Remove, Leave, Close and reopen journey."
+domain = "build"
+effect = "workspace-write"
+platforms = ["linux", "macos"]
+audience = ["developer"]
+entrypoint = ["python3", "tools/build/group-scale.py", "--case", "management8"]
+requires = ["cargo", "rustc", "python3"]
+setup = "Pass a fresh --output directory. Functional lifecycle findings are separate from admission/query measurements and are not suppressed by them."

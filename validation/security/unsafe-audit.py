@@ -30,6 +30,13 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "audits" / "unsafe-snapshot.json"
+BINDINGS_MANIFEST = "prns-identities/bindings/uniffi/Cargo.toml"
+HOST_IMAGE_MANIFEST = "prns-host/bindings/uniffi/image/Cargo.toml"
+GROUP_LOCAL_MANIFEST = "prns-groups/tests/fixtures/local-consumer/Cargo.toml"
+GROUP_IMAGE_MANIFEST = "prns-groups/bindings/uniffi/image/Cargo.toml"
+EXPO_IMAGE_MANIFEST = "prns-expo/image/Cargo.toml"
+SERVICE_IMAGE_MANIFEST = "prns-service-runtime/bindings/uniffi/image/Cargo.toml"
+CHAT_APP_MANIFEST = "applications/prns/chat-app/Cargo.toml"
 GRAPHS = (
     ("engine", "Cargo.toml", "x86_64-unknown-linux-gnu"),
     ("host-c-linux", "prns-host/abi/c/Cargo.toml", "x86_64-unknown-linux-gnu"),
@@ -96,13 +103,60 @@ GRAPHS = (
     ),
     ("wasm", "prns-wasm/Cargo.toml", "wasm32-unknown-unknown"),
     ("nrf-dfu-browser", "prns-nrf-dfu-wasm/Cargo.toml", "wasm32-unknown-unknown"),
+    ("identity-catalog-linux", "prns-identities/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("identity-catalog-macos", "prns-identities/Cargo.toml", "aarch64-apple-darwin"),
+    ("identity-bindings-linux", BINDINGS_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("identity-bindings-macos", BINDINGS_MANIFEST, "aarch64-apple-darwin"),
+    ("host-runtime-linux", "prns-host/impls/runtime/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("host-uniffi-linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("host-uniffi-android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("host-uniffi-ios", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("expo-host-linux", EXPO_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("expo-android", EXPO_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("expo-ios", EXPO_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("storage-redb", "prns-storage/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    (
+        "host-runtime-connections-linux",
+        "prns-host/impls/runtime/Cargo.toml",
+        "x86_64-unknown-linux-gnu",
+    ),
+    ("host-uniffi-connections-linux", HOST_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("host-uniffi-connections-android", HOST_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("host-uniffi-connections-ios", HOST_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("group-libraries", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("group-headless-peer", "prns-groups/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("group-mls-adapter", "prns-groups/security/mls-rs/Cargo.toml", "x86_64-unknown-linux-gnu"),
+    ("group-native-local-linux", GROUP_LOCAL_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("group-native-local-macos", GROUP_LOCAL_MANIFEST, "aarch64-apple-darwin"),
+    ("group-native-bindings-linux", GROUP_IMAGE_MANIFEST, "x86_64-unknown-linux-gnu"),
+    ("group-native-bindings-macos", GROUP_IMAGE_MANIFEST, "aarch64-apple-darwin"),
+    ("service-runtime-bindings-android", SERVICE_IMAGE_MANIFEST, "aarch64-linux-android"),
+    ("service-runtime-bindings-ios", SERVICE_IMAGE_MANIFEST, "aarch64-apple-ios"),
+    ("app-android", CHAT_APP_MANIFEST, "aarch64-linux-android"),
+    ("app-ios", CHAT_APP_MANIFEST, "aarch64-apple-ios"),
 )
+# Optional features a graph enables on its manifest's root package.
+GRAPH_FEATURES: dict[str, tuple[str, ...]] = {
+    "identity-catalog-linux": ("contact-card", "owner"),
+    "identity-catalog-macos": ("contact-card", "owner"),
+    "identity-bindings-linux": ("catalog", "contact-card"),
+    "identity-bindings-macos": ("catalog", "contact-card"),
+    "storage-redb": ("redb",),
+    "host-runtime-connections-linux": ("connections",),
+    "host-uniffi-connections-linux": ("connections",),
+    "host-uniffi-connections-android": ("connections",),
+    "host-uniffi-connections-ios": ("connections",),
+    "group-headless-peer": ("headless",),
+    "service-runtime-bindings-android": ("archive", "text", "contact-card", "connections"),
+    "service-runtime-bindings-ios": ("archive", "text", "contact-card", "connections"),
+}
 UNSAFE_EXCEPTIONS = {
     "prns-core",
     "prns-ffi",
     "prns-runtime",
     "prns-runtime-embassy",
     "prns-host-c",
+    "prns-expo-android",
     "personal-hopspot-android",
     "personal-hopspot-ios",
     "t-echo",
@@ -112,7 +166,7 @@ UNDOCUMENTED_UNSAFE_POLICY_EXCEPTIONS = {"prns-host-c"}
 VENDOR_DIR_NAME = "vendor"
 
 
-def run_metadata(manifest: str, target: str) -> dict:
+def run_metadata(manifest: str, target: str, features: tuple[str, ...]) -> dict:
     command = [
         "cargo",
         "metadata",
@@ -124,6 +178,8 @@ def run_metadata(manifest: str, target: str) -> dict:
         "--manifest-path",
         str(ROOT / manifest),
     ]
+    if features:
+        command.extend(["--features", ",".join(features)])
     process = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
     if process.returncode:
         sys.stderr.write(process.stderr)
@@ -298,7 +354,7 @@ def lint_policy_declared(manifest_path: Path, group: str, lint: str) -> bool:
 def build_snapshot() -> dict:
     packages: dict[str, dict] = {}
     for graph, manifest, target in GRAPHS:
-        metadata = run_metadata(manifest, target)
+        metadata = run_metadata(manifest, target, GRAPH_FEATURES.get(graph, ()))
         by_id = {package["id"]: package for package in metadata["packages"]}
         nodes = metadata.get("resolve", {}).get("nodes", [])
         node_by_id = {node["id"]: node for node in nodes}
@@ -337,6 +393,7 @@ def build_snapshot() -> dict:
         "generator": "validation/security/unsafe-audit.py",
         "graphs": [
             {"name": name, "manifest": manifest, "target": target}
+            | ({"features": list(GRAPH_FEATURES[name])} if name in GRAPH_FEATURES else {})
             for name, manifest, target in GRAPHS
         ],
         "unsafe_exceptions": sorted(UNSAFE_EXCEPTIONS),

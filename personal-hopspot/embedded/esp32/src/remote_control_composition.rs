@@ -2,6 +2,39 @@ use personal_hopspot_core::{
     RemoteControlEventHandoff, RemoteControlTargetPairingFailure, RemoteControlTargetPairingState,
     RemoteControlTargetPairingUpdate, StableTargetAnnouncementAction, StableTargetAnnouncer,
 };
+#[cfg(target_arch = "xtensa")]
+use personal_rns::engine::{AnnounceTarget, OpenRemoteControlPairing};
+#[cfg(target_arch = "xtensa")]
+use personal_rns::remote_control::{
+    RemoteControlPairingAttemptTimeout, RemoteControlPairingExpiresAfter,
+    RemoteControlPairingPermissions, RemoteControlPairingPublicAppDataBytes,
+};
+#[cfg(target_arch = "xtensa")]
+use personal_rns::units::DurationMillis;
+
+/// How long an invitation opened from a board's Pairing menu stays open.
+#[cfg(target_arch = "xtensa")]
+const PAIRING_WINDOW: DurationMillis = DurationMillis(120_000);
+/// How long one controller's attempt may take inside that window.
+#[cfg(target_arch = "xtensa")]
+const PAIRING_ATTEMPT_TIMEOUT: DurationMillis = DurationMillis(60_000);
+
+/// The invitation every display board opens from its Pairing menu.
+#[cfg(target_arch = "xtensa")]
+pub(crate) fn pairing_invitation(
+    permissions: RemoteControlPairingPermissions,
+    public_app_data: RemoteControlPairingPublicAppDataBytes,
+) -> OpenRemoteControlPairing {
+    OpenRemoteControlPairing {
+        target: AnnounceTarget::AllInterfaces,
+        expires_after: RemoteControlPairingExpiresAfter::try_from(PAIRING_WINDOW)
+            .expect("the pairing window is valid"),
+        attempt_timeout: RemoteControlPairingAttemptTimeout::try_from(PAIRING_ATTEMPT_TIMEOUT)
+            .expect("the pairing attempt timeout is valid"),
+        permissions,
+        public_app_data,
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(crate) struct RemoteControlCompositionEffects {

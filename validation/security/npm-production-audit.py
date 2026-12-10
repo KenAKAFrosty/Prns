@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Audit every production npm graph shipped by a PRNS release."""
+"""Audit every production npm graph shipped by a PRNS release.
+
+Covers prns-wasm, the website, and the Expo SDK's npm runtime peers. The Expo
+example app under prns-expo/example is a development fixture that is never
+distributed, so its lockfile is not a release graph.
+"""
 
 import json
 from pathlib import Path
 import sys
 
-from npm_lockfile import verify_development_packages
+from npm_lockfile import has_registry_integrity, reviewed_mobile_runtime_license, verify_development_packages
 
 
 repo = Path(__file__).resolve().parents[2]
@@ -121,3 +126,36 @@ print(
     "website npm graph is exact-pinned; browser/accessibility tools remain dev-only with "
     "reviewed licenses, registry sources, and lockfile integrity"
 )
+
+# The Expo SDK declares no npm dependencies; apps install its peers. Of those,
+# only the UniFFI runtime is chosen by PRNS, pinned to exact reviewed archives.
+# deny.toml governs Rust crates and does not approve these MPL-2.0 npm archives.
+sdk = repo / "prns-expo"
+sdk_package = json.loads((sdk / "package.json").read_text(encoding="utf-8"))
+sdk_lock = json.loads((sdk / "package-lock.json").read_text(encoding="utf-8"))
+if sdk_package.get("dependencies"):
+    print("prns-expo must not declare npm dependencies; apps install its peers", file=sys.stderr)
+    raise SystemExit(1)
+runtime_peers = {
+    name: version for name, version in sdk_package.get("peerDependencies", {}).items()
+    if name.startswith("@ubjs/")
+}
+if runtime_peers != {"@ubjs/core": "0.31.0-6", "@ubjs/react-native": "0.31.0-6"}:
+    print(f"Expo SDK UniFFI runtime peers drifted: {runtime_peers!r}", file=sys.stderr)
+    raise SystemExit(1)
+sdk_packages = sdk_lock.get("packages", {})
+for name in runtime_peers:
+    metadata = sdk_packages.get(f"node_modules/{name}", {})
+    if not reviewed_mobile_runtime_license(
+        name, metadata.get("version", ""), metadata.get("license", ""),
+        metadata.get("integrity", ""), metadata.get("resolved", ""),
+    ):
+        print(f"Expo SDK runtime peer is not the reviewed archive: {name}", file=sys.stderr)
+        raise SystemExit(1)
+for path, metadata in sdk_packages.items():
+    if (path.startswith("node_modules/") and not metadata.get("link") and not metadata.get("inBundle")
+            and not has_registry_integrity(metadata)):
+        print(f"Expo SDK lockfile entry lacks registry source/integrity: {path}", file=sys.stderr)
+        raise SystemExit(1)
+
+print("Expo SDK declares no npm dependencies; its UniFFI runtime peers are the reviewed MPL-2.0 archives")

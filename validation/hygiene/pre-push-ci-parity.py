@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform as host_platform
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -56,6 +58,58 @@ def validation_command(suites: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(command)
 
 
+# Each suite group runs in its own CI job; the gate names the group's suites.
+LIBRARY_SUITE_GATES = (
+    ("standalone-libraries", "standalone library suites"),
+    ("group-libraries", "group library suites"),
+    ("service-runtime", "service runtime suites"),
+)
+# The Expo SDK's suites span several groups and CI jobs, so they are selected by ID.
+SDK_SUITE_PREFIX = "expo-"
+SDK_SUITE_GATE = "Expo SDK suites"
+# As in CI, the SDK's suites compile against the built JavaScript package, which the
+# JavaScript clean generated output gate removes earlier in the same run.
+SDK_PACKAGE_GATE = "Expo SDK JavaScript package build"
+# The runner orders suites by ID, but the consumer suites package the images that the image
+# suites build, so the image suites run first, as in CI.
+SDK_IMAGE_GATE = "Expo SDK native images"
+HOST_PLATFORMS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
+
+
+def library_gates(paths: set[str], manifest: dict) -> tuple[Gate, ...]:
+    host = HOST_PLATFORMS.get(host_platform.system())
+    members = [
+        (name, lambda suite, group=group: suite.get("group") == group)
+        for group, name in LIBRARY_SUITE_GATES
+    ]
+    members.append((SDK_SUITE_GATE, lambda suite: suite["id"].startswith(SDK_SUITE_PREFIX)))
+    gates = []
+    for name, member in members:
+        selected = tuple(
+            suite["id"]
+            for suite in manifest["suite"]
+            if member(suite)
+            and "pr" in suite["tiers"]
+            and suite["platform"] in {"any", host}
+            and any(
+                path == source or path.startswith(source.rstrip("/") + "/")
+                for path in paths
+                for source in suite["inputs"]
+            )
+        )
+        if not selected:
+            continue
+        if name == SDK_SUITE_GATE:
+            gates.append(Gate(SDK_PACKAGE_GATE, ("npm", "run", "build:code"), ROOT / "prns-js"))
+            images = tuple(suite for suite in selected if suite.endswith("-image"))
+            if images:
+                gates.append(Gate(SDK_IMAGE_GATE, validation_command(images)))
+            selected = tuple(suite for suite in selected if suite not in images)
+        if selected:
+            gates.append(Gate(name, validation_command(selected)))
+    return tuple(gates)
+
+
 def plan_for_paths(paths: set[str]) -> PrePushPlan:
     gates: list[Gate] = []
 
@@ -70,6 +124,7 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             "personal-hopspot/embedded/nrf52840/vendor/nrf-softdevice/"
             "nrf-softdevice-s140-v6/LICENSE-NORDIC",
             "tools/repo/generate-third-party-notices.py",
+            "validation/security/mpl_sources.py",
         }
     ) or _has_prefix(paths, ("release/licenses/",))
     if notice_surface:
@@ -109,10 +164,12 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             paths,
             (
                 "personal-rns/",
+                "prns-contact-card/",
                 "prns-core/",
                 "prns-macros/",
                 "prns-host/core/",
                 "prns-runtime/core/",
+                "prns-storage/",
                 "personal-hopspot/core/",
                 "personal-hopspot/sdk/hopspot/",
                 "prns-flash-manifest/",
@@ -588,6 +645,8 @@ def plan_for_paths(paths: set[str]) -> PrePushPlan:
             )
         )
 
+    manifest = tomllib.loads((ROOT / "validation/manifest.toml").read_text(encoding="utf-8"))
+    gates.extend(library_gates(paths, manifest))
     return PrePushPlan(tuple(gates), embedded)
 
 

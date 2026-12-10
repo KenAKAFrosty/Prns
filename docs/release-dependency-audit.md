@@ -19,15 +19,22 @@ commit and hashes of the checked baselines.
 | WebAssembly/npm | `prns-wasm/Cargo.toml` / `package-lock.json` | `wasm32-unknown-unknown` |
 | Hosted website | `docs/website/Cargo.toml` / `package-lock.json` | Rust/WebAssembly plus bundled browser JavaScript |
 | Standalone flasher | `personal-hopspot/flasher/Cargo.toml` | macOS arm64/x86_64, Linux arm64/x86_64, Windows x86_64 |
+| PRNS Chat (alpha app) | `applications/prns/chat-app/Cargo.toml` | `aarch64-linux-android`, `aarch64-apple-ios` |
 
 `validation/security/deps-audit.sh` runs this matrix with `--locked`, excludes non-shipped development
 dependencies, and checks advisories, licenses, sources, and bans with cargo-deny 0.19.8.
 
 ## Resolved release blockers
 
+- RUSTSEC-2026-0386 is resolved by `tokio 1.53.3`. Tokio deprecates the unsound `AsyncFd` constructors, so Unix supplied pipes and Linux HaLow sockets register through a sealed owned-descriptor wrapper in `prns-ffi` (feature `owned-async-fd`). Consuming crates keep their unsafe-code forbids.
+- RUSTSEC-2026-0385 is resolved by `ctutils 0.4.4`.
+- RUSTSEC-2026-0381 and RUSTSEC-2026-0382 are resolved by `webpki-roots 1.0.10` and `rustls-webpki 0.103.16`.
+- RUSTSEC-2026-0433 is resolved by `pulldown-cmark 0.13.6` in the hosted website graph.
 - RUSTSEC-2026-0346 through RUSTSEC-2026-0349 are resolved by `rustls 0.23.46` across every affected locked workspace.
 - RUSTSEC-2026-0344 is resolved by the exact upstream `espflash` revision `9fa642b22af64e8a80bb5982524a95eb7e861732` ([esp-rs/espflash#1090](https://github.com/esp-rs/espflash/pull/1090)). It removes unused object compression support and the vulnerable `ruzstd` dependency. The shared pin lives in the root Cargo manifest; published `espflash 4.6.0` predates the fix. Replace the Git pin when an upstream registry release includes this change.
 - GHSA-pqg4-j6r4-53mv is resolved by `shell-quote 1.12.0` in the JavaScript development graph.
+- RUSTSEC-2026-0620 is resolved by `curve25519-dalek 5.1.0`, RUSTSEC-2026-0486 by `rustix 1.1.6` and RUSTSEC-2026-0592 by `url 2.5.9`, across every affected locked workspace.
+- RUSTSEC-2026-0574 through RUSTSEC-2026-0582 are resolved by `heapless 0.9.4` wherever heapless 0.9 is used. `pin-project-lite 0.2.19` replaces the yanked 0.2.16 and 0.2.17.
 - Host manifests, contributor checks, and MSRV CI require Rust 1.96, matching the release compiler. Shared ESP crates retain an explicit Rust 1.95 floor for the qualified Espressif fork; firmware CI checks that exception. The Miri lane uses the exact `nightly-2026-06-02` toolchain so its compiler supports the updated manifests.
 - RUSTSEC-2026-0204 is resolved by `crossbeam-epoch 0.9.20`.
 - RUSTSEC-2026-0194 and RUSTSEC-2026-0195 are resolved by `plist 1.10.0` and `quick-xml 0.41.0`.
@@ -39,13 +46,26 @@ dependencies, and checks advisories, licenses, sources, and bans with cargo-deny
   face. Both use the blocking StatusNotifier backend in `ksni 0.3.6`; tray-icon remains
   target-scoped to macOS and Windows.
 
+## Accepted advisories
+
+- RUSTSEC-2026-0574 through RUSTSEC-2026-0582 for `heapless 0.8.0`, which has no patched
+  release. `prns-core`, `prns-runtime`, the embassy crates, Hopspot and `usb-device` use its
+  `Vec`, `String`, `Deque` push/pop and `FnvIndexMap` insert/get. No element type has a
+  panicking `Drop`, maps hold a few dozen entries at most, and nothing calls the other affected
+  functions. Moving to heapless 0.9 changes types in `prns-core`'s public API. Each `ignore`
+  entry in `deny.toml` gives its reason; remove them when heapless 0.8 leaves every graph.
+
 The allowlist in `deny.toml` is a permissive-by-default policy: every unlisted expression fails.
 GPL, LGPL, AGPL, and unknown licenses are not accepted. Package-scoped additions are `ksni 0.3.6`
 under Unlicense, `nrf-softdevice-s140 0.1.2` under the hash-pinned Nordic terms, and the exact
-`serialport 4.9.0` and `option-ext 0.2.0` dependencies under file-level MPL-2.0. Those narrow
-transport and tray boundaries are shipped with their source/license notices; MPL is not accepted
-generally. The SoftDevice source remains restricted to revision
-`47d6121c6e823120e8b883a7ac75f44ce7daa3aa`.
+`serialport 4.9.0` and `option-ext 0.2.0` dependencies under file-level MPL-2.0, as are the six
+UniFFI 0.31.2 runtime crates the generated bindings use unmodified (`uniffi`, `uniffi_core`,
+`uniffi_internal_macros`, `uniffi_macros`, `uniffi_meta` and `uniffi_pipeline`). Those narrow
+transport, tray and binding boundaries are shipped with their source/license notices; MPL is not
+accepted generally. The SoftDevice source remains restricted to revision
+`47d6121c6e823120e8b883a7ac75f44ce7daa3aa`. The notice generator also checks each selected MPL
+crate's registry archive against its reviewed digest in `release/licenses/rust-mpl-sources.json`
+and lists the archive link and checksum beside the license.
 
 ## Unsafe enforcement
 
@@ -89,7 +109,17 @@ same checked bundle.
 Android's `releaseRuntimeClasspath` must exactly match
 `personal-hopspot/mobile/android/dependencies/release-runtime.tsv`. The npm production graph must
 remain empty for `prns-wasm`; the website graph must exactly match the explicit browser-flasher
-allowlist and cannot contain a runtime CDN or the legacy ESP Web Tools engine.
+allowlist and cannot contain a runtime CDN or the legacy ESP Web Tools engine. The Expo SDK
+declares no npm dependencies; its two MPL-2.0 UniFFI runtime peers must resolve to the exact
+archives recorded in `validation/security/npm_lockfile.py`, and the SDK's own
+`THIRD_PARTY_NOTICES.md` carries their notices, source links and runtime patch.
+
+PRNS Chat's Rust graphs are in the matrix above and in the unsafe snapshot. Its npm, Android
+Maven and iOS CocoaPods graphs are checked only by the path-filtered app workflow: the production
+bundles must ship only packages in `release/licenses/app-npm/shipped-packages.json`, and the
+in-app notices must match the evidence under `release/licenses/app-*`. The app-specific license
+decisions recorded there are proposed by the contributor and pending maintainer review. See
+[app validation](../applications/docs/validation.md#license-evidence).
 
 ## Pinned tools and remaining physical checks
 
